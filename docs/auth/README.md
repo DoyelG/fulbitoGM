@@ -23,7 +23,7 @@ De izquierda a derecha:
 2. **Acceso.** Todo pasa por `packages/firebase/src/auth.ts`: las apps no llaman al SDK de Auth directamente.
 3. **Firebase.** Auth guarda las cuentas y genera los enlaces de un solo uso. Las Cloud Functions (`apps/functions`) arman y mandan el correo, y anotan los pedidos en Firestore (`emailRateLimits`) para limitarlos. El perfil de cada usuario es el documento `users/{uid}`.
 4. **Correo.** La función lo manda con Gmail y llega a la bandeja de la persona.
-5. **Vuelta.** El botón del correo abre la web en `/auth/action`, que confirma el enlace contra Firebase Auth.
+5. **Vuelta.** El botón del correo abre la web en `/auth/action`, que confirma el enlace contra Firebase Auth. El email se confirma recién al tocar "Confirmar email" en esa página: los escáneres de los clientes de correo abren los enlaces por su cuenta y gastarían el código.
 
 ### Registrarse e ingresar
 

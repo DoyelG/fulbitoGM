@@ -15,7 +15,6 @@ export default function VerifyEmailAction({ oobCode }: { oobCode: string }) {
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  // The email is confirmed only on click: mail scanners open links on their own and would burn the code.
   const onConfirm = async () => {
     setStatus('loading')
     setError(null)
