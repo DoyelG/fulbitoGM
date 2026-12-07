@@ -63,3 +63,6 @@ generated/prisma
 # Claude Code local tool-permission config (personal, not project config)
 .claude/settings.local.json
 .claude/launch.json
+
+# Local spell checker config
+cspell.json
