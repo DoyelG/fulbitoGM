@@ -15,8 +15,8 @@ import {
 } from '@/lib/shirtDuty'
 import type { PlayerInfo } from '@/lib/teamUtils'
 import Button from '@/components/Button'
-import FriendlySwitch from '@/components/FriendlySwitch'
-import HourField from '@/components/HourField'
+import MatchTypeSwitch from '@/components/MatchTypeSwitch'
+import TimeField from '@/components/TimeField'
 import AddressPicker from '@/components/AddressPicker'
 import { FaDice } from 'react-icons/fa'
 import Chevron from '../shared/Icons/Chevron'
@@ -190,7 +190,7 @@ export default function CreateDraftForm({
                 className={fieldClassName}
               />
             </div>
-            <HourField
+            <TimeField
               id="draft-hour"
               value={draft.hour}
               onChange={(hour) => onDraftChange({ hour })}
@@ -219,7 +219,7 @@ export default function CreateDraftForm({
                 className={fieldClassName}
               />
             </div>
-            <FriendlySwitch isFriendly={isFriendly} onToggle={onFriendlyToggle} />
+            <MatchTypeSwitch isFriendly={isFriendly} onToggle={onFriendlyToggle} />
             <Button
               onClick={createDraft}
               disabled={isCreatingDraft}

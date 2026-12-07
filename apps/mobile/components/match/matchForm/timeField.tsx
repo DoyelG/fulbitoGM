@@ -7,7 +7,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { BottomSheet } from './bottomSheet'
 import { FormLabel } from './formLabel'
-import { styles } from './hourField.styles'
+import { styles } from './timeField.styles'
 import { fieldStyles, sheetStyles } from './sharedStyles'
 
 const OPTIONS: (number | null)[] = [null, ...MATCH_HOUR_OPTIONS]
@@ -17,7 +17,7 @@ type Props = {
   onChange: (hour: number | null) => void
 }
 
-export function HourField({ value, onChange }: Props) {
+export function TimeField({ value, onChange }: Props) {
   const { colors, radii } = useAppTheme()
   const [open, setOpen] = useState(false)
 

@@ -8,7 +8,7 @@ import { useMatchStore } from '@/store/useMatchStore'
 import { selectActiveTournament, selectMyPlayerId, useTournamentStore } from '@/store/useTournamentStore'
 import Button from '@/components/Button'
 import { Card } from '@/components/Card'
-import FriendlySwitch from '@/components/FriendlySwitch'
+import MatchTypeSwitch from '@/components/MatchTypeSwitch'
 import PageTitle from '@/components/PageTitle'
 import { fieldClassName, selectClassName } from '@/lib/field-styles'
 
@@ -182,7 +182,7 @@ export default function PersonalMatchForm() {
             />
           </div>
           <div className="sm:col-span-2">
-            <FriendlySwitch
+            <MatchTypeSwitch
               id="personal-friendly"
               isFriendly={isFriendly}
               onToggle={() => setIsFriendly((wasFriendly) => !wasFriendly)}

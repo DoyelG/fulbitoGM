@@ -15,7 +15,7 @@ import { DateField } from './matchForm/dateField'
 import { DescriptionField } from './matchForm/descriptionField'
 import { FormActions } from './matchForm/formActions'
 import { GoalkeeperSection } from './matchForm/goalkeeperSection'
-import { HourField } from './matchForm/hourField'
+import { TimeField } from './matchForm/timeField'
 import { buildDraftMatchPayload, buildFinalMatchPayload, computeTeamStats, toPlayerInfo } from './matchForm/helpers'
 import { MvpSection } from './matchForm/mvpSection'
 import { NameField } from './matchForm/nameField'
@@ -192,7 +192,7 @@ export function MatchForm({
 
       <DateField value={matchDate} onChange={setMatchDate} />
 
-      <HourField value={matchHour} onChange={setMatchHour} />
+      <TimeField value={matchHour} onChange={setMatchHour} />
 
       <LocationField value={matchLocation} onChange={setMatchLocation} />
 

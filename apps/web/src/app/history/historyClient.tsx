@@ -32,14 +32,14 @@ import {
   MATCH_TYPES,
   MAX_GOALKEEPERS,
 } from '@fulbito/utils'
-import HourField from '@/components/HourField'
+import TimeField from '@/components/TimeField'
 import { usePlayerStore } from '@/store/usePlayerStore'
 import { DropColumn, DraggableItem } from '@/components/DragAndDrop'
 import { Pagination } from '../shared/Pagination'
 import { InfiniteScrollSentinel } from '../shared/InfiniteScrollSentinel'
 import { usePagination } from '../shared/use-pagination'
 import { MatchDescription } from './matchDescription'
-import FriendlySwitch from '@/components/FriendlySwitch'
+import MatchTypeSwitch from '@/components/MatchTypeSwitch'
 import { fieldClassName, selectClassName, textareaClassName, compactFieldClassName } from '@/lib/field-styles'
 import AddressPicker from '@/components/AddressPicker'
 import MatchLocationLink from '@/components/MatchLocationLink'
@@ -818,7 +818,7 @@ export function RecordModal({
   return (
     <div>
         <div className="grid sm:grid-cols-[auto_auto_auto_1fr_auto] gap-3 mb-3">
-          <HourField id="match-hour" value={matchHour} onChange={setMatchHour} />
+          <TimeField id="match-hour" value={matchHour} onChange={setMatchHour} />
           <div>
             <label htmlFor="match-date" className="block text-sm font-medium mb-1">
               Fecha
@@ -856,7 +856,7 @@ export function RecordModal({
             <label className="block text-sm font-medium mb-1">Ubicación</label>
             <AddressPicker value={matchLocation} onChange={setMatchLocation} />
           </div>
-          <FriendlySwitch
+          <MatchTypeSwitch
             isFriendly={isFriendly}
             onToggle={() => setIsFriendly((current) => !current)}
             labelClassName="block text-sm font-medium mb-1"

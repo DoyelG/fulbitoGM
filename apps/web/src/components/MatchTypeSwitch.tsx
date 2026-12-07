@@ -7,7 +7,7 @@ type Props = {
   labelClassName?: string
 }
 
-export default function FriendlySwitch({
+export default function MatchTypeSwitch({
   isFriendly,
   onToggle,
   id = 'friendly-match',
