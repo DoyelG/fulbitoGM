@@ -78,3 +78,5 @@ export const notifyTournamentComment = onDocumentCreated(
     await Promise.all(staleRefs.map((ref) => ref.delete()))
   },
 )
+
+export { sendPasswordReset, sendVerificationEmail } from './auth-emails'
