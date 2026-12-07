@@ -15,6 +15,14 @@ Cómo se entra a Fulbito GM y cómo funcionan la verificación del email y la re
 
 ## Cómo funciona
 
+### Lo básico, en cuatro pasos
+
+![Los dos correos de la cuenta en cuatro pasos. Verificar el email: te registrás, llega un correo de la Cloud Function por Gmail, tocás el botón y confirmás en la web, y Firebase Auth deja el email verificado. Recuperar la contraseña: la pedís con tu email, llega el correo, elegís una nueva en la página /auth/action y Firebase Auth la actualiza.](./img/auth-emails-simple.svg)
+
+Los dos correos siguen el mismo camino: la app pide el correo, una Cloud Function lo manda, la persona toca el botón y la web `/auth/action` termina el trámite contra Firebase Auth. Lo que sigue explica cada pieza.
+
+### Con todo el detalle
+
 ![Cómo viaja un pedido de login, verificación o recuperar contraseña: las apps web y mobile hablan con @fulbito/firebase, que usa Firebase Auth, Firestore y las Cloud Functions. Las funciones mandan el correo por Gmail a la bandeja de la persona, y el enlace del correo vuelve a la web en /auth/action](./img/login-overview.svg)
 
 De izquierda a derecha:
