@@ -1,3 +1,5 @@
+import { MIN_PASSWORD_LENGTH } from './password'
+
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/user-not-found': 'No encontramos una cuenta con ese email.',
   'auth/wrong-password': 'Email o contraseña incorrectos.',
@@ -7,7 +9,11 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/missing-email': 'Ingresá tu email.',
   'auth/missing-password': 'Ingresá tu contraseña.',
   'auth/email-already-in-use': 'Ya existe una cuenta con ese email.',
-  'auth/weak-password': 'La contraseña tiene que tener al menos 6 caracteres.',
+  'auth/weak-password': `La contraseña tiene que tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+  'functions/unauthenticated': 'Tenés que iniciar sesión.',
+  'functions/internal': 'No pudimos enviar el correo. Probá de nuevo en un rato.',
+  'auth/expired-action-code': 'El enlace venció. Pedí uno nuevo.',
+  'auth/invalid-action-code': 'El enlace no es válido o ya se usó. Pedí uno nuevo.',
   'auth/user-disabled': 'Esta cuenta está deshabilitada.',
   'auth/too-many-requests': 'Demasiados intentos. Esperá unos minutos y probá de nuevo.',
   'auth/network-request-failed': 'No hay conexión. Revisá tu internet y probá de nuevo.',
@@ -18,6 +24,9 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/account-exists-with-different-credential':
     'Ya existe una cuenta con ese email usando otro método de inicio de sesión.',
 }
+
+const RATE_LIMIT_CODE = 'functions/resource-exhausted'
+const SERVER_MESSAGE_CODES = [RATE_LIMIT_CODE, 'functions/invalid-argument']
 
 const DEFAULT_AUTH_ERROR = 'No pudimos completar la operación. Probá de nuevo.'
 
@@ -33,5 +42,10 @@ function authErrorCode(error: unknown): string | null {
 
 export function authErrorMessage(error: unknown): string {
   const code = authErrorCode(error)
+  if (code && SERVER_MESSAGE_CODES.includes(code) && error instanceof Error) return error.message
   return (code && AUTH_ERROR_MESSAGES[code]) || DEFAULT_AUTH_ERROR
+}
+
+export function isRateLimitError(error: unknown): boolean {
+  return authErrorCode(error) === RATE_LIMIT_CODE
 }
