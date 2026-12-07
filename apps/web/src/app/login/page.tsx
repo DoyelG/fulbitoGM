@@ -2,9 +2,20 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { authErrorMessage } from '@fulbito/utils'
+import { authErrorMessage, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import Button from '@/components/Button'
+import AuthBackdrop from '@/components/auth/AuthBackdrop'
+import AuthCard from '@/components/auth/AuthCard'
+import AuthTabs from '@/components/auth/AuthTabs'
+import MailNotice from '@/components/auth/MailNotice'
+import PasswordInput from '@/components/auth/PasswordInput'
+import { usePasswordReset } from '@/hooks/use-password-reset'
+
+const INPUT_CLASS =
+  'w-full rounded-xl border border-gray-300 px-3 py-2.5 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
+
+const RESET_NOTICE = 'Si existe una cuenta con ese email, te enviamos un enlace para restablecer tu contraseña.'
 
 export default function LoginPage() {
   const [mode, setMode] = useState<'signin' | 'register'>('signin')
@@ -12,12 +23,16 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const [emailInvalid, setEmailInvalid] = useState(false)
+  const { cooldown, requestReset } = usePasswordReset()
   const router = useRouter()
   const { signIn, register, signInWithGoogle } = useFirebaseAuth()
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setError(null)
+    setNotice(null)
     setLoading(true)
     try {
       if (mode === 'register') {
@@ -33,57 +48,104 @@ export default function LoginPage() {
     }
   }
 
+  const onForgotPassword = async () => {
+    setError(null)
+    setNotice(null)
+    try {
+      const result = await requestReset(email)
+      if (result === 'invalid-email') {
+        setEmailInvalid(true)
+        setError('Ingresá un email válido para recuperar tu contraseña.')
+        return
+      }
+      if (result === 'sent') setNotice(RESET_NOTICE)
+    } catch (resetError) {
+      setError(authErrorMessage(resetError))
+    }
+  }
+
+  const isSignin = mode === 'signin'
+
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md bg-white rounded-lg shadow p-6">
-        <div className="flex mb-6">
-          <button
-            className={`flex-1 py-2 rounded-l ${mode === 'signin' ? 'bg-primary text-white' : 'bg-gray-100'}`}
-            onClick={() => setMode('signin')}
-          >
-            Iniciar sesión
-          </button>
-          <button
-            className={`flex-1 py-2 rounded-r ${mode === 'register' ? 'bg-primary text-white' : 'bg-gray-100'}`}
-            onClick={() => setMode('register')}
-          >
-            Registrarse
-          </button>
-        </div>
+    <AuthBackdrop>
+      <AuthCard
+        eyebrow={isSignin ? 'Bienvenido' : 'Nuevo en FulbitoApp'}
+        title={isSignin ? 'Iniciá sesión' : 'Creá tu cuenta'}
+        tabs={
+          <AuthTabs
+            label="Elegí una opción"
+            tabs={[
+              { id: 'signin', label: 'Iniciar sesión' },
+              { id: 'register', label: 'Registrarse' },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
+        }
+      >
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm text-gray-700 mb-1">Email</label>
+            <label htmlFor="login-email" className="mb-1 block text-sm font-medium text-gray-700">
+              Email
+            </label>
             <input
+              id="login-email"
               type="email"
               value={email}
-              onChange={event => setEmail(event.target.value)}
-              className="w-full border rounded px-3 py-2"
+              onChange={(event) => {
+                setEmail(event.target.value)
+                setEmailInvalid(false)
+              }}
+              aria-invalid={emailInvalid}
+              aria-describedby={emailInvalid ? 'login-error' : undefined}
+              className={`${INPUT_CLASS} ${emailInvalid ? 'border-orange-700' : ''}`}
               autoComplete="email"
               required
             />
           </div>
           <div>
-            <label className="block text-sm text-gray-700 mb-1">Contraseña</label>
-            <input
-              type="password"
+            <label htmlFor="login-password" className="mb-1 block text-sm font-medium text-gray-700">
+              Contraseña
+            </label>
+            <PasswordInput
+              id="login-password"
               value={password}
-              onChange={event => setPassword(event.target.value)}
-              className="w-full border rounded px-3 py-2"
-              autoComplete="current-password"
+              onChange={(event) => setPassword(event.target.value)}
+              className={INPUT_CLASS}
+              autoComplete={isSignin ? 'current-password' : 'new-password'}
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
             />
           </div>
-          {error && <div className="text-orange-700 text-sm">{error}</div>}
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Procesando…' : mode === 'signin' ? 'Entrar' : 'Crear cuenta'}
+          {error && (
+            <div
+              id="login-error"
+              role="alert"
+              className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-800"
+            >
+              {error}
+            </div>
+          )}
+          <Button type="submit" className="w-full py-2.5" disabled={loading}>
+            {loading ? 'Procesando…' : isSignin ? 'Entrar' : 'Crear cuenta'}
           </Button>
+          {isSignin && (
+            <button
+              type="button"
+              onClick={onForgotPassword}
+              disabled={loading || cooldown > 0}
+              className="mx-auto block min-h-11 rounded px-3 text-sm font-medium text-primary underline underline-offset-2 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-gray-500 disabled:no-underline disabled:hover:bg-transparent"
+            >
+              {cooldown > 0 ? `Reenviar en ${cooldown}s` : '¿Olvidaste tu contraseña?'}
+            </button>
+          )}
+          {notice && <MailNotice title="Revisá tu correo" message={notice} email={email} />}
         </form>
-        <div className="relative my-4">
+        <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-gray-200" />
           </div>
-          <div className="relative flex justify-center text-xs text-gray-400">
+          <div className="relative flex justify-center text-xs text-gray-500">
             <span className="bg-white px-2">o</span>
           </div>
         </div>
@@ -102,7 +164,7 @@ export default function LoginPage() {
             }
           }}
           disabled={loading}
-          className="w-full"
+          className="w-full py-2.5"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path
@@ -124,7 +186,7 @@ export default function LoginPage() {
           </svg>
           Continuar con Google
         </Button>
-      </div>
-    </div>
+      </AuthCard>
+    </AuthBackdrop>
   )
 }

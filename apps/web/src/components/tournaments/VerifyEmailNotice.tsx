@@ -3,10 +3,12 @@
 import { useState } from 'react'
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
 import { resendVerificationEmail } from '@fulbito/firebase'
+import { authErrorMessage } from '@fulbito/utils'
 import Button from '@/components/Button'
+import MailNotice from '@/components/auth/MailNotice'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 
-type Status = { tone: 'info' | 'error'; text: string }
+type Status = { tone: 'info' | 'error' | 'sent'; text: string }
 
 export default function VerifyEmailNotice({ email }: { email: string }) {
   const { refreshUser } = useFirebaseAuth()
@@ -18,8 +20,8 @@ export default function VerifyEmailNotice({ email }: { email: string }) {
     setStatus(null)
     try {
       setStatus(await action())
-    } catch {
-      setStatus({ tone: 'error', text: 'No se pudo completar la acción. Intentá de nuevo en un rato.' })
+    } catch (error) {
+      setStatus({ tone: 'error', text: authErrorMessage(error) })
     } finally {
       setBusy(false)
     }
@@ -28,7 +30,7 @@ export default function VerifyEmailNotice({ email }: { email: string }) {
   const resend = () =>
     run(async () => {
       await resendVerificationEmail()
-      return { tone: 'info', text: `Te mandamos un email a ${email}.` }
+      return { tone: 'sent', text: `Te mandamos un email a ${email}.` }
     })
 
   const checkVerified = () =>
@@ -55,7 +57,10 @@ export default function VerifyEmailNotice({ email }: { email: string }) {
           Ya lo verifiqué
         </Button>
       </div>
-      {status && (
+      {status?.tone === 'sent' && (
+        <MailNotice title="Revisá tu correo" message={status.text} email={email} className="mt-3" />
+      )}
+      {status && status.tone !== 'sent' && (
         <p
           role={status.tone === 'error' ? 'alert' : 'status'}
           className={`mt-3 text-sm ${status.tone === 'error' ? 'text-orange-700' : 'text-gray-800'}`}

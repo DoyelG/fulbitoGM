@@ -8,7 +8,7 @@ import { selectActiveTournament, useTournamentStore } from '@/store/useTournamen
 import Loading from '@/app/loading'
 import Button from '@/components/Button'
 
-const ROUTES_WITHOUT_TOURNAMENT = ['/login', '/tournaments', '/profile']
+const ROUTES_WITHOUT_TOURNAMENT = ['/login', '/tournaments', '/profile', '/auth/action']
 
 function isBlockedForPersonal(pathname: string, tournamentId: string): boolean {
   return pathname === '/' || pathname === `/tournaments/${tournamentId}` || isPersonalBlockedPath(pathname)

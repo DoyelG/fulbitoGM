@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { getMyTournamentPlayerRequest, getPlayers, getTournamentMembers, type AppUser } from '@fulbito/firebase'
 import { hasLinkablePlayers } from '@fulbito/utils'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useTournamentLinkPlayerActions } from '@/hooks/use-tournament-link-player-actions'
 import { dismissPrompt, isPromptDismissed, linkPlayerPromptKey } from '@/lib/dismissed-prompts'
+import { isOpenRoute } from '@/lib/open-routes'
 import { selectActiveTournament, useTournamentStore } from '@/store/useTournamentStore'
 import LinkPlayerFlow, { linkPlayerStepTitles, type LinkPlayerStep } from './LinkPlayerFlow'
 import Modal from './Modal'
@@ -13,7 +15,8 @@ import Modal from './Modal'
 export default function LinkPlayerModal() {
   const { user } = useFirebaseAuth()
   const activeTournament = useTournamentStore(selectActiveTournament)
-  if (!user || !activeTournament) return null
+  const pathname = usePathname()
+  if (!user || !activeTournament || isOpenRoute(pathname)) return null
   const tournamentId = activeTournament.tournament.id
   return (
     <LinkPlayerModalContent
