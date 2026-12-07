@@ -124,6 +124,7 @@ function minimizeImbalanceBySwapping(
 export function balanceTeams(
   selectedPlayers: PlayerInfo[],
   playersPerTeam: number,
+  sortJitter = SKILL_SORT_JITTER,
 ): { teamA: TeamResult; teamB: TeamResult } {
   const withBalance = selectedPlayers.map((p) => ({
     ...p,
@@ -133,7 +134,7 @@ export function balanceTeams(
 
   const sorted = [...withBalance].sort((a, b) => {
     const diff = b.balanceSkill - a.balanceSkill
-    return diff + (Math.random() - 0.5) * SKILL_SORT_JITTER
+    return diff + (Math.random() - 0.5) * sortJitter
   })
 
   const teamA: PlayerInfo[] = []
@@ -189,8 +190,10 @@ export function balanceRemainingPlayers(
     hardLockedIds?: Set<string>
     goalkeeperIds?: Set<string>
     hotStreakIds?: Set<string>
+    sortJitter?: number
   } = {},
 ): { teamA: TeamResult; teamB: TeamResult } {
+  const sortJitter = opts.sortJitter ?? SKILL_SORT_JITTER
   const teamA = [...preTeamA]
   const teamB = [...preTeamB]
 
@@ -203,7 +206,7 @@ export function balanceRemainingPlayers(
     .map((p) => ({ ...p, balanceSkill: norm(p.skill), balancePhysical: normPhysical(p) }))
     .sort((a, b) => {
       const diff = b.balanceSkill - a.balanceSkill
-      return diff + (Math.random() - 0.5) * SKILL_SORT_JITTER
+      return diff + (Math.random() - 0.5) * sortJitter
     })
 
   for (const p of sortedUnassigned) {
@@ -306,7 +309,13 @@ export function seedPriorityPlayers(
   const isGoalkeeper = (p: PlayerInfo) => goalkeeperIds.has(p.id)
 
   const goalkeepers = unpinnedPool.filter(isGoalkeeper).sort((a, b) => norm(b.skill) - norm(a.skill))
-  const seededWithGoalkeepers = seedByCategoryBalance(goalkeepers, pinnedSeedA, pinnedSeedB, playersPerTeam, isGoalkeeper)
+  const seededWithGoalkeepers = seedByCategoryBalance(
+    goalkeepers,
+    pinnedSeedA,
+    pinnedSeedB,
+    playersPerTeam,
+    isGoalkeeper,
+  )
 
   const goalkeeperIdsSeeded = new Set(goalkeepers.map((p) => p.id))
   const hotStreakIdsInPool = getHotStreakIds(unpinnedPool, streaks, hotStreakThreshold)

@@ -1,12 +1,10 @@
 import type { Match, MatchInput, MatchLocation, MatchType, Player } from '@fulbito/types'
 import {
-  balanceRemainingPlayers,
   calculateAllCurrentStreaks,
+  generateTeams,
   getGoalkeeping,
-  getHotStreakIds,
   onlyFinalMatches,
   parseMatchDate,
-  seedPriorityPlayers,
 } from '@fulbito/utils'
 import { useEffect, useMemo, useState } from 'react'
 import { Alert, ScrollView, StyleSheet, View } from 'react-native'
@@ -133,20 +131,12 @@ export function MatchForm({
     const pinnedSeedB = poolInfos.filter((player) => teams.pinnedB.has(player.id))
     const streaks = calculateAllCurrentStreaks(onlyFinalMatches(allMatches))
 
-    const { seedA, seedB, rest } = seedPriorityPlayers(poolInfos, playersPerTeam, {
+    const { teams: result } = generateTeams(poolInfos, playersPerTeam, {
       goalkeeperIds,
       streaks,
-      initialSeedA: pinnedSeedA,
-      initialSeedB: pinnedSeedB,
-    })
-
-    const hardLockedIds = new Set([...pinnedSeedA, ...pinnedSeedB].map((player) => player.id))
-    const hotStreakIds = getHotStreakIds(poolInfos, streaks)
-    const shuffledRest = [...rest].sort(() => Math.random() - 0.5)
-    const result = balanceRemainingPlayers(shuffledRest, seedA, seedB, playersPerTeam, {
-      hardLockedIds,
-      goalkeeperIds,
-      hotStreakIds,
+      pinnedA: pinnedSeedA,
+      pinnedB: pinnedSeedB,
+      previous: { teamA: teams.teamA, teamB: teams.teamB },
     })
     teams.setTeamA(result.teamA.players.map((player) => ({ id: player.id, name: player.name })))
     teams.setTeamB(result.teamB.players.map((player) => ({ id: player.id, name: player.name })))
