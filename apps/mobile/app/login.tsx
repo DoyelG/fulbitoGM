@@ -1,3 +1,21 @@
+import { AuthModeTabs, type AuthMode } from '@/components/login/authModeTabs'
+import { ForgotPasswordButton } from '@/components/login/forgotPasswordButton'
+import { GoogleSignIn } from '@/components/login/googleSignIn'
+import { LoginError } from '@/components/login/loginError'
+import { MailNotice } from '@/components/login/mailNotice'
+import { PasswordField } from '@/components/login/passwordField'
+import { fieldStyles } from '@/components/login/sharedStyles'
+import { PrimaryGradient } from '@/components/primary-gradient'
+import { Colors, ContrastColors, Shadows } from '@/constants/theme'
+import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
+import { useColorScheme } from '@/hooks/use-color-scheme'
+import { styles } from '@/styles/login.styles'
+import { resetPassword, signInWithGoogleIdToken } from '@fulbito/firebase'
+import { authErrorMessage, isRateLimitError, isValidEmail, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
+import { GoogleSignin, isCancelledResponse, isSuccessResponse } from '@react-native-google-signin/google-signin'
+import { Image } from 'expo-image'
+import { useRouter } from 'expo-router'
+import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -11,24 +29,6 @@ import {
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Image } from 'expo-image'
-import { authErrorMessage, isRateLimitError, isValidEmail, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
-import { useRouter } from 'expo-router'
-import { StatusBar } from 'expo-status-bar'
-import { PrimaryGradient } from '@/components/primary-gradient'
-import { Colors, ContrastColors, Shadows } from '@/constants/theme'
-import { useColorScheme } from '@/hooks/use-color-scheme'
-import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
-import { AuthModeTabs, type AuthMode } from '@/components/login/authModeTabs'
-import { ForgotPasswordButton } from '@/components/login/forgotPasswordButton'
-import { GoogleSignIn } from '@/components/login/googleSignIn'
-import { LoginError } from '@/components/login/loginError'
-import { MailNotice } from '@/components/login/mailNotice'
-import { PasswordField } from '@/components/login/passwordField'
-import { fieldStyles } from '@/components/login/sharedStyles'
-import { styles } from '@/styles/login.styles'
-import { resetPassword, signInWithGoogleIdToken } from '@fulbito/firebase'
-import { GoogleSignin, isCancelledResponse, isSuccessResponse } from '@react-native-google-signin/google-signin'
 
 GoogleSignin.configure({ webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID })
 
@@ -175,7 +175,7 @@ export default function LoginScreen() {
       <SafeAreaView style={styles.flex}>
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
         >
           <ScrollView
