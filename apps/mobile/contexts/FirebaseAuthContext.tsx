@@ -14,6 +14,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import { cancelAllMatchReminders } from '@/lib/notifications/match-local-reminders'
 import { unregisterPushToken } from '@/lib/notifications/push-token'
+import { GoogleSignin } from '@react-native-google-signin/google-signin'
 
 type AuthContextValue = {
   user: AppUser | null
@@ -58,6 +59,7 @@ export function FirebaseAuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await cleanUpNotifications()
     await firebaseSignOut()
+    await GoogleSignin.signOut().catch(() => undefined)
     setUser(null)
   }
 

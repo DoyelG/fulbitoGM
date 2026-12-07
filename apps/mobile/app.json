@@ -55,6 +55,12 @@
       "@react-native-community/datetimepicker",
       "@react-native-firebase/app",
       "@react-native-firebase/messaging",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.863460721609-ct3o7harer8dfqo8jhrrl0h02i7e453h"
+        }
+      ],
       "./plugins/with-nse-dynamic-frameworks",
       "./plugins/with-android-optional-portrait",
       [

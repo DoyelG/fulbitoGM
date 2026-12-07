@@ -27,10 +27,11 @@ function AuthGuard() {
 
   useEffect(() => {
     if (loading) return
-    const inAuthGroup = segments[0] === 'login'
-    if (!user && !inAuthGroup) {
+    const inLogin = segments[0] === 'login'
+    const inOpenRoute = segments[0] === 'auth'
+    if (!user && !inLogin && !inOpenRoute) {
       router.replace('/login')
-    } else if (user && inAuthGroup) {
+    } else if (user && inLogin) {
       router.replace('/(tabs)/home')
     }
   }, [user, loading, segments, router])
@@ -87,6 +88,7 @@ export default function RootLayout() {
               <Stack.Screen name="index" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="login" options={{ headerShown: false }} />
+              <Stack.Screen name="auth/action" options={{ headerShown: false }} />
             </Stack>
             <StatusBar style="auto" />
             <SplashGate />
