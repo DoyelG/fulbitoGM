@@ -1,6 +1,8 @@
 import type { Role } from '@fulbito/types'
 import { normalizeRoles } from './roles'
 import {
+  applyActionCode,
+  confirmPasswordReset,
   createUserWithEmailAndPassword,
   deleteUser as firebaseDeleteUser,
   onAuthStateChanged as firebaseOnAuthStateChanged,
@@ -8,13 +10,22 @@ import {
   getAuth,
   GoogleAuthProvider,
   reauthenticateWithPopup,
-  sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithCredential,
   type User as FirebaseUser,
+  verifyPasswordResetCode,
 } from 'firebase/auth'
+import { getFunctions, httpsCallable } from 'firebase/functions'
 import { deleteDoc, doc, getDoc, getFirestore, setDoc, Timestamp } from 'firebase/firestore'
 import { getMyTournaments, leaveTournament } from './tournaments'
+
+function sendAuthEmail(
+  name: 'sendVerificationEmail' | 'sendPasswordReset',
+  data?: { email: string },
+): Promise<unknown> {
+  return httpsCallable(getFunctions(), name)(data)
+}
 
 export class AccountDeletionError extends Error {
   constructor(message: string) {
@@ -70,20 +81,26 @@ export async function register(email: string, password: string): Promise<AppUser
     createdAt: now,
     updatedAt: now,
   })
-  await sendEmailVerification(cred.user).catch(() => undefined)
+  await sendAuthEmail('sendVerificationEmail').catch(() => undefined)
   return { uid: cred.user.uid, email, emailVerified: false, role: ['USER'] }
 }
 
-export async function signInWithGoogle(): Promise<AppUser> {
-  const auth = getAuth()
-  const provider = new GoogleAuthProvider()
-  const cred = await signInWithPopup(auth, provider)
-  const uid = cred.user.uid
-  const email = cred.user.email!
+async function toAppUserFromGoogle(user: FirebaseUser): Promise<AppUser> {
+  if (!user.email) throw new Error('La cuenta de Google no tiene un email asociado')
 
-  await ensureUserDoc(uid, email)
-  const profile = await getUserProfile(uid)
-  return { uid, email, emailVerified: cred.user.emailVerified, ...profile }
+  await ensureUserDoc(user.uid, user.email)
+  const profile = await getUserProfile(user.uid)
+  return { uid: user.uid, email: user.email, emailVerified: user.emailVerified, ...profile }
+}
+
+export async function signInWithGoogle(): Promise<AppUser> {
+  const cred = await signInWithPopup(getAuth(), new GoogleAuthProvider())
+  return toAppUserFromGoogle(cred.user)
+}
+
+export async function signInWithGoogleIdToken(idToken: string): Promise<AppUser> {
+  const cred = await signInWithCredential(getAuth(), GoogleAuthProvider.credential(idToken))
+  return toAppUserFromGoogle(cred.user)
 }
 
 export async function signOut(): Promise<void> {
@@ -133,7 +150,7 @@ export function onAuthStateChanged(callback: (user: AppUser | null) => void): ()
 export async function resendVerificationEmail(): Promise<void> {
   const user = getAuth().currentUser
   if (!user) throw new Error('No hay un usuario autenticado')
-  await sendEmailVerification(user)
+  await sendAuthEmail('sendVerificationEmail')
 }
 
 export async function reloadCurrentUser(): Promise<AppUser | null> {
@@ -147,4 +164,20 @@ export async function reloadCurrentUser(): Promise<AppUser | null> {
 
 export function isAdmin(user: AppUser | null): boolean {
   return user?.role.includes('ADMIN') ?? false
+}
+
+export async function resetPassword(email: string): Promise<void> {
+  await sendAuthEmail('sendPasswordReset', { email })
+}
+
+export async function confirmEmail(oobCode: string): Promise<void> {
+  await applyActionCode(getAuth(), oobCode)
+}
+
+export async function checkResetCode(oobCode: string): Promise<string> {
+  return verifyPasswordResetCode(getAuth(), oobCode)
+}
+
+export async function confirmNewPassword(oobCode: string, password: string): Promise<void> {
+  await confirmPasswordReset(getAuth(), oobCode, password)
 }
