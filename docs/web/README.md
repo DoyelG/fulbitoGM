@@ -62,12 +62,13 @@ NEXT_PUBLIC_USE_FIREBASE_EMULATOR=false   # true para usar los emuladores de `pn
 
 ## Mapa de la app
 
-Cada pantalla pide los datos a un store de Zustand, que los trae de Firebase a través de `@fulbito/firebase`. La lógica de cálculo viene de `@fulbito/utils`. Salvo `/login`, todas las rutas exigen sesión, y las que muestran datos del juego exigen además un torneo activo.
+Cada pantalla pide los datos a un store de Zustand, que los trae de Firebase a través de `@fulbito/firebase`. La lógica de cálculo viene de `@fulbito/utils`. Salvo `/login` y `/auth/action`, todas las rutas exigen sesión, y las que muestran datos del juego exigen además un torneo activo.
 
 | Ruta                        | Para qué sirve                                                                    | Quién puede                      |
 | --------------------------- | --------------------------------------------------------------------------------- | -------------------------------- |
 | `/`                         | Próximo partido, último resultado, campeonato                                     | Miembros                         |
 | `/login`                    | Ingresar o registrarse                                                            | Todos                            |
+| `/auth/action`              | Confirmar el email o elegir una contraseña nueva desde el link del correo         | Todos, con o sin sesión          |
 | `/tournaments`              | Mis torneos e invitaciones; crear un torneo                                       | Con sesión                       |
 | `/tournaments/[id]`         | Detalle del torneo y mensajes                                                     | Ver: miembros. Editar: admins    |
 | `/tournaments/[id]/members` | Miembros, invitaciones y roles                                                    | Ver: miembros. Gestionar: admins |
@@ -79,6 +80,8 @@ Cada pantalla pide los datos a un store de Zustand, que los trae de Firebase a t
 | `/my-history`               | Mi historia personal: objetivo de Mundial, estadísticas, últimos partidos y clips | Con sesión                       |
 | `/profile`                  | Mi cuenta y pedido para vincular mi jugador                                       | Con sesión                       |
 | `/api/match-image`          | Genera la imagen de un partido para compartir                                     | —                                |
+
+El login, el registro y los correos de la cuenta están explicados en [Auth](../auth/README.md).
 
 En un torneo individual, `/match` muestra un formulario simple (marcador, rival, mis goles y rendimiento) en vez del armado de equipos.
 

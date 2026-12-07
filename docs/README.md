@@ -4,13 +4,14 @@ Fulbito GM es una aplicación para la gestión de partidos de fútbol dentro de 
 
 ## Componentes principales
 
-| Área                                      | Código                                                  |
-| ----------------------------------------- | ------------------------------------------------------- |
-| [Web](./web/README.md)                    | `apps/web`                                              |
-| [Mobile](./mobile/README.md)              | `apps/mobile`                                           |
-| [MCP](./mcp/README.md)                    | `apps/mcp`                                              |
-| [Functions](./functions/README.md)        | `apps/functions`                                        |
-| [Firebase (backend)](#datos-en-firestore) | `packages/firebase`, `firestore.rules`, `storage.rules` |
+| Área                                       | Código                                                                       |
+| ------------------------------------------ | ---------------------------------------------------------------------------- |
+| [Web](./web/README.md)                     | `apps/web`                                                                   |
+| [Mobile](./mobile/README.md)               | `apps/mobile`                                                                |
+| [MCP](./mcp/README.md)                     | `apps/mcp`                                                                   |
+| [Functions](./functions/README.md)         | `apps/functions`                                                             |
+| [Auth (login y correos)](./auth/README.md) | `packages/firebase/src/auth.ts`, `apps/functions`, `/login` y `/auth/action` |
+| [Firebase (backend)](#datos-en-firestore)  | `packages/firebase`, `firestore.rules`, `storage.rules`                      |
 
 ## Panorama general
 
@@ -40,6 +41,7 @@ Abajo, **cómo llega cada parte a producción**: qué es, cómo se publica y dó
 | Quién puede leer o escribir cada dato       | `firestore.rules` y `storage.rules`            |
 | Una herramienta para Claude                 | `apps/mcp/src/tools`                           |
 | Una notificación push del servidor          | `apps/functions/src`                           |
+| El login o los correos de la cuenta         | [docs/auth](./auth/README.md)                  |
 | El CI o el despliegue                       | `.github/workflows/main.yml`                   |
 
 ### Paquetes compartidos
