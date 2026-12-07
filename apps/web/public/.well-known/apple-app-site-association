@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["KFQ42Y6Z73.com.fulbitoapp.app"],
+        "components": [{ "/": "/auth/action*" }]
+      }
+    ]
+  }
+}

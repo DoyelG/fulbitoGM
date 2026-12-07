@@ -15,6 +15,7 @@
       },
       "supportsTablet": true,
       "bundleIdentifier": "com.fulbitoapp.app",
+      "associatedDomains": ["applinks:fulbito-gm.vercel.app"],
       "googleServicesFile": "./GoogleService-Info.plist",
       "entitlements": {
         "aps-environment": "development"
@@ -32,7 +33,21 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "fulbito-gm.vercel.app",
+              "pathPrefix": "/auth/action"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "output": "static",
