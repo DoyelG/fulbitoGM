@@ -48,22 +48,39 @@ export function Navbar() {
     }
   }, [authUser, linkedPlayer])
 
-  const onLogout = useCallback(async () => {
-    await signOut()
-    router.replace('/login')
-  }, [signOut])
-
-  const onDeleteUser = useCallback(async () => {
+  const onLogout = useCallback(() => {
     Alert.alert(
-      'Eliminar Usuario',
-      '¿Estás seguro de que deseas eliminar tu cuenta? Esta acción no se puede deshacer.',
+      'Cerrar sesión',
+      'Vas a volver a la pantalla de inicio. Tus datos quedan guardados.',
       [
         {
           text: 'Cancelar',
           style: 'cancel',
         },
         {
-          text: 'Eliminar',
+          text: 'Cerrar sesión',
+          isPreferred: true,
+          onPress: async () => {
+            await signOut()
+            router.replace('/login')
+          },
+        },
+      ],
+      { cancelable: true },
+    )
+  }, [signOut])
+
+  const onDeleteUser = useCallback(async () => {
+    Alert.alert(
+      '¿Eliminar tu cuenta?',
+      'Se borra tu perfil y salís de todos tus torneos. Esta acción no se puede deshacer.',
+      [
+        {
+          text: 'Cancelar',
+          style: 'cancel',
+        },
+        {
+          text: 'Eliminar cuenta',
           style: 'destructive',
           onPress: async () => {
             try {
