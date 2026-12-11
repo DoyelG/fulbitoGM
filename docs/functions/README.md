@@ -1,20 +1,23 @@
 # Functions
 
-Cloud Functions de Firebase. Hay dos codebases: `apps/functions` (push de mensajes y correos de la cuenta) y `functions` (mails de vinculación).
+Cloud Functions de Firebase. Hay dos codebases: `apps/functions` (push de mensajes, recordatorios de partido y correos de la cuenta) y `functions` (mails de vinculación).
 
 ## Que hace
 
-| Función                       | Se dispara cuando                                    | Qué hace                                                                                                        |
-| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `notifyTournamentComment`     | se crea un doc en `tournaments/{id}/comments`        | Avisa por push a todos los miembros menos al autor y borra los tokens que FCM marca como inválidos              |
-| `sendVerificationEmail`       | la app la llama (callable), con sesión               | Manda el correo para verificar el email; no hace nada si ya está verificado                                     |
-| `sendPasswordReset`           | la app la llama (callable), sin sesión               | Manda el correo para restablecer la contraseña y responde siempre igual, exista o no la cuenta                  |
-| `queuePlayerLinkAcceptedMail` | se borra un doc en `tournaments/{id}/playerRequests` | Si la solicitud estaba pendiente y el miembro quedó vinculado, encola el mail de vinculación aceptada en `mail` |
-| `sendQueuedMail`              | se crea un doc en `mail`                             | Arma el mail desde su plantilla, lo manda por SMTP y guarda el resultado en `delivery`                          |
+| Función                       | Se dispara cuando                                    | Qué hace                                                                                                           |
+| ----------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `notifyTournamentComment`     | se crea un doc en `tournaments/{id}/comments`        | Avisa por push a todos los miembros menos al autor y borra los tokens que FCM marca como inválidos                 |
+| `notifyMatchReminder`         | cada 5 minutos (programada)                          | Busca partidos que empiezan en 55–65 min (no borrador, con hora) y avisa por push a los jugadores de la alineación |
+| `sendVerificationEmail`       | la app la llama (callable), con sesión               | Manda el correo para verificar el email; no hace nada si ya está verificado                                        |
+| `sendPasswordReset`           | la app la llama (callable), sin sesión               | Manda el correo para restablecer la contraseña y responde siempre igual, exista o no la cuenta                     |
+| `queuePlayerLinkAcceptedMail` | se borra un doc en `tournaments/{id}/playerRequests` | Si la solicitud estaba pendiente y el miembro quedó vinculado, encola el mail de vinculación aceptada en `mail`    |
+| `sendQueuedMail`              | se crea un doc en `mail`                             | Arma el mail desde su plantilla, lo manda por SMTP y guarda el resultado en `delivery`                             |
 
 Las dos funciones de correo de la cuenta aplican un límite de envíos y mandan con Gmail. Cómo se conectan con las apps y con la página `/auth/action` está en [Auth](../auth/README.md).
 
-Quién recibe: los miembros de `tournaments/{id}/members`, sin el autor. Los tokens salen de `users/{uid}/devices`, que la app mobile guarda en `apps/mobile/lib/notifications/push-token.ts`.
+Recordatorio de partido: los destinatarios son los jugadores en `matchPlayers` del partido, resueltos a usuarios con `tournaments/{id}/playerLinks/{playerId}`. El campo `reminderSentFor` del partido guarda la fecha ya avisada: si el partido se reprograma, se vuelve a avisar una vez; si no, nunca se repite. El push lleva `type: 'match-reminder'` y, si el partido tiene lugar, `url` con un enlace de Google Maps; al tocarlo la app abre ese enlace, y si no hay lo lleva al `home` del torneo. El código común (tokens, envío por lotes, limpieza de tokens inválidos) está en `apps/functions/src/push.ts`.
+
+Quién recibe en el chat: los miembros de `tournaments/{id}/members`, sin el autor. Los tokens salen de `users/{uid}/devices`, que la app mobile guarda en `apps/mobile/lib/notifications/push-token.ts`.
 
 La colección `mail` solo la escriben las funciones (Admin SDK): las reglas la cierran para los clientes, así nadie puede mandar mails con contenido propio desde el remitente de la app.
 
@@ -60,7 +63,9 @@ Detalle de las de correo de la cuenta en [Auth](../auth/README.md#variables-de-e
 
 | Para tocar…                                     | Archivo                                                           |
 | ----------------------------------------------- | ----------------------------------------------------------------- |
-| La función y el texto de la notificación        | `apps/functions/src/index.ts`                                     |
+| La función de chat y su texto                   | `apps/functions/src/index.ts`                                     |
+| El recordatorio de partido                      | `apps/functions/src/notify-match-reminder.ts`                     |
+| Envío FCM y limpieza de tokens                  | `apps/functions/src/push.ts`                                      |
 | Los correos de verificar y recuperar contraseña | `apps/functions/src/auth-emails.ts` y `apps/functions/src/email/` |
 | Encolar y enviar mails de vinculación           | `functions/src/index.ts`                                          |
 | El texto y el diseño de esos mails              | `functions/src/mail-templates.ts`, `functions/src/mail-layout.ts` |

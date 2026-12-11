@@ -11,6 +11,7 @@ import notifee, { EventType, type Event, type FcmRemoteMessage } from 'react-nat
 import { ensureNotificationChannels, MATCHES_CHANNEL_ID } from '@/lib/notifications/channels'
 
 const CHAT_PUSH_TYPE = 'chat'
+const MATCH_REMINDER_PUSH_TYPE = 'match-reminder'
 
 export async function configurePushNotificationDisplay(): Promise<void> {
   await notifee.setFcmConfig({ defaultChannelId: MATCHES_CHANNEL_ID })
@@ -51,11 +52,14 @@ function isAllowedUrl(raw: string): boolean {
   }
 }
 
+export function openAllowedUrl(url: unknown): boolean {
+  if (typeof url !== 'string' || !isAllowedUrl(url)) return false
+  Linking.openURL(url).catch(() => undefined)
+  return true
+}
+
 function openNotificationUrl({ type, detail }: Event): void {
-  const url = detail.notification?.data?.url
-  if (type === EventType.PRESS && typeof url === 'string' && isAllowedUrl(url)) {
-    Linking.openURL(url).catch(() => undefined)
-  }
+  if (type === EventType.PRESS) openAllowedUrl(detail.notification?.data?.url)
 }
 
 notifee.onBackgroundEvent(async (event) => openNotificationUrl(event))
@@ -64,22 +68,26 @@ export function listenForNotificationPresses(): () => void {
   return notifee.onForegroundEvent(openNotificationUrl)
 }
 
-function chatTournamentId(remoteMessage: RemoteMessage | null): string | null {
+export type PushOpenTarget = { type: 'chat' | 'match-reminder'; tournamentId: string; url?: string }
+
+function pushOpenTarget(remoteMessage: RemoteMessage | null): PushOpenTarget | null {
   const data = remoteMessage?.data
-  if (data?.type !== CHAT_PUSH_TYPE) return null
-  return typeof data.tournamentId === 'string' && data.tournamentId ? data.tournamentId : null
+  const type = data?.type
+  if (type !== CHAT_PUSH_TYPE && type !== MATCH_REMINDER_PUSH_TYPE) return null
+  if (typeof data?.tournamentId !== 'string' || !data.tournamentId) return null
+  return { type, tournamentId: data.tournamentId, url: typeof data.url === 'string' ? data.url : undefined }
 }
 
-export function listenForChatNotificationOpens(onOpen: (tournamentId: string) => void): () => void {
-  const messaging = getMessaging();
+export function listenForPushNotificationOpens(onOpen: (target: PushOpenTarget) => void): () => void {
+  const messaging = getMessaging()
   getInitialNotification(messaging)
     .then((remoteMessage) => {
-      const tournamentId = chatTournamentId(remoteMessage)
-      if (tournamentId) onOpen(tournamentId)
+      const target = pushOpenTarget(remoteMessage)
+      if (target) onOpen(target)
     })
     .catch(() => undefined)
   return onNotificationOpenedApp(messaging, (remoteMessage) => {
-    const tournamentId = chatTournamentId(remoteMessage)
-    if (tournamentId) onOpen(tournamentId)
+    const target = pushOpenTarget(remoteMessage)
+    if (target) onOpen(target)
   })
 }
