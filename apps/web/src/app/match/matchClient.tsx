@@ -3,16 +3,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { usePlayerStore, Player } from '@/store/usePlayerStore'
 import { useMatchStore } from '@/store/useMatchStore'
-import {
-  balanceRemainingPlayers,
-  balanceTeams,
-  seedPriorityPlayers,
-  getHotStreakIds,
-  type PlayerInfo,
-  type TeamResult,
-} from '@/lib/teamUtils'
+import { type PlayerInfo, type TeamResult } from '@/lib/teamUtils'
 import { calculateAllCurrentStreaks, getGoalkeeping } from '@/lib/playerStats'
-import { onlyFinalMatches } from '@fulbito/utils'
+import { generateTeams as generateBalancedTeams, onlyFinalMatches } from '@fulbito/utils'
 import Button from '@/components/Button'
 import PageTitle from '@/components/PageTitle'
 import type { MatchType } from '@fulbito/types'
@@ -93,33 +86,6 @@ export default function MatchClient({ players: initialPlayers }: { players: Play
     [selectedPlayers, manualIds],
   )
 
-  const buildTeams = (
-    pool: PlayerInfo[],
-    streaks: Record<string, { kind: 'win' | 'loss' | null; count: number }>,
-    pinnedSeedA: PlayerInfo[] = [],
-    pinnedSeedB: PlayerInfo[] = [],
-  ) => {
-    const { seedA, seedB, rest, hadStreakSeed } = seedPriorityPlayers(pool, playersPerTeam, {
-      goalkeeperIds,
-      streaks,
-      initialSeedA: pinnedSeedA,
-      initialSeedB: pinnedSeedB,
-    })
-    if (seedA.length === 0 && seedB.length === 0) {
-      return { teams: balanceTeams(pool, playersPerTeam), hadStreak: false }
-    }
-    const hardLockedIds = new Set([...pinnedSeedA, ...pinnedSeedB].map((player) => player.id))
-    const hotStreakIds = getHotStreakIds(pool, streaks)
-    return {
-      teams: balanceRemainingPlayers(rest, seedA, seedB, playersPerTeam, {
-        hardLockedIds,
-        goalkeeperIds,
-        hotStreakIds,
-      }),
-      hadStreak: hadStreakSeed,
-    }
-  }
-
   const isSelectionComplete = matchType !== null && selected.size === requiredPlayers
 
   const generateTeams = async (): Promise<boolean> => {
@@ -127,8 +93,13 @@ export default function MatchClient({ players: initialPlayers }: { players: Play
     await initMatchesLoad()
     const currentFinalMatches = onlyFinalMatches(useMatchStore.getState().matches)
     const streaks = calculateAllCurrentStreaks(currentFinalMatches)
-    const shuffled = [...selectedPlayers].sort(() => Math.random() - 0.5)
-    const { teams, hadStreak } = buildTeams(shuffled, streaks, manualA, manualB)
+    const { teams, hadStreak } = generateBalancedTeams(selectedPlayers, playersPerTeam, {
+      goalkeeperIds,
+      streaks,
+      pinnedA: manualA,
+      pinnedB: manualB,
+      previous: autoTeams && { teamA: autoTeams.teamA.players, teamB: autoTeams.teamB.players },
+    })
     setAutoTeams(teams)
     setStreakSeparated(hadStreak)
     setGeneration((count) => count + 1)

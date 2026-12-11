@@ -19,7 +19,7 @@ function optionLabel(hour: number | null): string {
   return hour === null ? '-' : formatMatchClock(hour)
 }
 
-export default function HourField({ id, value, onChange, labelClassName = 'block text-sm font-medium' }: Props) {
+export default function TimeField({ id, value, onChange, labelClassName = 'block text-sm font-medium' }: Props) {
   const [open, setOpen] = useState(false)
   const [openUp, setOpenUp] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)

@@ -1,5 +1,6 @@
 import Feather from '@expo/vector-icons/Feather'
 import { resendVerificationEmail } from '@fulbito/firebase'
+import { authErrorMessage } from '@fulbito/utils'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 
@@ -22,8 +23,8 @@ export function VerifyEmailNotice({ email }: { email: string }) {
     setStatus(null)
     try {
       setStatus(await action())
-    } catch {
-      setStatus({ tone: 'error', text: 'No se pudo completar la acción. Intentá de nuevo en un rato.' })
+    } catch (error) {
+      setStatus({ tone: 'error', text: authErrorMessage(error) })
     } finally {
       setIsBusy(false)
     }

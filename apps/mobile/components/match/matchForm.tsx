@@ -1,13 +1,11 @@
 import type { Match, MatchInput, MatchLocation, MatchType, Player } from '@fulbito/types'
 import {
-  balanceRemainingPlayers,
   calculateAllCurrentStreaks,
+  generateTeams,
   getGoalkeeping,
-  getHotStreakIds,
   onlyFinalMatches,
   parseMatchDate,
   resolveTeamPositions,
-  seedPriorityPlayers,
   withPitchPositions,
 } from '@fulbito/utils'
 import { useEffect, useMemo, useState } from 'react'
@@ -19,7 +17,7 @@ import { DateField } from './matchForm/dateField'
 import { DescriptionField } from './matchForm/descriptionField'
 import { FormActions } from './matchForm/formActions'
 import { GoalkeeperSection } from './matchForm/goalkeeperSection'
-import { HourField } from './matchForm/hourField'
+import { TimeField } from './matchForm/timeField'
 import { buildDraftMatchPayload, buildFinalMatchPayload, computeTeamStats, toPlayerInfo } from './matchForm/helpers'
 import { MvpSection } from './matchForm/mvpSection'
 import { NameField } from './matchForm/nameField'
@@ -140,20 +138,12 @@ export function MatchForm({
     const pinnedSeedB = poolInfos.filter((player) => teams.pinnedB.has(player.id))
     const streaks = calculateAllCurrentStreaks(onlyFinalMatches(allMatches))
 
-    const { seedA, seedB, rest } = seedPriorityPlayers(poolInfos, playersPerTeam, {
+    const { teams: result } = generateTeams(poolInfos, playersPerTeam, {
       goalkeeperIds,
       streaks,
-      initialSeedA: pinnedSeedA,
-      initialSeedB: pinnedSeedB,
-    })
-
-    const hardLockedIds = new Set([...pinnedSeedA, ...pinnedSeedB].map((player) => player.id))
-    const hotStreakIds = getHotStreakIds(poolInfos, streaks)
-    const shuffledRest = [...rest].sort(() => Math.random() - 0.5)
-    const result = balanceRemainingPlayers(shuffledRest, seedA, seedB, playersPerTeam, {
-      hardLockedIds,
-      goalkeeperIds,
-      hotStreakIds,
+      pinnedA: pinnedSeedA,
+      pinnedB: pinnedSeedB,
+      previous: { teamA: teams.teamA, teamB: teams.teamB },
     })
     teams.setTeamA(result.teamA.players.map((player) => ({ id: player.id, name: player.name })))
     teams.setTeamB(result.teamB.players.map((player) => ({ id: player.id, name: player.name })))
@@ -221,7 +211,7 @@ export function MatchForm({
 
       <DateField value={matchDate} onChange={setMatchDate} />
 
-      <HourField value={matchHour} onChange={setMatchHour} />
+      <TimeField value={matchHour} onChange={setMatchHour} />
 
       <LocationField value={matchLocation} onChange={setMatchLocation} />
 

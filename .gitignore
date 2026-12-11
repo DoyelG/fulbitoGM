@@ -66,3 +66,6 @@ generated/prisma
 functions/lib
 functions/.env
 .claude/launch.json
+
+# Local spell checker config
+cspell.json

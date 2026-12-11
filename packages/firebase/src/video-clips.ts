@@ -82,7 +82,7 @@ export async function createVideoClip(tournamentId: string, data: NewVideoClipDa
   const db = getFirestore()
   const clipId = doc(collection(db, 'videoClips')).id
   const storageRef = ref(getStorage(), videoClipFilePath(tournamentId, clipId))
-  await uploadBytes(storageRef, file)
+  await uploadBytes(storageRef, file, { contentType: file.type.startsWith('video/') ? file.type : 'video/mp4' })
   const url = await getDownloadURL(storageRef)
 
   const now = Timestamp.now()

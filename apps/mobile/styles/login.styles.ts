@@ -1,6 +1,6 @@
-import { Platform, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
 
-import { Colors, ContrastColors, Fonts, PrimaryColors, Radii, Spacing } from '@/constants/theme'
+import { ContrastColors, Fonts, PrimaryColors, Radii, Spacing } from '@/constants/theme'
 
 const PRIMARY = PrimaryColors.border
 
@@ -36,56 +36,14 @@ export const styles = StyleSheet.create({
     borderRadius: Radii.xl,
     padding: Spacing.xxl,
   },
-  segment: {
-    flexDirection: 'row',
-    marginBottom: 24,
-    borderRadius: 10,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.light.chipBorder,
-  },
-  segmentBtn: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: 'center',
-    backgroundColor: Colors.light.chipBg,
-  },
-  segmentBtnActive: {
-    backgroundColor: PRIMARY,
-  },
-  segmentText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.light.textSecondary,
-  },
-  segmentTextActive: {
-    color: ContrastColors.onColor,
-  },
-  field: { marginBottom: 16 },
-  label: {
-    fontSize: 14,
-    marginBottom: 6,
-    fontWeight: '500',
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: Platform.select({ ios: 14, default: 12 }),
-    fontSize: 16,
-  },
-  error: {
-    color: Colors.light.danger,
-    fontSize: 14,
-    marginBottom: 12,
-  },
   primaryBtn: {
     backgroundColor: PRIMARY,
-    paddingVertical: 14,
-    borderRadius: 10,
+    paddingVertical: Spacing.md,
+    borderRadius: Radii.md,
     alignItems: 'center',
-    marginTop: 8,
+    marginTop: Spacing.sm,
   },
+  primaryBtnPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   primaryBtnDisabled: { opacity: 0.7 },
   primaryBtnText: {
     color: ContrastColors.onColor,
