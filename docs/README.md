@@ -123,6 +123,7 @@ EXPO_PUBLIC_FIREBASE_PROJECT_ID=
 EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=
 EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 EXPO_PUBLIC_FIREBASE_APP_ID=
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=          # login con Google
 EXPO_PUBLIC_USE_FIREBASE_EMULATOR=         # opcional: true conecta con los emuladores locales
 EXPO_PUBLIC_FIREBASE_EMULATOR_HOST=        # opcional: 127.0.0.1 en el simulador de iOS, la IP de la red en un dispositivo
 ```
@@ -145,6 +146,17 @@ FIREBASE_MCP_PASSWORD=                     # requerida
 ```
 
 El MCP inicia sesión con esa cuenta y solo ve los torneos de los que es miembro; cada herramienta recibe el `tournamentId`. Si falta alguna variable requerida, responde `Firebase config missing`, y si la cuenta no puede iniciar sesión, `Could not sign in with FIREBASE_MCP_EMAIL / FIREBASE_MCP_PASSWORD`. El archivo se busca en el directorio de trabajo. Con `pnpm --filter @fulbito/mcp start` (y con `.mcp.json`) ese directorio es `apps/mcp`. Las variables también pueden llegar por el entorno del proceso, como en la configuración de Claude Desktop.
+
+### Functions
+
+`apps/functions/.env` · leído en `apps/functions/src/auth-emails.ts` y `apps/functions/src/email/send-email.ts` · plantilla en `apps/functions/.env.example`
+
+```bash
+GMAIL_USER=                                # cuenta de Gmail desde la que se mandan los correos
+APP_WEB_URL=                               # URL pública de la web, sin barra final
+```
+
+No son las del cliente de Firebase: las toma el CLI al desplegar y solo hacen falta para eso. La contraseña de aplicación de Gmail no va en el `.env`, es el secreto `GMAIL_APP_PASSWORD` (`firebase functions:secrets:set GMAIL_APP_PASSWORD`). Detalle en [Auth](auth/README.md#variables-de-entorno).
 
 ### Scripts de mantenimiento (`apps/web/scripts/`)
 

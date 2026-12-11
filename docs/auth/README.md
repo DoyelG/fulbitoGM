@@ -108,6 +108,8 @@ Para probar: registrarse en la web, mirar el correo, tocar el botón y comprobar
 | Secret Manager        | `GMAIL_APP_PASSWORD`               | Contraseña de aplicación de esa cuenta de Gmail                                      |
 | `apps/mobile/.env`    | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` | Cliente web de Google, para el login con Google en mobile                            |
 
+Las de `apps/functions/.env` se copian desde `apps/functions/.env.example`; el listado de variables de todas las apps está en [Variables de entorno](../README.md#functions).
+
 ```bash
 firebase functions:secrets:set GMAIL_APP_PASSWORD   # pega el valor en la consola, sin espacios
 ```
