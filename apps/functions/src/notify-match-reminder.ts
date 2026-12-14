@@ -20,6 +20,11 @@ function mapsUrl(match: FirebaseFirestore.DocumentData): string | null {
   return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : null
 }
 
+async function memberUidsOf(tournamentId: string): Promise<string[]> {
+  const membersSnap = await getFirestore().collection(`tournaments/${tournamentId}/members`).get()
+  return membersSnap.docs.map((member) => member.id)
+}
+
 async function remindMatch(matchDoc: QueryDocumentSnapshot): Promise<void> {
   const match = matchDoc.data()
   const date = match.date as Timestamp
@@ -36,18 +41,7 @@ async function remindMatch(matchDoc: QueryDocumentSnapshot): Promise<void> {
   })
   if (!claimed) return
 
-  const matchPlayersSnap = await db
-    .collection('matchPlayers')
-    .where('tournamentId', '==', tournamentId)
-    .where('matchId', '==', matchDoc.id)
-    .get()
-  const playerIds = [...new Set(matchPlayersSnap.docs.map((doc) => String(doc.data().playerId)))]
-  if (playerIds.length === 0) return
-
-  const linkSnaps = await Promise.all(
-    playerIds.map((playerId) => db.doc(`tournaments/${tournamentId}/playerLinks/${playerId}`).get()),
-  )
-  const uids = [...new Set(linkSnaps.flatMap((snap) => (snap.exists ? [String(snap.data()?.uid)] : [])))]
+  const uids = await memberUidsOf(tournamentId)
   if (uids.length === 0) return
 
   const url = mapsUrl(match)
