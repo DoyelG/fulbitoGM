@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
@@ -10,11 +10,16 @@ import { InactiveBadge } from '@/components/players/inactive-badge'
 import { PlayerStatsGrid } from '@/components/players/detail/player-stats-grid'
 import { RecentMatchRow } from '@/components/players/detail/recent-match-row'
 import { PlayerClipsSection } from '@/components/players/detail/player-clips-section'
+import { EditableCard } from '@/components/players/detail/editable-card'
+import { OwnPlayerEditModal } from '@/components/players/detail/own-player-edit-modal'
 import { PlayerGoldCard } from '@/components/players/detail/player-gold-card'
+import { LinkedPlayerBadge } from '@/components/players/linked-player-badge'
 import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
+import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useMyPlayerId, useTournaments } from '@/contexts/TournamentContext'
 import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
+import { useTournamentMembers } from '@/hooks/use-tournament-members'
 import { usePlayerDetail } from '@/hooks/use-player-detail'
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors, Fonts, Radii, Spacing } from '@/constants/theme'
@@ -29,6 +34,9 @@ export default function PlayerDetailScreen() {
   const myPlayerId = useMyPlayerId()
   const { activeTournament } = useTournaments()
   const { colors, isDark, shadows } = useAppTheme()
+  const { user } = useFirebaseAuth()
+  const members = useTournamentMembers(activeTournament?.tournament.id ?? null)
+  const [editingOwn, setEditingOwn] = useState(false)
 
   const {
     player,
@@ -78,6 +86,9 @@ export default function PlayerDetailScreen() {
   }
 
   const recentSlice = stats.recent.slice(0, RECENT_MAX)
+  const isOwnPlayer = player.id === myPlayerId
+  const linkedEmail =
+    members.find((member) => member.playerId === player.id)?.email ?? (isOwnPlayer ? user?.email : undefined)
 
   const confirmDelete = () => {
     Alert.alert('Confirmar eliminación', `¿Estás seguro de que querés eliminar a ${player.name}?`, [
@@ -97,6 +108,18 @@ export default function PlayerDetailScreen() {
     ])
   }
 
+  const goldCard = (
+    <PlayerGoldCard
+      name={player.name}
+      position={player.position}
+      overall={overallAvg}
+      skills={catSkills}
+      goalkeeping={getGoalkeeping(player)}
+      photoUrl={player.photoUrl}
+      tournamentPhotoUrl={activeTournament?.tournament.photoUrl}
+    />
+  )
+
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={[]}>
       <ThemedView style={styles.screen}>
@@ -108,15 +131,13 @@ export default function PlayerDetailScreen() {
           }
         >
           <View style={styles.cardArea}>
-            <PlayerGoldCard
-            name={player.name}
-            position={player.position}
-            overall={overallAvg}
-            skills={catSkills}
-            goalkeeping={getGoalkeeping(player)}
-            photoUrl={player.photoUrl}
-              tournamentPhotoUrl={activeTournament?.tournament.photoUrl}
-            />
+            {isOwnPlayer ? (
+              <EditableCard playerName={player.name} onPress={() => setEditingOwn(true)}>
+                {goldCard}
+              </EditableCard>
+            ) : (
+              goldCard
+            )}
             <Pressable
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/players'))}
               style={[styles.iconBtn, styles.backBtn, { backgroundColor: colors.primarySoft }]}
@@ -147,6 +168,15 @@ export default function PlayerDetailScreen() {
               </View>
             )}
           </View>
+
+          {linkedEmail && (
+            <LinkedPlayerBadge
+              kind="account"
+              caption={isOwnPlayer ? 'Tu jugador' : 'Cuenta vinculada'}
+              email={linkedEmail}
+              style={styles.linkedAccount}
+            />
+          )}
 
           <SectionTitle
             title="Estadísticas"
@@ -194,6 +224,14 @@ export default function PlayerDetailScreen() {
 
           <View style={styles.bottomPad} />
         </ScrollView>
+        {isOwnPlayer && (
+          <OwnPlayerEditModal
+            player={player}
+            visible={editingOwn}
+            onClose={() => setEditingOwn(false)}
+            onSaved={reload}
+          />
+        )}
       </ThemedView>
     </SafeAreaView>
   )
@@ -284,6 +322,10 @@ const styles = StyleSheet.create({
   cardArea: {
     paddingTop: Spacing.lg,
     marginBottom: Spacing.xs,
+  },
+  linkedAccount: {
+    marginTop: Spacing.sm,
+    marginBottom: Spacing.xl,
   },
   cardActions: {
     position: 'absolute',

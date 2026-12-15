@@ -14,6 +14,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 import { usePickPhoto } from '@/hooks/use-pick-photo'
+import { LinkedPlayerBadge } from '@/components/players/linked-player-badge'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './player-section.styles'
@@ -135,6 +136,7 @@ export function PlayerSection({ player, matches, entries, isPersonal = false, in
               {player.name}
             </Text>
             <Text style={[styles.position, { color: colors.muted }]}>{position}</Text>
+            <LinkedPlayerBadge kind="own" style={styles.linkedBadge} />
           </View>
           <Feather name="chevron-right" size={20} color={colors.primaryText} />
         </View>
