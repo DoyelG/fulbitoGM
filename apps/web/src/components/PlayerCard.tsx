@@ -1,13 +1,13 @@
 "use client"
 
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import Image from 'next/image'
-import { TrophyIcon } from '@heroicons/react/24/solid'
+import { PencilIcon, TrophyIcon } from '@heroicons/react/24/solid'
 import type { SkillValue } from '@fulbito/types'
 import { positionShortLabels } from '@fulbito/utils'
 import PlayerCardName from '@/components/PlayerCardName'
 import PlayerCardPhoto from '@/components/PlayerCardPhoto'
-import PlayerPhotoModal from '@/components/PlayerPhotoModal'
+import PlayerPhotoModal, { type PhotoFooter } from '@/components/PlayerPhotoModal'
 
 export type PlayerCardProps = {
   name: string
@@ -17,7 +17,8 @@ export type PlayerCardProps = {
   skills: { physical: SkillValue; technical: SkillValue; tactical: SkillValue; psychological: SkillValue }
   goalkeeping?: number
   tournamentPhotoUrl?: string | null
-  photoFooter?: ReactNode
+  photoFooter?: PhotoFooter
+  editable?: boolean
   className?: string
 }
 
@@ -33,7 +34,7 @@ function StatColumn({ value, label }: { value: SkillValue | number; label: strin
   )
 }
 
-export default function PlayerCard({ name, position, overall, photoUrl, skills, goalkeeping, tournamentPhotoUrl, photoFooter, className }: PlayerCardProps) {
+export default function PlayerCard({ name, position, overall, photoUrl, skills, goalkeeping, tournamentPhotoUrl, photoFooter, editable, className }: PlayerCardProps) {
   const [expanded, setExpanded] = useState(false)
   const canExpand = Boolean(photoUrl) || Boolean(photoFooter)
 
@@ -87,12 +88,22 @@ export default function PlayerCard({ name, position, overall, photoUrl, skills, 
         </div>
       </div>
 
+      {editable && (
+        <span
+          aria-hidden
+          className="absolute -bottom-1.5 left-1/2 z-10 inline-flex h-6 -translate-x-1/2 items-center gap-1.5 rounded-full bg-card-ink px-3 text-xs font-semibold text-card-gold-light shadow-md ring-2 ring-white transition-colors group-hover:bg-primary"
+        >
+          <PencilIcon className="h-3.5 w-3.5" />
+          Editar
+        </span>
+      )}
+
       {canExpand && (
         <>
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            aria-label={photoUrl ? `Ver foto de ${name}` : `Editar a ${name}`}
+            aria-label={editable || !photoUrl ? `Editar a ${name}` : `Ver foto de ${name}`}
             className="absolute inset-0 z-20 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           <PlayerPhotoModal

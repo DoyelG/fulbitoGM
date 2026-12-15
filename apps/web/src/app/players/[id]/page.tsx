@@ -14,16 +14,22 @@ import RadarChart from '@/components/RadarChart'
 import PlayerCard from '@/components/PlayerCard'
 import OwnPlayerForm from '@/app/players/[id]/OwnPlayerForm'
 import VideoClipsSection from '@/components/videoClips/VideoClipsSection'
+import LinkedPlayerBadge from '@/components/LinkedPlayerBadge'
 import { calculateCurrentStreakForPlayer } from "@/lib/playerStats";
 import { getShirtDutiesByPlayerId } from "@/lib/shirtDuty";
 import { getMvpCountsByPlayerId, getGoalkeeping, getPlayerSkillSummary, getPositionLabel } from "@fulbito/utils";
+import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
+import { useTournamentMembers } from '@/hooks/use-tournament-members'
 import { selectActiveTournament, selectMyPlayerId, useTournamentStore } from '@/store/useTournamentStore'
 
 export default function PlayerDetailPage() {
   const canManage = useCanManageTournament()
   const myPlayerId = useTournamentStore(selectMyPlayerId)
   const tournamentPhotoUrl = useTournamentStore(selectActiveTournament)?.tournament.photoUrl
+  const activeTournamentId = useTournamentStore((state) => state.activeTournamentId)
+  const members = useTournamentMembers(activeTournamentId)
+  const { user } = useFirebaseAuth()
   const { id } = useParams();
   const initPlayersLoad = usePlayerStore((state) => state.initLoad);
   const playersInit = usePlayerStore((state) => state.playersInit);
@@ -137,6 +143,8 @@ export default function PlayerDetailPage() {
     ? ((stats.wins / stats.matches) * 100).toFixed(1)
     : "0.0";
   const { catSkills, overallAvg } = getPlayerSkillSummary(player);
+  const isOwnPlayer = player.id === myPlayerId
+  const linkedEmail = members.find((member) => member.playerId === player.id)?.email ?? (isOwnPlayer ? user?.email : undefined)
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
       <Link
@@ -146,11 +154,11 @@ export default function PlayerDetailPage() {
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
         Jugadores
       </Link>
-      <div className="mb-6 flex gap-5 items-center justify-between">
-        <div className="space-y-2 grow">
+      <div className="mb-6 flex flex-wrap gap-5 items-center justify-between">
+        <div className="min-w-0 space-y-2 grow">
           <PageTitle spacing={0}>{player.name}</PageTitle>
           <div className="flex flex-col gap-3 text-gray-800">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-col items-start gap-2">
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-700">General:</span>
                 <SkillBadge skill={overallAvg} />
@@ -164,7 +172,10 @@ export default function PlayerDetailPage() {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-col items-end gap-3 sm:flex-row sm:items-center">
+          {linkedEmail && (
+            <LinkedPlayerBadge caption={isOwnPlayer ? 'Tu jugador' : 'Cuenta vinculada'} email={linkedEmail} />
+          )}
           {canManage && (
             <Link href={`/players/edit/${player.id}`} className={buttonClasses()}>
               Editar jugador
@@ -183,7 +194,14 @@ export default function PlayerDetailPage() {
             skills={catSkills}
             goalkeeping={getGoalkeeping(player)}
             tournamentPhotoUrl={tournamentPhotoUrl}
-            photoFooter={player.id === myPlayerId ? <OwnPlayerForm player={player} /> : undefined}
+            photoFooter={
+              isOwnPlayer
+                ? ({ setPreviewUrl, close }) => (
+                    <OwnPlayerForm player={player} onPhotoPreviewChange={setPreviewUrl} onSaved={close} />
+                  )
+                : undefined
+            }
+            editable={isOwnPlayer}
           />
           <RadarChart
             labels={['Físico','Técnico','Táctico','Mental']}
