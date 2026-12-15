@@ -5,6 +5,7 @@ import type { Player } from '@fulbito/types'
 import { uploadPlayerPhoto } from '@fulbito/firebase'
 import { positionOptions } from '@fulbito/utils'
 import Button from '@/components/Button'
+import Chevron from '@/app/shared/Icons/Chevron'
 import { usePlayerStore } from '@/store/usePlayerStore'
 import OwnPlayerPhotoUpload from '@/app/players/[id]/OwnPlayerPhotoUpload'
 
@@ -113,23 +114,26 @@ export default function OwnPlayerForm({ player, onPhotoPreviewChange, onSaved }:
           <label htmlFor="own-player-position" className="block text-sm font-medium text-gray-900">
             Posición
           </label>
-          <select
-            id="own-player-position"
-            value={position}
-            disabled={isSaving}
-            onChange={(event) => {
-              setPosition(event.target.value)
-              setSaveState({ kind: 'idle' })
-            }}
-            aria-describedby={saveState.kind === 'error' ? 'own-player-error' : undefined}
-            className={fieldClassName}
-          >
-            {positionOptions.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              id="own-player-position"
+              value={position}
+              disabled={isSaving}
+              onChange={(event) => {
+                setPosition(event.target.value)
+                setSaveState({ kind: 'idle' })
+              }}
+              aria-describedby={saveState.kind === 'error' ? 'own-player-error' : undefined}
+              className={`${fieldClassName} appearance-none pr-9`}
+            >
+              {positionOptions.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+            <Chevron select />
+          </div>
         </div>
       </div>
       <div className="flex items-center justify-end gap-3">
