@@ -2,41 +2,34 @@
 
 import { useRef, useState, type ChangeEvent } from 'react'
 import { FiCamera } from 'react-icons/fi'
-import { uploadPlayerPhoto } from '@fulbito/firebase'
-import type { Player } from '@fulbito/types'
+import { PLAYER_PHOTO_MAX_BYTES } from '@fulbito/firebase'
 import Button from '@/components/Button'
-import { usePlayerStore } from '@/store/usePlayerStore'
 
-const PHOTO_MAX_BYTES = 5 * 1024 * 1024
+type OwnPlayerPhotoUploadProps = {
+  hasPhoto: boolean
+  file: File | null
+  disabled: boolean
+  onSelect: (file: File) => void
+}
 
-export default function OwnPlayerPhotoUpload({ player }: { player: Player }) {
-  const updatePlayer = usePlayerStore((state) => state.updatePlayer)
+export default function OwnPlayerPhotoUpload({ hasPhoto, file, disabled, onSelect }: OwnPlayerPhotoUploadProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const [isUploading, setIsUploading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0]
     event.target.value = ''
-    if (!file) return
-    if (!file.type.startsWith('image/')) {
+    if (!selected) return
+    if (!selected.type.startsWith('image/')) {
       setErrorMessage('Elegí un archivo de imagen.')
       return
     }
-    if (file.size > PHOTO_MAX_BYTES) {
+    if (selected.size > PLAYER_PHOTO_MAX_BYTES) {
       setErrorMessage('La foto puede pesar hasta 5 MB.')
       return
     }
     setErrorMessage(null)
-    setIsUploading(true)
-    try {
-      const photoUrl = await uploadPlayerPhoto(file, player.tournamentId, player.id)
-      await updatePlayer(player.id, { photoUrl })
-    } catch {
-      setErrorMessage('No se pudo subir la foto. Probá de nuevo.')
-    } finally {
-      setIsUploading(false)
-    }
+    onSelect(selected)
   }
 
   return (
@@ -45,25 +38,26 @@ export default function OwnPlayerPhotoUpload({ player }: { player: Player }) {
         variant="soft"
         size="sm"
         onClick={() => fileInputRef.current?.click()}
-        disabled={isUploading}
-        aria-busy={isUploading}
+        disabled={disabled}
         aria-describedby={errorMessage ? 'own-player-photo-error' : undefined}
       >
         <FiCamera aria-hidden />
-        {isUploading ? 'Subiendo foto…' : player.photoUrl ? 'Cambiar foto' : 'Subir foto'}
+        {hasPhoto || file ? 'Cambiar foto' : 'Subir foto'}
       </Button>
       <input
         ref={fileInputRef}
         type="file"
         accept="image/*"
-        onChange={(event) => void handleChange(event)}
+        onChange={handleChange}
         tabIndex={-1}
         aria-hidden
         className="hidden"
       />
-      <span role="status" className="sr-only">
-        {isUploading ? 'Subiendo foto…' : ''}
-      </span>
+      {file && !errorMessage && (
+        <p role="status" className="text-sm text-gray-700">
+          Foto elegida: {file.name}. Se sube al guardar.
+        </p>
+      )}
       {errorMessage && (
         <p id="own-player-photo-error" role="alert" className="text-sm text-orange-700">
           {errorMessage}

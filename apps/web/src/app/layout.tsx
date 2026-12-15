@@ -11,9 +11,12 @@ import LinkPlayerModal from "@/components/LinkPlayerModal"
 
 const inter = Inter({ subsets: ["latin"] })
 
+const faviconPath = process.env.NODE_ENV === "development" ? "/favicon-dev.ico" : "/favicon.ico"
+
 export const metadata: Metadata = {
   title: "FulbitoApp",
   description: "Gestiona el futbol de tu organización",
+  icons: { icon: faviconPath },
 }
 
 export default function RootLayout({

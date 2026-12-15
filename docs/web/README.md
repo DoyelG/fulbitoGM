@@ -72,7 +72,7 @@ Cada pantalla pide los datos a un store de Zustand, que los trae de Firebase a t
 | `/tournaments`              | Mis torneos e invitaciones; crear un torneo                                       | Con sesión                       |
 | `/tournaments/[id]`         | Detalle del torneo y mensajes                                                     | Ver: miembros. Editar: admins    |
 | `/tournaments/[id]/members` | Miembros, invitaciones y roles                                                    | Ver: miembros. Gestionar: admins |
-| `/players`, `/players/[id]` | Plantel y detalle de cada jugador                                                 | Ver: miembros. Editar: admins    |
+| `/players`, `/players/[id]` | Plantel y detalle de cada jugador; marca de jugador vinculado                     | Ver: miembros. Editar: admins    |
 | `/match`                    | Armar equipos y crear un partido                                                  | Armar: miembros. Guardar: admins |
 | `/history`, `/history/[id]` | Historial y detalle de cada partido; cargar o editar resultados                   | Ver: miembros. Editar: admins    |
 | `/statistics`               | Estadísticas por jugador, filtrables por modo, tipo, año y estado                 | Miembros                         |
@@ -85,7 +85,7 @@ El login, el registro y los correos de la cuenta están explicados en [Auth](../
 
 En un torneo individual, `/match` muestra un formulario simple (marcador, rival, mis goles y rendimiento) en vez del armado de equipos.
 
-"Miembros" y "admins" se refieren al torneo activo. Roles por torneo: `OWNER` (quien lo creó), `ADMIN` y `MEMBER`; se asignan al invitar a alguien por mail y el owner los puede cambiar. Un miembro pide vincularse a un jugador desde `/profile` y lo aprueba un admin. Las reglas de Firestore exigen ser admin del torneo para escribir jugadores, partidos y canchas, así que ocultar un botón no es la única protección.
+"Miembros" y "admins" se refieren al torneo activo. Roles por torneo: `OWNER` (quien lo creó), `ADMIN` y `MEMBER`; se asignan al invitar a alguien por mail y el owner los puede cambiar. Un miembro pide vincularse a un jugador desde `/profile` y lo aprueba un admin; el detalle completo está en [Vinculación de cuentas](../README.md#vinculación-de-cuentas). Quien tiene un jugador vinculado puede editar su foto, nombre y posición desde la carta del detalle. Las reglas de Firestore exigen ser admin del torneo para escribir jugadores, partidos y canchas, así que ocultar un botón no es la única protección.
 
 ## Dónde está cada cosa
 
