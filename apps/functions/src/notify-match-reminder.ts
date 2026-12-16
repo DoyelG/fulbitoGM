@@ -7,6 +7,9 @@ const MINUTE_IN_MS = 60 * 1000
 // The job runs every 5 minutes, so the window is wider than the period to tolerate delayed runs without skipping a match.
 const WINDOW_START_IN_MS = 55 * MINUTE_IN_MS
 const WINDOW_END_IN_MS = 65 * MINUTE_IN_MS
+// The apps save the picked hour as if it were UTC, so a 13:00 match is stored as 13:00Z. Shifting the window by the
+// league's UTC offset (Argentina, no DST) turns it back into the real instant.
+const MATCH_UTC_OFFSET_IN_MS = -3 * 60 * MINUTE_IN_MS
 
 function reminderBody(match: FirebaseFirestore.DocumentData): string {
   const title = typeof match.name === 'string' && match.name ? match.name : 'Tu partido'
@@ -51,7 +54,8 @@ async function remindMatch(matchDoc: QueryDocumentSnapshot): Promise<void> {
   if (uids.length === 0) return
 
   const url = mapsUrl(match)
-  await sendPush(await collectDeviceRefs(uids), {
+  const deviceRefs = await collectDeviceRefs(uids)
+  await sendPush(deviceRefs, {
     title: 'Tu partido empieza en 1 hora',
     body: reminderBody(match),
     data: { type: 'match-reminder', tournamentId, matchId: matchDoc.id, ...(url ? { url } : {}) },
@@ -61,10 +65,12 @@ async function remindMatch(matchDoc: QueryDocumentSnapshot): Promise<void> {
 
 export const notifyMatchReminder = onSchedule('every 5 minutes', async () => {
   const now = Date.now()
+  const windowStart = now + WINDOW_START_IN_MS + MATCH_UTC_OFFSET_IN_MS
+  const windowEnd = now + WINDOW_END_IN_MS + MATCH_UTC_OFFSET_IN_MS
   const snapshot = await getFirestore()
     .collection('matches')
-    .where('date', '>=', Timestamp.fromMillis(now + WINDOW_START_IN_MS))
-    .where('date', '<=', Timestamp.fromMillis(now + WINDOW_END_IN_MS))
+    .where('date', '>=', Timestamp.fromMillis(windowStart))
+    .where('date', '<=', Timestamp.fromMillis(windowEnd))
     .get()
 
   const dueMatches = snapshot.docs.filter((doc) => {

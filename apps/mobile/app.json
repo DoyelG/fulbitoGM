@@ -2,15 +2,15 @@
   "expo": {
     "name": "FulbitoApp",
     "slug": "fulbito-gm",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "fulbitoapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "buildNumber": "5",
+      "buildNumber": "3",
       "infoPlist": {
-        "CFBundleShortVersionString": "1.0.1",
+        "CFBundleShortVersionString": "1.0.2",
         "UIBackgroundModes": ["remote-notification"]
       },
       "supportsTablet": true,
@@ -24,7 +24,7 @@
     },
     "android": {
       "package": "com.fulbitoapp.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#4C1D95",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
