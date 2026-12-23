@@ -118,6 +118,12 @@ service cloud.firestore {
       return !('opponentName' in data) || data.opponentName == null || (data.opponentName is string && data.opponentName.size() <= 60);
     }
 
+    // Same sign as getTimezoneOffset (UTC-3 is 180); the reminder function shifts the match start by it.
+    function hasValidUtcOffset(data) {
+      return !('utcOffsetMinutes' in data) || data.utcOffsetMinutes == null
+        || (data.utcOffsetMinutes is int && data.utcOffsetMinutes >= -840 && data.utcOffsetMinutes <= 720);
+    }
+
     function isIndividualTournament(tournamentId) {
       return get(tournamentPath(tournamentId)).data.get('kind', 'team') == 'individual';
     }
@@ -180,10 +186,12 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.resource.data.tournamentId is string
         && hasValidOpponentName(request.resource.data)
+        && hasValidUtcOffset(request.resource.data)
         && canManageTournament(request.resource.data.tournamentId);
       allow update: if isSignedIn()
         && keepsTournament()
         && hasValidOpponentName(request.resource.data)
+        && hasValidUtcOffset(request.resource.data)
         && canManageTournament(resource.data.tournamentId);
       allow delete: if isSignedIn() && canManageTournament(resource.data.tournamentId);
     }

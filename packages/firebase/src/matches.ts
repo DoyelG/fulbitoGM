@@ -65,6 +65,10 @@ function parseLocation(raw: unknown): MatchLocation | null {
   }
 }
 
+function readUtcOffsetMinutes(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) && value >= -840 && value <= 720 ? value : undefined
+}
+
 function toIsoString(value: unknown): string | undefined {
   if (isTimestampLike(value)) return value.toDate().toISOString()
   return typeof value === 'string' ? value : undefined
@@ -78,6 +82,7 @@ export function docToMatchScalars(id: string, data: Record<string, unknown>): Om
     tournamentId: typeof data['tournamentId'] === 'string' ? data['tournamentId'] : '',
     date,
     hasTime: (data['hasTime'] as boolean | undefined) ?? false,
+    utcOffsetMinutes: readUtcOffsetMinutes(data['utcOffsetMinutes']),
     createdAt: toIsoString(data['createdAt']) ?? date,
     updatedAt: toIsoString(data['updatedAt']) ?? date,
     type: data['type'] as string,
@@ -192,6 +197,7 @@ export async function createMatch(tournamentId: string, data: MatchInput): Promi
     tournamentId,
     date: Timestamp.fromDate(new Date(data.date)),
     status: data.status ?? 'final',
+    utcOffsetMinutes: data.utcOffsetMinutes ?? null,
     name: data.name ?? null,
     opponentName: data.opponentName ?? null,
     location: data.location ?? null,
@@ -220,7 +226,7 @@ export async function createMatch(tournamentId: string, data: MatchInput): Promi
 
 export async function updateMatch(tournamentId: string, id: string, data: MatchInput): Promise<void> {
   const db = getFirestore()
-  const { teamA, teamB, mvpId, goalkeeperIds, ...scalars } = data
+  const { teamA, teamB, mvpId, goalkeeperIds, utcOffsetMinutes: offsetIsSetOnlyOnCreate, ...scalars } = data
 
   const mpSnap = await getDocs(matchPlayersQuery(tournamentId, id))
 

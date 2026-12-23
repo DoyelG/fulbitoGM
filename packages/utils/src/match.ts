@@ -43,12 +43,23 @@ export const MATCH_HOUR_OPTIONS: number[] = Array.from({ length: 24 }, (_, i) =>
 
 export type MatchDateParts = { date: string; hour: number | null }
 
-export function buildMatchSchedule(date: string, hour: number | null): Pick<Match, 'date' | 'hasTime'> {
+function deviceUtcOffsetMinutesAtMatchTime(year: number, month: number, day: number, hour: number): number {
+  return new Date(year, month - 1, day, hour).getTimezoneOffset() || 0
+}
+
+export function buildMatchSchedule(
+  date: string,
+  hour: number | null,
+): Pick<Match, 'date' | 'hasTime' | 'utcOffsetMinutes'> {
   if (hour === null) {
-    return { date: `${date}T00:00:00.000Z`, hasTime: false }
+    return { date: `${date}T00:00:00.000Z`, hasTime: false, utcOffsetMinutes: null }
   }
   const [year, month, day] = date.split('-').map(Number)
-  return { date: new Date(Date.UTC(year, month - 1, day, hour)).toISOString(), hasTime: true }
+  return {
+    date: new Date(Date.UTC(year, month - 1, day, hour)).toISOString(),
+    hasTime: true,
+    utcOffsetMinutes: deviceUtcOffsetMinutesAtMatchTime(year, month, day, hour),
+  }
 }
 
 export function parseMatchDate(match: Pick<Match, 'date' | 'hasTime'>): MatchDateParts {
