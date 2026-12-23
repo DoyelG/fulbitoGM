@@ -1,15 +1,8 @@
 import { getFirestore, Timestamp, type QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 
+import { isDueForReminder, matchStartMillis, reminderQueryRange } from './match-start'
 import { collectDeviceRefs, sendPush } from './push'
-
-const MINUTE_IN_MS = 60 * 1000
-// The job runs every 5 minutes, so the window is wider than the period to tolerate delayed runs without skipping a match.
-const WINDOW_START_IN_MS = 55 * MINUTE_IN_MS
-const WINDOW_END_IN_MS = 65 * MINUTE_IN_MS
-// The apps save the picked hour as if it were UTC, so a 13:00 match is stored as 13:00Z. Shifting the window by the
-// league's UTC offset (Argentina, no DST) turns it back into the real instant.
-const MATCH_UTC_OFFSET_IN_MS = -3 * 60 * MINUTE_IN_MS
 
 function reminderBody(match: FirebaseFirestore.DocumentData): string {
   const title = typeof match.name === 'string' && match.name ? match.name : 'Tu partido'
@@ -25,16 +18,18 @@ function mapsUrl(match: FirebaseFirestore.DocumentData): string | null {
 
 async function remindMatch(matchDoc: QueryDocumentSnapshot): Promise<void> {
   const match = matchDoc.data()
-  const date = match.date as Timestamp
   const tournamentId = String(match.tournamentId)
   const db = getFirestore()
 
-  // Claim the reminder for this exact date first, so a retry or a rescheduled match never notifies twice.
+  // Claim the reminder for this exact real start first, so a retry never notifies twice, while a new date, hour or
+  // offset still gets one reminder. The start is read from the fresh doc so an edit since the query is honoured.
   const claimed = await db.runTransaction(async (transaction) => {
-    const fresh = await transaction.get(matchDoc.ref)
-    const sentFor = fresh.data()?.reminderSentFor as Timestamp | undefined
-    if (sentFor?.toMillis() === date.toMillis()) return false
-    transaction.update(matchDoc.ref, { reminderSentFor: date })
+    const fresh = (await transaction.get(matchDoc.ref)).data()
+    if (!(fresh?.date instanceof Timestamp)) return false
+    const realStart = matchStartMillis(fresh.date.toMillis(), fresh.utcOffsetMinutes)
+    const sentFor = fresh.reminderSentFor as Timestamp | undefined
+    if (sentFor?.toMillis() === realStart) return false
+    transaction.update(matchDoc.ref, { reminderSentFor: Timestamp.fromMillis(realStart) })
     return true
   })
   if (!claimed) return
@@ -63,19 +58,19 @@ async function remindMatch(matchDoc: QueryDocumentSnapshot): Promise<void> {
   })
 }
 
-export const notifyMatchReminder = onSchedule('every 5 minutes', async () => {
+export const notifyMatchReminder = onSchedule('every 10 minutes', async () => {
   const now = Date.now()
-  const windowStart = now + WINDOW_START_IN_MS + MATCH_UTC_OFFSET_IN_MS
-  const windowEnd = now + WINDOW_END_IN_MS + MATCH_UTC_OFFSET_IN_MS
+  const { start, end } = reminderQueryRange(now)
   const snapshot = await getFirestore()
     .collection('matches')
-    .where('date', '>=', Timestamp.fromMillis(windowStart))
-    .where('date', '<=', Timestamp.fromMillis(windowEnd))
+    .where('date', '>=', Timestamp.fromMillis(start))
+    .where('date', '<=', Timestamp.fromMillis(end))
     .get()
 
   const dueMatches = snapshot.docs.filter((doc) => {
-    const { status, hasTime } = doc.data()
-    return status !== 'draft' && hasTime === true
+    const { status, hasTime, date, utcOffsetMinutes } = doc.data()
+    if (status === 'draft' || hasTime !== true || !(date instanceof Timestamp)) return false
+    return isDueForReminder(matchStartMillis(date.toMillis(), utcOffsetMinutes), now)
   })
   await Promise.all(dueMatches.map((doc) => remindMatch(doc)))
 })
