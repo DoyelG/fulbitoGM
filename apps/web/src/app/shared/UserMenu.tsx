@@ -1,10 +1,12 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
 import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { FiChevronUp, FiLogOut, FiMessageSquare, FiUser } from 'react-icons/fi'
+import { FiChevronUp, FiGlobe, FiLogOut, FiMessageSquare, FiUser } from 'react-icons/fi'
 import { unreadCommentsLabel } from '@fulbito/utils'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 import PlayerAvatar from '@/components/home/PlayerAvatar'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { usePlayerStore } from '@/store/usePlayerStore'
@@ -19,6 +21,7 @@ type UserMenuProps = {
 }
 
 export default function UserMenu({ closeNavBar }: UserMenuProps) {
+  const { t } = useTranslation()
   const { user, signOut } = useFirebaseAuth()
   const myPlayerId = useTournamentStore(selectMyPlayerId)
   const linkedPlayer = usePlayerStore((state) => state.players.find((player) => player.id === myPlayerId))
@@ -102,6 +105,16 @@ export default function UserMenu({ closeNavBar }: UserMenuProps) {
             <FiUser aria-hidden className="text-primary" />
             Ver perfil
           </Link>
+          <div role="none" className="max-sm:hidden">
+            <div className="my-1 h-px bg-gray-200" />
+            <div className="flex items-center justify-between gap-3 px-3 py-1.5 text-sm font-medium text-gray-700">
+              <span className="flex items-center gap-3">
+                <FiGlobe aria-hidden className="text-primary" />
+                {t('Idioma')}
+              </span>
+              <LanguageSwitcher tone="onLight" />
+            </div>
+          </div>
           <div className="my-1 h-px bg-gray-200" />
           <button
             type="button"

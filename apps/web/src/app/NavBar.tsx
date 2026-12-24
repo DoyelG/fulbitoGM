@@ -1,6 +1,7 @@
 "use client"
+import { useTranslation } from "react-i18next"
 import { useState } from "react"
-import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline"
+import { Bars3Icon, GlobeAltIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import NavAuth from "./shared/NavAuth"
 import UserMenu from "./shared/UserMenu"
 import ActiveTournamentLink from "./shared/ActiveTournamentLink"
@@ -12,6 +13,7 @@ import { useFirebaseAuth } from "@/contexts/FirebaseAuthContext"
 import { isPersonalTournament } from "@fulbito/utils"
 import { selectActiveTournament, useTournamentStore } from "@/store/useTournamentStore"
 import { useUnreadCommentsSync } from "@/hooks/use-unread-comments-sync"
+import LanguageSwitcher from "@/components/LanguageSwitcher"
 
 const navigation = [
   {
@@ -68,6 +70,7 @@ function BrandLogo() {
 }
 
 export default function NavBar() {
+  const { t } = useTranslation()
   const [menuChecked, setMenuChecked] = useState(false)
   const toggleNavBar = () => setMenuChecked((prev) => !prev)
   const closeNavBar = () => setMenuChecked(false)
@@ -86,6 +89,9 @@ export default function NavBar() {
           <BrandLogo />
           FulbitoApp
         </h1>
+        <div className="ml-auto">
+          <LanguageSwitcher />
+        </div>
       </div>
     )
   }
@@ -145,7 +151,14 @@ export default function NavBar() {
             </Link>
           ))}
 
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700">
+            <span className="flex items-center gap-2">
+              <GlobeAltIcon className="h-5 w-5 text-primary" aria-hidden />
+              {t('Idioma')}
+            </span>
+            <LanguageSwitcher tone="onLight" />
+          </div>
           <NavAuth closeNavBar={closeNavBar} />
         </div>
       </nav>
