@@ -30,7 +30,7 @@ const SERVER_MESSAGE_CODES = [RATE_LIMIT_CODE, 'functions/invalid-argument']
 
 const DEFAULT_AUTH_ERROR = 'No pudimos completar la operación. Probá de nuevo.'
 
-function authErrorCode(error: unknown): string | null {
+export function authErrorCode(error: unknown): string | null {
   if (typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string') {
     return error.code
   }
@@ -40,9 +40,16 @@ function authErrorCode(error: unknown): string | null {
   return null
 }
 
-export function authErrorMessage(error: unknown): string {
+export function authServerMessage(error: unknown): string | null {
   const code = authErrorCode(error)
   if (code && SERVER_MESSAGE_CODES.includes(code) && error instanceof Error) return error.message
+  return null
+}
+
+export function authErrorMessage(error: unknown): string {
+  const serverMessage = authServerMessage(error)
+  if (serverMessage) return serverMessage
+  const code = authErrorCode(error)
   return (code && AUTH_ERROR_MESSAGES[code]) || DEFAULT_AUTH_ERROR
 }
 
