@@ -62,6 +62,7 @@ export async function checkAndRecordSend(key: string, limits: RateLimit[]): Prom
       const blockedByCooldown = longest.limit.windowSeconds <= SECONDS_PER_MINUTE
       throw new HttpsError('resource-exhausted', friendlyWaitMessage(retryAfterSeconds, blockedByCooldown), {
         retryAfterSeconds,
+        blockedByCooldown,
       })
     }
 
