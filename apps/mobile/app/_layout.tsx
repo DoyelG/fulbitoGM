@@ -8,6 +8,7 @@ import * as SplashScreen from 'expo-splash-screen'
 
 import { useColorScheme } from '@/hooks/use-color-scheme'
 import { FirebaseAuthProvider, useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
+import { I18nProvider } from '@/contexts/I18nContext'
 import { TournamentProvider } from '@/contexts/TournamentContext'
 import { UnreadCommentsProvider } from '@/contexts/UnreadCommentsContext'
 import AnimatedSplash from '@/components/AnimatedSplash'
@@ -77,24 +78,26 @@ export default function RootLayout() {
   if (!fontsLoaded) return null
 
   return (
-    <FirebaseAuthProvider>
-      <TournamentProvider>
-        <UnreadCommentsProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-            <AuthGuard />
-            <PushNotificationsInit />
-            <LinkPlayerModal />
-            <Stack>
-              <Stack.Screen name="index" options={{ headerShown: false }} />
-              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="login" options={{ headerShown: false }} />
-              <Stack.Screen name="auth/action" options={{ headerShown: false }} />
-            </Stack>
-            <StatusBar style="auto" />
-            <SplashGate />
-          </ThemeProvider>
-        </UnreadCommentsProvider>
-      </TournamentProvider>
-    </FirebaseAuthProvider>
+    <I18nProvider>
+      <FirebaseAuthProvider>
+        <TournamentProvider>
+          <UnreadCommentsProvider>
+            <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+              <AuthGuard />
+              <PushNotificationsInit />
+              <LinkPlayerModal />
+              <Stack>
+                <Stack.Screen name="index" options={{ headerShown: false }} />
+                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                <Stack.Screen name="login" options={{ headerShown: false }} />
+                <Stack.Screen name="auth/action" options={{ headerShown: false }} />
+              </Stack>
+              <StatusBar style="auto" />
+              <SplashGate />
+            </ThemeProvider>
+          </UnreadCommentsProvider>
+        </TournamentProvider>
+      </FirebaseAuthProvider>
+    </I18nProvider>
   )
 }
