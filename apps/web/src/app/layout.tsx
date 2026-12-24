@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: "FulbitoApp",
-    description: t('Gestiona el futbol de tu organización'),
+    description: t('Gestiona el fútbol de tu organización'),
   }
 }
 
