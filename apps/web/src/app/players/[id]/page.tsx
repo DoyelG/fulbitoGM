@@ -1,6 +1,6 @@
 "use client";
 
-import { buttonClasses } from "@/components/Button";
+import { buttonClasses } from "@/components/button-classes";
 import PageTitle from "@/components/PageTitle";
 import { useMemo, useEffect } from "react";
 import Link from "next/link";

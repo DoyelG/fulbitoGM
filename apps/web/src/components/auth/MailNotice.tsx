@@ -1,6 +1,6 @@
 import { ArrowTopRightOnSquareIcon, EnvelopeIcon } from '@heroicons/react/24/outline'
 import { getMailboxLink } from '@fulbito/utils'
-import { buttonClasses } from '@/components/Button'
+import { buttonClasses } from '@/components/button-classes'
 
 export type MailNoticeProps = {
   title: string

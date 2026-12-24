@@ -10,7 +10,7 @@ import { useTournamentStore, selectPersonalTournament } from '@/store/useTournam
 import { useMyMatchEntries } from '@/hooks/use-my-match-entries'
 import { useMyVideoClips } from '@/hooks/use-my-video-clips'
 import { selectClassName } from '@/lib/field-styles'
-import { buttonClasses } from '@/components/Button'
+import { buttonClasses } from '@/components/button-classes'
 import ConfirmModal from '@/components/ConfirmModal'
 import EmptyState from '@/components/EmptyState'
 import PageTitle from '@/components/PageTitle'

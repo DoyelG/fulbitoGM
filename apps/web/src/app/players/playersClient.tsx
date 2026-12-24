@@ -12,7 +12,7 @@ import { FiUserCheck, FiUserX, FiTrash2 } from 'react-icons/fi'
 import PlayersTable, { type PlayerRow } from './PlayersTable'
 import ConfirmModal from '@/components/ConfirmModal'
 import PageTitle from '@/components/PageTitle'
-import { buttonClasses } from '@/components/Button'
+import { buttonClasses } from '@/components/button-classes'
 import SearchInput from '@/components/SearchInput'
 import Chevron from '../shared/Icons/Chevron'
 

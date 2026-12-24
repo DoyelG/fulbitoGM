@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { buttonClasses } from '@/components/Button'
+import { buttonClasses } from '@/components/button-classes'
 import AuthCard from '@/components/auth/AuthCard'
 import ResetPasswordAction from './ResetPasswordAction'
 import VerifyEmailAction from './VerifyEmailAction'
