@@ -1,0 +1,10 @@
+{
+  "i18n-ally.localesPaths": ["apps/web/src/locales", "apps/mobile/locales"],
+  "i18n-ally.pathMatcher": "{locale}/translation.json",
+  "i18n-ally.keystyle": "flat",
+  "i18n-ally.sourceLanguage": "es",
+  "i18n-ally.displayLanguage": "es",
+  "i18n-ally.enabledFrameworks": ["react-i18next"],
+  "i18n-ally.regex.key": ".*?",
+  "i18n-ally.disablePathParsing": true
+}
