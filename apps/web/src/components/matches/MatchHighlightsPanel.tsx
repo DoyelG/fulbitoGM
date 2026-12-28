@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import type { Match } from '@fulbito/types'
 import { SparklesIcon } from '@heroicons/react/24/outline'
 import { TrophyIcon } from '@heroicons/react/24/solid'
@@ -12,6 +15,7 @@ const LINK_CLASS =
   'rounded hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary'
 
 export default function MatchHighlightsPanel({ match }: Props) {
+  const { t } = useTranslation()
   const everyone = [
     ...match.teamA.map((player) => ({ ...player, team: 'A' })),
     ...match.teamB.map((player) => ({ ...player, team: 'B' })),
@@ -20,7 +24,7 @@ export default function MatchHighlightsPanel({ match }: Props) {
   const scorers = everyone.filter((player) => player.goals > 0).sort((a, b) => b.goals - a.goals)
 
   return (
-    <DetailSection id="match-highlights-title" title="Destacados" icon={SparklesIcon}>
+    <DetailSection id="match-highlights-title" title={t('Destacados')} icon={SparklesIcon}>
       {mvp ? (
         <div className="mb-4 flex items-center gap-3 rounded-lg bg-secondary/10 p-3">
           <TrophyIcon className="h-8 w-8 shrink-0 text-secondary" aria-hidden />
@@ -32,11 +36,11 @@ export default function MatchHighlightsPanel({ match }: Props) {
           </div>
         </div>
       ) : (
-        <p className="mb-4 text-sm italic text-gray-700">Sin MVP elegido.</p>
+        <p className="mb-4 text-sm italic text-gray-700">{t('Sin MVP elegido.')}</p>
       )}
-      <h3 className="mb-2 text-sm font-semibold text-gray-900">Goleadores</h3>
+      <h3 className="mb-2 text-sm font-semibold text-gray-900">{t('Goleadores')}</h3>
       {scorers.length === 0 ? (
-        <p className="text-sm italic text-gray-700">Nadie hizo goles.</p>
+        <p className="text-sm italic text-gray-700">{t('Nadie hizo goles.')}</p>
       ) : (
         <ol className="divide-y divide-gray-100">
           {scorers.map((player) => (
@@ -45,9 +49,12 @@ export default function MatchHighlightsPanel({ match }: Props) {
                 <Link href={`/players/${player.id}`} className={`font-medium text-gray-900 ${LINK_CLASS}`}>
                   {player.name}
                 </Link>
-                <span className="ml-1.5 text-xs text-gray-700">Equipo {player.team}</span>
+                <span className="ml-1.5 text-xs text-gray-700">{t('Equipo {{team}}', { team: player.team })}</span>
               </span>
-              <span className="shrink-0 font-bold tabular-nums text-gray-900" aria-label={`${player.goals} goles`}>
+              <span
+                className="shrink-0 font-bold tabular-nums text-gray-900"
+                aria-label={t('{{count}} gol', { count: player.goals })}
+              >
                 {player.goals} ⚽
               </span>
             </li>

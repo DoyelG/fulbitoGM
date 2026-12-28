@@ -1,6 +1,10 @@
+'use client'
+
 import type { ComponentType, ReactNode } from 'react'
 import type { Match, Player } from '@fulbito/types'
+import { useTranslation } from 'react-i18next'
 import { formatLongMatchDate, formatMatchClock, parseMatchDate } from '@fulbito/utils'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { CalendarIcon, ClockIcon, InformationCircleIcon, MapPinIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { FaTshirt } from 'react-icons/fa'
 import MatchLocationLink from '@/components/MatchLocationLink'
@@ -32,20 +36,22 @@ function InfoRow({
 }
 
 export default function MatchInfoPanel({ match, playerById }: Props) {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const { date, hour } = parseMatchDate(match)
   const playersCount = match.teamA.length + match.teamB.length
   const shirtsName = match.shirtsResponsibleId ? playerById.get(match.shirtsResponsibleId)?.name : undefined
 
   return (
-    <DetailSection id="match-info-title" title="Datos del partido" icon={InformationCircleIcon}>
+    <DetailSection id="match-info-title" title={t('Datos del partido')} icon={InformationCircleIcon}>
       <dl className="divide-y divide-gray-100">
-        <InfoRow icon={CalendarIcon} label="Fecha">
-          <span className="inline-block first-letter:uppercase">{formatLongMatchDate(date)}</span>
+        <InfoRow icon={CalendarIcon} label={t('Fecha')}>
+          <span className="inline-block first-letter:uppercase">{formatLongMatchDate(date, dateLocale)}</span>
         </InfoRow>
-        <InfoRow icon={ClockIcon} label="Hora">
-          {hour !== null ? formatMatchClock(hour) : <span className="italic text-gray-700">Sin horario</span>}
+        <InfoRow icon={ClockIcon} label={t('Hora')}>
+          {hour !== null ? formatMatchClock(hour) : <span className="italic text-gray-700">{t('Sin horario')}</span>}
         </InfoRow>
-        <InfoRow icon={MapPinIcon} label="Cancha">
+        <InfoRow icon={MapPinIcon} label={t('Cancha')}>
           {match.location ? (
             <>
               <MatchLocationLink location={match.location} />
@@ -54,14 +60,14 @@ export default function MatchInfoPanel({ match, playerById }: Props) {
               )}
             </>
           ) : (
-            <span className="italic text-gray-700">Sin cancha</span>
+            <span className="italic text-gray-700">{t('Sin cancha')}</span>
           )}
         </InfoRow>
-        <InfoRow icon={UserGroupIcon} label="Modalidad">
-          {match.type} · {playersCount} {playersCount === 1 ? 'jugador' : 'jugadores'}
+        <InfoRow icon={UserGroupIcon} label={t('Modalidad')}>
+          {match.type} · {t('{{count}} jugador', { count: playersCount })}
         </InfoRow>
-        <InfoRow icon={FaTshirt} label="Lava las remeras">
-          {shirtsName ?? <span className="italic text-gray-700">Sin asignar</span>}
+        <InfoRow icon={FaTshirt} label={t('Lava las remeras')}>
+          {shirtsName ?? <span className="italic text-gray-700">{t('Sin asignar')}</span>}
         </InfoRow>
       </dl>
       {match.description && (

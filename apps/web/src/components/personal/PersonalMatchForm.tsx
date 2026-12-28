@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/navigation'
 import { MATCH_TYPES, type MatchInput, type MatchType } from '@fulbito/types'
 import { toLocalDay } from '@fulbito/utils'
@@ -21,6 +22,7 @@ function toScore(value: string): number {
 }
 
 export default function PersonalMatchForm() {
+  const { t } = useTranslation()
   const router = useRouter()
   const addMatch = useMatchStore((state) => state.addMatch)
   const playerId = useTournamentStore(selectMyPlayerId)
@@ -39,11 +41,11 @@ export default function PersonalMatchForm() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!playerId) {
-      setError('Tu jugador personal todavía no está listo. Recargá la página.')
+      setError(t('Tu jugador personal todavía no está listo. Recargá la página.'))
       return
     }
     if (!date) {
-      setError('La fecha es obligatoria')
+      setError(t('La fecha es obligatoria'))
       return
     }
     setSubmitting(true)
@@ -70,19 +72,19 @@ export default function PersonalMatchForm() {
       const matchId = await addMatch(match)
       router.push(`/history/${matchId}`)
     } catch {
-      setError('No se pudo guardar el partido. Intentá de nuevo.')
+      setError(t('No se pudo guardar el partido. Intentá de nuevo.'))
       setSubmitting(false)
     }
   }
 
   return (
     <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <PageTitle>Registrar partido</PageTitle>
+      <PageTitle>{t('Registrar partido')}</PageTitle>
       <Card padding={6}>
         <form onSubmit={handleSubmit} noValidate aria-busy={submitting} className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="personal-date" className="block text-sm font-medium mb-1">
-              Fecha
+              {t('Fecha')}
             </label>
             <input
               id="personal-date"
@@ -94,7 +96,7 @@ export default function PersonalMatchForm() {
           </div>
           <div>
             <label htmlFor="personal-type" className="block text-sm font-medium mb-1">
-              Formato
+              {t('Formato')}
             </label>
             <select
               id="personal-type"
@@ -111,7 +113,7 @@ export default function PersonalMatchForm() {
           </div>
           <div>
             <label htmlFor="personal-my-score" className="block text-sm font-medium mb-1">
-              Goles de mi equipo
+              {t('Goles de mi equipo')}
             </label>
             <input
               id="personal-my-score"
@@ -126,7 +128,7 @@ export default function PersonalMatchForm() {
           </div>
           <div>
             <label htmlFor="personal-opponent-score" className="block text-sm font-medium mb-1">
-              Goles del rival
+              {t('Goles del rival')}
             </label>
             <input
               id="personal-opponent-score"
@@ -141,7 +143,7 @@ export default function PersonalMatchForm() {
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="personal-opponent" className="block text-sm font-medium mb-1">
-              Rival (opcional)
+              {t('Rival (opcional)')}
             </label>
             <input
               id="personal-opponent"
@@ -153,7 +155,7 @@ export default function PersonalMatchForm() {
           </div>
           <div>
             <label htmlFor="personal-goals" className="block text-sm font-medium mb-1">
-              Mis goles
+              {t('Mis goles')}
             </label>
             <input
               id="personal-goals"
@@ -168,7 +170,7 @@ export default function PersonalMatchForm() {
           </div>
           <div>
             <label htmlFor="personal-performance" className="block text-sm font-medium mb-1">
-              Mi rendimiento (1 a 10)
+              {t('Mi rendimiento (1 a 10)')}
             </label>
             <input
               id="personal-performance"
@@ -195,7 +197,7 @@ export default function PersonalMatchForm() {
           )}
           <div className="sm:col-span-2 flex justify-end">
             <Button type="submit" disabled={submitting || !playerId}>
-              {submitting ? 'Guardando...' : 'Guardar partido'}
+              {submitting ? t('Guardando...') : t('Guardar partido')}
             </Button>
           </div>
         </form>
