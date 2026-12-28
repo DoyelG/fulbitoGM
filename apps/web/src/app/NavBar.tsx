@@ -1,5 +1,6 @@
 "use client"
 import { useTranslation } from "react-i18next"
+import type { TFunction } from "i18next"
 import { useState } from "react"
 import { Bars3Icon, GlobeAltIcon, XMarkIcon } from "@heroicons/react/24/outline"
 import NavAuth from "./shared/NavAuth"
@@ -15,43 +16,45 @@ import { selectActiveTournament, useTournamentStore } from "@/store/useTournamen
 import { useUnreadCommentsSync } from "@/hooks/use-unread-comments-sync"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
 
-const navigation = [
+function getNavigation(t: TFunction) {
+  return [
   {
-    name: "Inicio",
+    name: t('Inicio'),
     location: "/",
     color: "from-sky-500/20 to-blue-500/20",
   },
   {
-    name: "Estadísticas",
+    name: t('Estadísticas'),
     location: "/statistics",
     color: "from-indigo-500/20 to-fuchsia-500/20",
   },
   {
-    name: "Jugadores",
+    name: t('Jugadores'),
     location: "/players",
     color: "from-emerald-500/20 to-cyan-500/20",
   },
   {
-    name: "Historial",
+    name: t('Historial'),
     location: "/history",
     color: "from-violet-500/20 to-pink-500/20",
   },
   {
-    name: "Premios",
+    name: t('Premios'),
     location: "/awards",
     color: "from-yellow-500/20 to-amber-500/20",
   },
   {
-    name: "Mi historia",
+    name: t('Mi historia'),
     location: "/my-history",
     color: "from-rose-500/20 to-orange-500/20",
   },
   {
-    name: "Nuevo partido",
+    name: t('Nuevo partido'),
     location: "/match",
     color: "from-amber-500/20 to-orange-500/20",
   },
 ]
+}
 
 const PERSONAL_NAVIGATION = ["/my-history", "/match"]
 
@@ -77,6 +80,7 @@ export default function NavBar() {
   const { user } = useFirebaseAuth()
   const activeTournament = useTournamentStore(selectActiveTournament)
   const hasActiveTournament = activeTournament !== null
+  const navigation = getNavigation(t)
   const visibleNavigation = isPersonalTournament(activeTournament?.tournament)
     ? navigation.filter((item) => PERSONAL_NAVIGATION.includes(item.location))
     : navigation
@@ -99,7 +103,7 @@ export default function NavBar() {
   return (
     <div className="relative flex w-full items-center justify-between">
       <button
-        aria-label={menuChecked ? "Cerrar menú" : "Abrir menú"}
+        aria-label={menuChecked ? t('Cerrar menú') : t('Abrir menú')}
         className={`sm:hidden z-50 border-0 p-2 rounded-lg transition-colors ${
           menuChecked
             ? "bg-gray-900/10 hover:bg-gray-900/20"

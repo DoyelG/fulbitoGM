@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MatchPlayer, PitchPosition } from '@fulbito/types'
 import { defaultTeamFormation, resolvePitchDrop, resolveTeamPositions, type PitchSide } from '@fulbito/utils'
 import { usePlayerStore } from '@/store/usePlayerStore'
@@ -16,10 +17,11 @@ function sideData(
   team: MatchPlayer[],
   goalkeeperIds: readonly string[],
   roleById: Readonly<Record<string, string | undefined>>,
+  label: string,
 ): PitchSideData {
   return {
     side,
-    label: side === 'A' ? 'Equipo A' : 'Equipo B',
+    label,
     team,
     positions: resolveTeamPositions(team, goalkeeperIds, side, roleById),
     spots: Object.values(
@@ -39,9 +41,13 @@ export function usePitchSides(
   goalkeeperIds: readonly string[],
   onPlayerMove?: (playerId: string, position: PitchPosition) => void,
 ) {
+  const { t } = useTranslation()
   const players = usePlayerStore((state) => state.players)
   const roleById = useMemo(() => Object.fromEntries(players.map((player) => [player.id, player.position])), [players])
-  const sides = [sideData('A', teamA, goalkeeperIds, roleById), sideData('B', teamB, goalkeeperIds, roleById)]
+  const sides = [
+    sideData('A', teamA, goalkeeperIds, roleById, t('Equipo A')),
+    sideData('B', teamB, goalkeeperIds, roleById, t('Equipo B')),
+  ]
 
   const sideOf = (playerId: string) => sides.find(({ positions }) => playerId in positions)
 

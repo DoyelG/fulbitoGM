@@ -1,12 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 
 const ARROW_CLASS =
   'absolute top-[38%] z-10 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-gray-200 bg-white text-gray-900 shadow-md hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:grid'
 
 export default function VideoCarousel({ children, itemCount }: { children: ReactNode; itemCount: number }) {
+  const { t } = useTranslation()
   const trackRef = useRef<HTMLUListElement | null>(null)
   const [canPrev, setCanPrev] = useState(false)
   const [canNext, setCanNext] = useState(false)
@@ -35,7 +37,7 @@ export default function VideoCarousel({ children, itemCount }: { children: React
         <button
           type="button"
           onClick={() => page(-1)}
-          aria-label="Videos anteriores"
+          aria-label={t('Videos anteriores')}
           className={`${ARROW_CLASS} -left-3`}
         >
           <ChevronLeftIcon aria-hidden className="h-5 w-5" />
@@ -49,7 +51,12 @@ export default function VideoCarousel({ children, itemCount }: { children: React
         {children}
       </ul>
       {canNext && (
-        <button type="button" onClick={() => page(1)} aria-label="Más videos" className={`${ARROW_CLASS} -right-3`}>
+        <button
+          type="button"
+          onClick={() => page(1)}
+          aria-label={t('Más videos')}
+          className={`${ARROW_CLASS} -right-3`}
+        >
           <ChevronRightIcon aria-hidden className="h-5 w-5" />
         </button>
       )}

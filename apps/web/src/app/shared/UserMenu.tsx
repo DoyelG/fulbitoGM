@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { FiChevronUp, FiGlobe, FiLogOut, FiMessageSquare, FiUser } from 'react-icons/fi'
-import { unreadCommentsLabel } from '@fulbito/utils'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import PlayerAvatar from '@/components/home/PlayerAvatar'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
@@ -26,6 +25,7 @@ export default function UserMenu({ closeNavBar }: UserMenuProps) {
   const myPlayerId = useTournamentStore(selectMyPlayerId)
   const linkedPlayer = usePlayerStore((state) => state.players.find((player) => player.id === myPlayerId))
   const unread = useUnreadCommentsStore(selectTotalUnread)
+  const unreadLabel = t('{{count}} mensaje sin leer', { count: unread })
   const onlyUnreadTournamentId = useUnreadCommentsStore(selectOnlyUnreadTournamentId)
   const setActiveTournament = useTournamentStore((state) => state.setActiveTournament)
   const router = useRouter()
@@ -57,7 +57,7 @@ export default function UserMenu({ closeNavBar }: UserMenuProps) {
     <div ref={containerRef} className="relative">
       <button
         type="button"
-        aria-label={unread > 0 ? `Menú de usuario. ${unreadCommentsLabel(unread)}` : 'Menú de usuario'}
+        aria-label={unread > 0 ? `${t('Menú de usuario')}. ${unreadLabel}` : t('Menú de usuario')}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
@@ -79,7 +79,7 @@ export default function UserMenu({ closeNavBar }: UserMenuProps) {
       {isOpen && (
         <div
           role="menu"
-          aria-label="Menú de usuario"
+          aria-label={t('Menú de usuario')}
           className="animate-pop-in absolute bottom-full left-0 z-30 mb-3 flex w-full flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-2 text-gray-900 shadow-xl sm:bottom-auto sm:left-auto sm:right-0 sm:top-full sm:mb-0 sm:mt-3 sm:w-64"
         >
           <div className="mb-2 hidden items-center gap-3 rounded-xl bg-primary-gradient p-3 text-white sm:flex">
@@ -97,13 +97,13 @@ export default function UserMenu({ closeNavBar }: UserMenuProps) {
               className={`${menuItemClassName} text-orange-800`}
             >
               <FiMessageSquare aria-hidden className="text-secondary" />
-              <span className="flex-1">{unreadCommentsLabel(unread)}</span>
+              <span className="flex-1">{unreadLabel}</span>
               <UnreadBadge count={unread} className="max-sm:hidden" />
             </Link>
           )}
           <Link href="/profile" role="menuitem" onClick={closeAll} className={menuItemClassName}>
             <FiUser aria-hidden className="text-primary" />
-            Ver perfil
+            {t('Ver perfil')}
           </Link>
           <div role="none" className="max-sm:hidden">
             <div className="my-1 h-px bg-gray-200" />
@@ -123,7 +123,7 @@ export default function UserMenu({ closeNavBar }: UserMenuProps) {
             className={`${menuItemClassName} text-orange-700 hover:bg-orange-50`}
           >
             <FiLogOut aria-hidden />
-            Cerrar sesión
+            {t('Cerrar sesión')}
           </button>
         </div>
       )}

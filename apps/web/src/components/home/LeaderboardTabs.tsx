@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 
 export type LeaderboardTab<K extends string> = { key: K; label: string }
 
@@ -17,6 +18,7 @@ export default function LeaderboardTabs<K extends string>({
   active,
   onChange,
 }: LeaderboardTabsProps<K>) {
+  const { t } = useTranslation()
   const refs = useRef<Partial<Record<K, HTMLButtonElement | null>>>({})
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -32,7 +34,7 @@ export default function LeaderboardTabs<K extends string>({
   return (
     <div
       role="tablist"
-      aria-label="Ranking de la temporada"
+      aria-label={t('Ranking de la temporada')}
       onKeyDown={onKeyDown}
       className="inline-flex rounded-lg bg-gray-100 p-1"
     >

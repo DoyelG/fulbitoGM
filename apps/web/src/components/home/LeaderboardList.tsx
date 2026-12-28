@@ -3,8 +3,7 @@ import PlayerAvatar from './PlayerAvatar'
 
 export type LeaderboardListProps = {
   entries: RankedStat[]
-  singular: string
-  plural: string
+  unit: (value: number) => string
   pillClass: string
   featuredClass: string
   valueClass: string
@@ -14,8 +13,7 @@ export type LeaderboardListProps = {
 
 export default function LeaderboardList({
   entries,
-  singular,
-  plural,
+  unit,
   pillClass,
   featuredClass,
   valueClass,
@@ -24,7 +22,6 @@ export default function LeaderboardList({
 }: LeaderboardListProps) {
   if (entries.length === 0) return <p className="text-sm text-gray-600">{emptyText}</p>
   const [top, ...rest] = entries
-  const unit = (value: number) => (value === 1 ? singular : plural)
 
   return (
     <ol className="space-y-1">

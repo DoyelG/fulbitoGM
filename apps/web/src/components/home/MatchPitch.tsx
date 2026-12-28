@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MatchPlayer, PitchPosition } from '@fulbito/types'
 import { computePlayerStatRows, type PitchSide } from '@fulbito/utils'
 import { usePitchDrag } from '@/hooks/use-pitch-drag'
@@ -55,6 +56,7 @@ export default function MatchPitch({
   wide = false,
   className = '',
 }: MatchPitchProps) {
+  const { t } = useTranslation()
   const containerRef = useRef<HTMLUListElement>(null)
   const uid = useId()
   const players = usePlayerStore((state) => state.players)
@@ -92,7 +94,7 @@ export default function MatchPitch({
     <div className={className}>
       {isEditable && (
         <p id={instructionsId} className="sr-only">
-          Arrastrá la ficha o usá las flechas del teclado para moverla. Con Mayúscula se mueve más rápido.
+          {t('Arrastrá la ficha o usá las flechas del teclado para moverla. Con Mayúscula se mueve más rápido.')}
         </p>
       )}
       <div
@@ -100,7 +102,7 @@ export default function MatchPitch({
       >
         <PitchLines tall={tall} wide={wide} />
         <PitchGuideSpots spots={guideSpots} className={playerLayer} />
-        <ul ref={containerRef} aria-label="Jugadores en la cancha" className={playerLayer}>
+        <ul ref={containerRef} aria-label={t('Jugadores en la cancha')} className={playerLayer}>
           {sides.map((data) => (
             <PitchSideTokens
               key={data.side}

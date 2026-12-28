@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CHAMPIONSHIP_THRESHOLD, onlyFinalMatches, pickChampionshipProgress, pickStreakLeaders } from '@fulbito/utils'
 import { useMatchStore } from '@/store/useMatchStore'
 import { usePlayerStore } from '@/store/usePlayerStore'
@@ -16,13 +17,8 @@ import WidgetSkeleton from './WidgetSkeleton'
 const CHASER_LIMIT = 3
 const LOSING_LIMIT = 3
 
-function remainingLabel(streak: number): string {
-  const left = CHAMPIONSHIP_THRESHOLD - streak
-  if (left <= 0) return '¡Salió campeón!'
-  return left === 1 ? 'Le falta 1 victoria' : `Le faltan ${left} victorias`
-}
-
 export default function ChampionshipWidget() {
+  const { t } = useTranslation()
   const players = usePlayerStore((s) => s.players)
   const matches = useMatchStore((s) => s.matches)
   const { status, retry } = useHomeStatus()
@@ -36,16 +32,22 @@ export default function ChampionshipWidget() {
     [leaders, progress],
   )
   const streak = progress?.streak ?? 0
-  const trackLabel = `Progreso al campeonato: ${Math.min(streak, CHAMPIONSHIP_THRESHOLD)} de ${CHAMPIONSHIP_THRESHOLD} victorias`
+  const shown = Math.min(streak, CHAMPIONSHIP_THRESHOLD)
+  const left = CHAMPIONSHIP_THRESHOLD - streak
+  const remaining = left <= 0 ? t('¡Salió campeón!') : t('Le falta {{count}} victoria', { count: left })
+  const trackLabel = t('Progreso al campeonato: {{shown}} de {{CHAMPIONSHIP_THRESHOLD}} victorias', {
+    shown,
+    CHAMPIONSHIP_THRESHOLD,
+  })
 
   return (
     <WidgetCard
       id="championship"
       emoji="🏆"
       tone="primary"
-      title="Carrera al campeonato"
+      title={t('Carrera al campeonato')}
       href="/awards"
-      linkLabel="Ver premios"
+      linkLabel={t('Ver premios')}
       busy={status === 'loading'}
       fill
     >
@@ -60,18 +62,16 @@ export default function ChampionshipWidget() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-lg font-bold text-gray-900">{progress.playerName}</p>
                   <p className="text-sm text-gray-700">
-                    {progress.isChampion ? <strong>{remainingLabel(streak)}</strong> : remainingLabel(streak)}
+                    {progress.isChampion ? <strong>{remaining}</strong> : remaining}
                   </p>
                 </div>
                 <p aria-hidden className="shrink-0 leading-none">
-                  <span className="text-4xl font-black text-primary tabular-nums">
-                    {Math.min(streak, CHAMPIONSHIP_THRESHOLD)}
-                  </span>
+                  <span className="text-4xl font-black text-primary tabular-nums">{shown}</span>
                   <span className="text-lg font-bold text-gray-600">/{CHAMPIONSHIP_THRESHOLD}</span>
                 </p>
               </div>
             ) : (
-              <p className="text-sm text-gray-600">Nadie viene ganando seguido todavía.</p>
+              <p className="text-sm text-gray-600">{t('Nadie viene ganando seguido todavía.')}</p>
             )}
             <ChampionshipTrack streak={streak} label={trackLabel} />
           </div>

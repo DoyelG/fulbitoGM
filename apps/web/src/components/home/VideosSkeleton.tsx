@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next'
+
 export default function VideosSkeleton() {
+  const { t } = useTranslation()
   return (
     <div>
-      <span className="sr-only">Cargando videos…</span>
+      <span className="sr-only">{t('Cargando videos…')}</span>
       <div aria-hidden className="flex gap-4 overflow-hidden">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="w-64 shrink-0 sm:w-72">

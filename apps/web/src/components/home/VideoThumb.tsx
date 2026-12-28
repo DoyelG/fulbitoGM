@@ -1,8 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { PlayIcon } from '@heroicons/react/24/solid'
 import { VIDEO_CLIP_CATEGORIES, type VideoClip } from '@fulbito/types'
+import { VIDEO_CATEGORY_LABELS } from '@/lib/video-clip-labels'
 
 export type VideoThumbProps = {
   clip: VideoClip
@@ -10,15 +13,19 @@ export type VideoThumbProps = {
   onOpen: () => void
 }
 
-export function clipLabel(clip: VideoClip): string {
-  return clip.title || VIDEO_CLIP_CATEGORIES.find((c) => c.value === clip.category)?.label || 'Video'
+export function clipLabel(clip: VideoClip, t: TFunction): string {
+  return clip.title || t(VIDEO_CATEGORY_LABELS[clip.category] ?? 'Video')
 }
 
 export default function VideoThumb({ clip, matchDate, onOpen }: VideoThumbProps) {
+  const { t } = useTranslation()
   const ref = useRef<HTMLButtonElement | null>(null)
   const [inView, setInView] = useState(false)
   const meta = VIDEO_CLIP_CATEGORIES.find((c) => c.value === clip.category)
-  const label = clipLabel(clip)
+  const label = clipLabel(clip, t)
+  const ariaLabel = matchDate
+    ? t('Ver video: {{label}}, {{matchDate}}', { label, matchDate })
+    : t('Ver video: {{label}}', { label })
 
   useEffect(() => {
     const el = ref.current
@@ -41,7 +48,7 @@ export default function VideoThumb({ clip, matchDate, onOpen }: VideoThumbProps)
       ref={ref}
       type="button"
       onClick={onOpen}
-      aria-label={`Ver video: ${label}${matchDate ? `, ${matchDate}` : ''}`}
+      aria-label={ariaLabel}
       className="group block w-full rounded-xl text-left lg:flex lg:flex-1 lg:flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <div className="relative aspect-video overflow-hidden rounded-xl bg-night lg:aspect-auto lg:min-h-48 lg:flex-1">
@@ -68,7 +75,7 @@ export default function VideoThumb({ clip, matchDate, onOpen }: VideoThumbProps)
             aria-hidden
             className="absolute top-2 left-2 rounded-full bg-black/70 px-2 py-0.5 text-xs font-semibold text-white"
           >
-            {meta.icon} {meta.label}
+            {meta.icon} {t(VIDEO_CATEGORY_LABELS[meta.value])}
           </span>
         )}
       </div>

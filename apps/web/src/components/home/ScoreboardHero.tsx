@@ -6,6 +6,8 @@ import { useMemo } from 'react'
 import { TrophyIcon } from '@heroicons/react/24/solid'
 import { formatLongMatchDate, pickLatestFinalMatch } from '@fulbito/utils'
 import { useMatchStore } from '@/store/useMatchStore'
+import { useTranslation } from 'react-i18next'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { useHomeStatus } from '@/hooks/use-home-status'
 import { selectActiveTournament, useTournamentStore } from '@/store/useTournamentStore'
 import ScoreboardResult from './ScoreboardResult'
@@ -14,6 +16,8 @@ import ScoreboardSkeleton from './ScoreboardSkeleton'
 const FOCUS_ON_DARK = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white'
 
 export default function ScoreboardHero() {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const matches = useMatchStore((s) => s.matches)
   const { status, retry } = useHomeStatus()
   const latest = useMemo(() => pickLatestFinalMatch(matches), [matches])
@@ -51,10 +55,12 @@ export default function ScoreboardHero() {
         </span>
         <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
           <h2 id="scoreboard-title" className="text-xs font-bold tracking-[0.14em] text-violet-200 uppercase">
-            Último partido
+            {t('Último partido')}
           </h2>
           {status === 'ready' && latest && (
-            <p className="text-sm text-violet-100/80 first-letter:uppercase">{formatLongMatchDate(latest.date)}</p>
+            <p className="text-sm text-violet-100/80 first-letter:uppercase">
+              {formatLongMatchDate(latest.date, dateLocale)}
+            </p>
           )}
         </div>
         {status === 'ready' && latest && (
@@ -68,17 +74,17 @@ export default function ScoreboardHero() {
         {status === 'loading' && <ScoreboardSkeleton />}
         {status === 'error' && (
           <div className="flex flex-col items-center gap-3">
-            <p className="text-gray-300">No pudimos cargar los partidos.</p>
+            <p className="text-gray-300">{t('No pudimos cargar los partidos.')}</p>
             <button
               type="button"
               onClick={retry}
               className={`min-h-11 rounded-lg border border-white/30 px-4 text-sm font-semibold hover:bg-white/10 ${FOCUS_ON_DARK}`}
             >
-              Reintentar
+              {t('Reintentar')}
             </button>
           </div>
         )}
-        {isEmpty && <p className="text-lg text-gray-300">Todavía no hay partidos</p>}
+        {isEmpty && <p className="text-lg text-gray-300">{t('Todavía no hay partidos')}</p>}
         {status === 'ready' && latest && (
           <ScoreboardResult
             match={latest}
@@ -87,7 +93,7 @@ export default function ScoreboardHero() {
                 href={`/history/${latest.id}`}
                 className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-secondary px-6 py-2 font-extrabold text-night shadow-lg shadow-secondary/35 transition sm:ml-2 sm:w-auto hover:brightness-110 ${FOCUS_ON_DARK}`}
               >
-                Ver partido
+                {t('Ver partido')}
               </Link>
             }
           />
