@@ -79,7 +79,7 @@ Storage guarda, por torneo, fotos de jugadores (`players/{torneo}/`), clips de v
 
 La app se puede usar en **español o inglés**. Cada persona elige el idioma: en la web desde la barra o el menú de usuario, y en mobile desde el login o el menú lateral. Si no eligió, se usa el del navegador o el del celular.
 
-**Qué está traducido:** mobile y, en la web, la navegación, el login, los links de los correos de la cuenta y el inicio. Los correos siguen en español.
+**Qué está traducido:** las pantallas de web y mobile. Los correos de la cuenta siguen en español, igual que algunos errores técnicos.
 
 **Cómo funciona:** cada texto de pantalla se escribe en español dentro de `t('...')`, y la traducción está en un archivo por idioma:
 
