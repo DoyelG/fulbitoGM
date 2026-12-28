@@ -77,7 +77,7 @@ Storage guarda, por torneo, fotos de jugadores (`players/{torneo}/`), clips de v
 
 ## Idiomas
 
-La app se puede usar en **español o inglés**. Cada persona elige el idioma: en la web desde la barra o el menú de usuario, y en mobile desde el login o el menú lateral. Si no eligió, se usa el del navegador o el del celular.
+La app se puede usar en **español o inglés**. Cada persona elige el idioma: en la web desde la barra o el menú de usuario, y en mobile desde el login o el menú lateral. Si no eligió, se usa el del navegador o el del celular. La elección queda guardada (cookie `NEXT_LOCALE` en la web, AsyncStorage en mobile).
 
 **Qué está traducido:** las pantallas de web y mobile. Los correos de la cuenta siguen en español, igual que algunos errores técnicos.
 
@@ -85,6 +85,8 @@ La app se puede usar en **español o inglés**. Cada persona elige el idioma: en
 
 - Web: `apps/web/src/locales/`
 - Mobile: `apps/mobile/locales/`
+
+Mobile usa `expo-localization`, que tiene código nativo: después de instalar las dependencias hay que volver a compilar la app.
 
 **Si agregás o cambiás un texto:**
 

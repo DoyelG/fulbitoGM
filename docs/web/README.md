@@ -96,5 +96,9 @@ En un torneo individual, `/match` muestra un formulario simple (marcador, rival,
 | Stores (datos)            | `apps/web/src/store/`, uno por colección                                   |
 | Sesión y rol              | `apps/web/src/contexts/FirebaseAuthContext.tsx`                            |
 | Colores y tema            | `apps/web/src/app/globals.css`                                             |
+| Textos y traducciones     | `apps/web/src/locales/`, ver [Idiomas](../README.md#idiomas)               |
+| Elección de idioma        | `apps/web/src/lib/i18n/` y `components/LanguageSwitcher.tsx`               |
 
 Cada store carga su colección con `initLoad()` y vuelve a traerla entera después de cada cambio. Los equipos de un partido están en la colección `matchPlayers`, no dentro de `matches`.
+
+El idioma se lee de una cookie en cada pedido, por eso las páginas se generan dinámicamente.
