@@ -1,0 +1,68 @@
+{
+  "app/login.tsx": {
+    "hardcoded: FulbitoApp": 1
+  },
+  "components/auth/auth-card.tsx": {
+    "hardcoded: FulbitoApp": 1
+  },
+  "components/awards/awards-list.tsx": {
+    "hardcoded: 🏆 HALL OF FAME": 1
+  },
+  "components/awards/champions-section.tsx": {
+    "hardcoded: 🏆": 1
+  },
+  "components/awards/hall-of-fame.tsx": {
+    "hardcoded: Hall of Fame": 1,
+    "hardcoded: 🏆": 1
+  },
+  "components/history/historyError.tsx": {
+    "hardcoded: ⚠️": 1
+  },
+  "components/home/home-hero.tsx": {
+    "hardcoded: APP": 1,
+    "hardcoded: FULBITO": 1
+  },
+  "components/home/home-last-match-card.tsx": {
+    "hardcoded: 👕": 1
+  },
+  "components/match-detail/match-highlights-card.tsx": {
+    "hardcoded: MVP": 1
+  },
+  "components/match/matchForm/goalkeeperSection.tsx": {
+    "hardcoded: 🧤": 1
+  },
+  "components/match/matchForm/mvpSection.tsx": {
+    "hardcoded: · ★": 1,
+    "hardcoded: 🏆": 1
+  },
+  "components/match/matchForm/teamAssignmentSection.tsx": {
+    "hardcoded: 🏆": 1,
+    "hardcoded: 💪": 1,
+    "hardcoded: 🧠": 1
+  },
+  "components/navbar.tsx": {
+    "hardcoded: FulbitoApp": 1
+  },
+  "components/personal/personal-matches-list.tsx": {
+    "concatenation: Avoid string concatenation in translations. Use a single string with placeholders instead.": 1
+  },
+  "components/pitch/pitch-player-card.tsx": {
+    "concatenation: Avoid splitting text across multiple translations (<Trans> or t()). Use a single translation with placeholders instead.": 1,
+    "hardcoded: MVP": 1,
+    "hardcoded: · ⭐": 1
+  },
+  "components/players/edit/player-edit-form.tsx": {
+    "hardcoded: Lv": 1
+  },
+  "components/players/skill-badge.tsx": {
+    "hardcoded: Lv": 1,
+    "hardcoded: Unknown": 1
+  },
+  "components/players/skill-big.tsx": {
+    "hardcoded: lv": 1
+  },
+  "components/statistics/stat-player-card.tsx": {
+    "hardcoded: L -": 1,
+    "hardcoded: W -": 1
+  }
+}

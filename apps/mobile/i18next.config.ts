@@ -18,4 +18,8 @@ export default defineConfig({
     removeUnusedKeys: false,
     sort: false,
   },
+  lint: {
+    acceptedTags: ['Text', 'ThemedText', 'Button'],
+    acceptedAttributes: ['title', 'label', 'placeholder', 'accessibilityLabel', 'accessibilityHint'],
+  },
 })
