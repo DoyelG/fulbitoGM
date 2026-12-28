@@ -5,18 +5,21 @@ import { LoginError } from '@/components/login/loginError'
 import { MailNotice } from '@/components/login/mailNotice'
 import { PasswordField } from '@/components/login/passwordField'
 import { fieldStyles } from '@/components/login/sharedStyles'
+import LanguageSwitcher from '@/components/language-switcher'
 import { PrimaryGradient } from '@/components/primary-gradient'
 import { Colors, ContrastColors, Shadows } from '@/constants/theme'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message'
 import { useColorScheme } from '@/hooks/use-color-scheme'
 import { styles } from '@/styles/login.styles'
 import { resetPassword, signInWithGoogleIdToken } from '@fulbito/firebase'
-import { authErrorMessage, isRateLimitError, isValidEmail, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
+import { isRateLimitError, isValidEmail, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
 import { GoogleSignin, isCancelledResponse, isSuccessResponse } from '@react-native-google-signin/google-signin'
 import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -34,15 +37,15 @@ GoogleSignin.configure({ webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_
 
 const LOGO = require('@/assets/images/logo-ball.png')
 const MAIL_APP_URL = Platform.select({ ios: 'message://', default: 'mailto:' })
-const MAIL_APP_LABEL = Platform.OS === 'ios' ? 'Abrir Mail' : 'Abrir Gmail'
 const RESET_COOLDOWN_SECONDS = 60
 const MS_PER_SECOND = 1000
-const RESET_NOTICE = 'Si existe una cuenta con ese email, te enviamos un enlace para restablecer tu contraseña.'
 
 export default function LoginScreen() {
   const colorScheme = useColorScheme() ?? 'light'
   const theme = Colors[colorScheme]
   const router = useRouter()
+  const { t } = useTranslation()
+  const authErrorMessage = useAuthErrorMessage()
   const { signIn, register } = useFirebaseAuth()
 
   const [mode, setMode] = useState<AuthMode>('signin')
@@ -81,7 +84,9 @@ export default function LoginScreen() {
     setPasswordInvalid(!passwordOk)
     if (emailOk && passwordOk) return true
     showError(
-      !emailOk ? 'El email no es válido.' : `La contraseña tiene que tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+      !emailOk
+        ? t('El email no es válido.')
+        : t('La contraseña tiene que tener al menos {{MIN_PASSWORD_LENGTH}} caracteres.', { MIN_PASSWORD_LENGTH }),
     )
     return false
   }
@@ -119,7 +124,7 @@ export default function LoginScreen() {
     try {
       await Linking.openURL(MAIL_APP_URL)
     } catch {
-      showError('No pudimos abrir la app de correo. Abrila manualmente.')
+      showError(t('No pudimos abrir la app de correo. Abrila manualmente.'))
     }
   }
 
@@ -130,14 +135,14 @@ export default function LoginScreen() {
     setPasswordInvalid(false)
     if (!isValidEmail(email)) {
       setEmailInvalid(true)
-      showError('Ingresá un email válido para recuperar tu contraseña.')
+      showError(t('Ingresá un email válido para recuperar tu contraseña.'))
       return
     }
     setIsSendingReset(true)
     setResetCooldown(RESET_COOLDOWN_SECONDS)
     try {
       await resetPassword(email.trim())
-      showNotice(RESET_NOTICE)
+      showNotice(t('Si existe una cuenta con ese email, te enviamos un enlace para restablecer tu contraseña.'))
     } catch (e) {
       if (!isRateLimitError(e)) setResetCooldown(0)
       showError(authErrorMessage(e))
@@ -155,7 +160,7 @@ export default function LoginScreen() {
       const response = await GoogleSignin.signIn()
       if (isCancelledResponse(response)) return
       if (!isSuccessResponse(response) || !response.data.idToken) {
-        showError('No pudimos iniciar sesión con Google.')
+        showError(t('No pudimos iniciar sesión con Google.'))
         return
       }
       const idToken = response.data.idToken
@@ -183,6 +188,8 @@ export default function LoginScreen() {
             contentContainerStyle={styles.scroll}
             showsVerticalScrollIndicator={false}
           >
+            <LanguageSwitcher />
+
             <View style={styles.brand} accessible accessibilityRole="header" accessibilityLabel="FulbitoApp">
               <Image source={LOGO} style={styles.brandLogo} contentFit="contain" accessible={false} />
               <Text style={styles.brandText}>FulbitoApp</Text>
@@ -194,7 +201,7 @@ export default function LoginScreen() {
               <AuthModeTabs mode={mode} onChange={setMode} />
 
               <View style={fieldStyles.field}>
-                <Text style={[fieldStyles.label, { color: theme.text }]}>Email</Text>
+                <Text style={[fieldStyles.label, { color: theme.text }]}>{t('Email')}</Text>
                 <TextInput
                   value={email}
                   onChangeText={onEmailChange}
@@ -202,7 +209,7 @@ export default function LoginScreen() {
                   autoCorrect={false}
                   autoComplete="email"
                   keyboardType="email-address"
-                  placeholder="tu@email.com"
+                  placeholder={t('tu@email.com')}
                   placeholderTextColor={theme.icon}
                   style={[
                     fieldStyles.input,
@@ -215,7 +222,7 @@ export default function LoginScreen() {
                 value={password}
                 onChange={onPasswordChange}
                 autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
-                placeholder={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres`}
+                placeholder={t('Mínimo {{min}} caracteres', { min: MIN_PASSWORD_LENGTH })}
                 invalid={passwordInvalid}
               />
 
@@ -235,7 +242,7 @@ export default function LoginScreen() {
                 {loading ? (
                   <ActivityIndicator color={ContrastColors.onColor} />
                 ) : (
-                  <Text style={styles.primaryBtnText}>{mode === 'signin' ? 'Entrar' : 'Crear cuenta'}</Text>
+                  <Text style={styles.primaryBtnText}>{mode === 'signin' ? t('Entrar') : t('Crear cuenta')}</Text>
                 )}
               </Pressable>
 
@@ -248,7 +255,12 @@ export default function LoginScreen() {
                 />
               )}
               {mode === 'signin' && notice ? (
-                <MailNotice key={noticeKey} message={notice} actionLabel={MAIL_APP_LABEL} onOpenMail={openMailApp} />
+                <MailNotice
+                  key={noticeKey}
+                  message={notice}
+                  actionLabel={t('Abrir {{provider}}', { provider: Platform.OS === 'ios' ? 'Mail' : 'Gmail' })}
+                  onOpenMail={openMailApp}
+                />
               ) : null}
 
               <GoogleSignIn onPress={onGooglePress} disabled={loading} />

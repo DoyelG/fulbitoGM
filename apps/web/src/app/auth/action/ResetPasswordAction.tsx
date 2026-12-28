@@ -1,21 +1,25 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { checkResetCode, confirmNewPassword } from '@fulbito/firebase'
-import { authErrorMessage, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
+import { MIN_PASSWORD_LENGTH } from '@fulbito/utils'
 import Button from '@/components/Button'
 import { buttonClasses } from '@/components/button-classes'
 import AuthCard from '@/components/auth/AuthCard'
 import PasswordInput from '@/components/auth/PasswordInput'
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message'
 
 type Phase =
   | { kind: 'checking' }
-  | { kind: 'invalid'; message: string }
+  | { kind: 'invalid'; error: unknown }
   | { kind: 'ready'; email: string }
   | { kind: 'done' }
 
 export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
+  const { t } = useTranslation()
+  const authErrorMessage = useAuthErrorMessage()
   const [phase, setPhase] = useState<Phase>({ kind: 'checking' })
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -26,7 +30,7 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
     let cancelled = false
     checkResetCode(oobCode)
       .then((email) => !cancelled && setPhase({ kind: 'ready', email }))
-      .catch((checkError) => !cancelled && setPhase({ kind: 'invalid', message: authErrorMessage(checkError) }))
+      .catch((checkError) => !cancelled && setPhase({ kind: 'invalid', error: checkError }))
     return () => {
       cancelled = true
     }
@@ -52,9 +56,9 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
 
   if (phase.kind === 'checking') {
     return (
-      <AuthCard eyebrow="Seguridad" title="Restablecé tu contraseña">
+      <AuthCard eyebrow={t('Seguridad')} title={t('Restablecé tu contraseña')}>
         <p role="status" aria-busy="true">
-          Verificando el enlace…
+          {t('Verificando el enlace…')}
         </p>
       </AuthCard>
     )
@@ -62,10 +66,10 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
 
   if (phase.kind === 'invalid') {
     return (
-      <AuthCard eyebrow="Seguridad" title="Enlace no válido">
-        <p role="alert">{phase.message}</p>
+      <AuthCard eyebrow={t('Seguridad')} title={t('Enlace no válido')}>
+        <p role="alert">{authErrorMessage(phase.error)}</p>
         <Link href="/login" className={buttonClasses({ className: 'w-full' })}>
-          Volver a iniciar sesión
+          {t('Volver a iniciar sesión')}
         </Link>
       </AuthCard>
     )
@@ -73,25 +77,25 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
 
   if (phase.kind === 'done') {
     return (
-      <AuthCard eyebrow="Seguridad" title="¡Contraseña actualizada!">
-        <p role="status">Ya podés iniciar sesión con tu nueva contraseña.</p>
+      <AuthCard eyebrow={t('Seguridad')} title={t('¡Contraseña actualizada!')}>
+        <p role="status">{t('Ya podés iniciar sesión con tu nueva contraseña.')}</p>
         <Link href="/login" className={buttonClasses({ className: 'w-full' })}>
-          Iniciar sesión
+          {t('Iniciar sesión')}
         </Link>
       </AuthCard>
     )
   }
 
   return (
-    <AuthCard eyebrow="Seguridad" title="Restablecé tu contraseña">
+    <AuthCard eyebrow={t('Seguridad')} title={t('Restablecé tu contraseña')}>
       <p>
-        Elegí una contraseña nueva para
+        {t('Elegí una contraseña nueva para')}
         <strong className="block [overflow-wrap:anywhere]">{phase.email}</strong>
       </p>
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
           <label htmlFor="new-password" className="mb-1 block text-sm text-gray-700">
-            Nueva contraseña
+            {t('Nueva contraseña')}
           </label>
           <PasswordInput
             id="new-password"
@@ -105,12 +109,12 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
             required
           />
           <p id="reset-hint" className="mt-1 text-xs text-gray-500">
-            Mínimo {MIN_PASSWORD_LENGTH} caracteres.
+            {t('Mínimo {{MIN_PASSWORD_LENGTH}} caracteres.', { MIN_PASSWORD_LENGTH })}
           </p>
         </div>
         <div>
           <label htmlFor="confirm-password" className="mb-1 block text-sm text-gray-700">
-            Repetí la contraseña
+            {t('Repetí la contraseña')}
           </label>
           <PasswordInput
             id="confirm-password"
@@ -124,7 +128,7 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
             required
           />
           <p id="confirm-error" aria-live="polite" className="mt-1 min-h-4 text-xs text-orange-700">
-            {passwordsMismatch ? 'Las contraseñas no coinciden.' : ''}
+            {passwordsMismatch ? t('Las contraseñas no coinciden.') : ''}
           </p>
         </div>
         {error && (
@@ -133,7 +137,7 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
           </p>
         )}
         <Button type="submit" disabled={saving || !canSave} aria-busy={saving} className="w-full">
-          {saving ? 'Guardando…' : 'Guardar contraseña'}
+          {saving ? t('Guardando…') : t('Guardar contraseña')}
         </Button>
       </form>
     </AuthCard>

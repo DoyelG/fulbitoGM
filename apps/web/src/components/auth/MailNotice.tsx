@@ -1,4 +1,7 @@
+'use client'
+
 import { ArrowTopRightOnSquareIcon, EnvelopeIcon } from '@heroicons/react/24/outline'
+import { useTranslation } from 'react-i18next'
 import { getMailboxLink } from '@fulbito/utils'
 import { buttonClasses } from '@/components/button-classes'
 
@@ -10,6 +13,7 @@ export type MailNoticeProps = {
 }
 
 export default function MailNotice({ title, message, email, className = '' }: MailNoticeProps) {
+  const { t } = useTranslation()
   const mailbox = getMailboxLink(email)
 
   return (
@@ -29,9 +33,9 @@ export default function MailNotice({ title, message, email, className = '' }: Ma
             rel="noopener noreferrer"
             className={buttonClasses({ variant: 'tertiary', size: 'sm', className: 'min-h-9' })}
           >
-            {mailbox.label}
+            {t('Abrir {{provider}}', { provider: mailbox.providerName })}
             <ArrowTopRightOnSquareIcon className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">(se abre en una pestaña nueva)</span>
+            <span className="sr-only">{t('(se abre en una pestaña nueva)')}</span>
           </a>
         )}
       </div>

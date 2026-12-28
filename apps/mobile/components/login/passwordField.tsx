@@ -1,5 +1,6 @@
 import { Feather } from '@expo/vector-icons'
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text, TextInput, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
@@ -17,6 +18,7 @@ type Props = {
 }
 
 export function PasswordField({ value, onChange, autoComplete, placeholder, invalid }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [isVisible, setIsVisible] = useState(false)
   const selectionRef = useRef<Selection>({ start: 0, end: 0 })
@@ -40,7 +42,7 @@ export function PasswordField({ value, onChange, autoComplete, placeholder, inva
 
   return (
     <View style={fieldStyles.field}>
-      <Text style={[fieldStyles.label, { color: colors.text }]}>Contraseña</Text>
+      <Text style={[fieldStyles.label, { color: colors.text }]}>{t('Contraseña')}</Text>
       <View style={fieldStyles.passwordWrapper}>
         <TextInput
           value={isVisible ? value : '*'.repeat(value.length)}
@@ -67,7 +69,7 @@ export function PasswordField({ value, onChange, autoComplete, placeholder, inva
           style={fieldStyles.passwordToggle}
           onPress={() => setIsVisible((visible) => !visible)}
           accessibilityRole="button"
-          accessibilityLabel={isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          accessibilityLabel={isVisible ? t('Ocultar contraseña') : t('Mostrar contraseña')}
         >
           <Feather name={isVisible ? 'eye-off' : 'eye'} size={20} color={colors.icon} />
         </Pressable>

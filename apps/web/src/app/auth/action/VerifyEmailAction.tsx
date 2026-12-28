@@ -1,17 +1,20 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { confirmEmail } from '@fulbito/firebase'
-import { authErrorMessage } from '@fulbito/utils'
 import Button from '@/components/Button'
 import { buttonClasses } from '@/components/button-classes'
 import AuthCard from '@/components/auth/AuthCard'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message'
 
 type Status = 'idle' | 'loading' | 'done' | 'error'
 
 export default function VerifyEmailAction({ oobCode }: { oobCode: string }) {
+  const { t } = useTranslation()
+  const authErrorMessage = useAuthErrorMessage()
   const { user, refreshUser } = useFirebaseAuth()
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -31,18 +34,18 @@ export default function VerifyEmailAction({ oobCode }: { oobCode: string }) {
 
   if (status === 'done') {
     return (
-      <AuthCard eyebrow="Verificación" title="¡Email confirmado!">
-        <p role="status">Tu cuenta ya está activa. Ya podés usar FulbitoApp.</p>
+      <AuthCard eyebrow={t('Verificación')} title={t('¡Email confirmado!')}>
+        <p role="status">{t('Tu cuenta ya está activa. Ya podés usar FulbitoApp.')}</p>
         <Link href="/" className={buttonClasses({ className: 'w-full' })}>
-          Ir a la app
+          {t('Ir a la app')}
         </Link>
       </AuthCard>
     )
   }
 
   return (
-    <AuthCard eyebrow="Verificación" title="Confirmá tu email">
-      <p>Un último paso: tocá el botón para terminar de activar tu cuenta.</p>
+    <AuthCard eyebrow={t('Verificación')} title={t('Confirmá tu email')}>
+      <p>{t('Un último paso: tocá el botón para terminar de activar tu cuenta.')}</p>
       {error && (
         <p id="verify-error" role="alert" className="text-sm text-orange-700">
           {error}
@@ -55,7 +58,7 @@ export default function VerifyEmailAction({ oobCode }: { oobCode: string }) {
         aria-describedby={error ? 'verify-error' : undefined}
         className="w-full"
       >
-        {status === 'loading' ? 'Confirmando…' : 'Confirmar email'}
+        {status === 'loading' ? t('Confirmando…') : t('Confirmar email')}
       </Button>
     </AuthCard>
   )

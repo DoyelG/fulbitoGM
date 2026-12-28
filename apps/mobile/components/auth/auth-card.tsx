@@ -2,6 +2,7 @@ import { Image } from 'expo-image'
 import { useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
@@ -21,6 +22,7 @@ type Props = {
 }
 
 export default function AuthCard({ eyebrow, title, children, showHomeButton = true }: Props) {
+  const { t } = useTranslation()
   const { colors, isDark, shadows } = useAppTheme()
   const router = useRouter()
 
@@ -50,7 +52,7 @@ export default function AuthCard({ eyebrow, title, children, showHomeButton = tr
               </Text>
               {children}
               {showHomeButton ? (
-                <AuthButton label="Volver al inicio" variant="secondary" onPress={() => router.replace('/')} />
+                <AuthButton label={t('Volver al inicio')} variant="secondary" onPress={() => router.replace('/')} />
               ) : null}
             </View>
           </ScrollView>

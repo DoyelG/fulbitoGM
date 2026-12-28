@@ -1,8 +1,9 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { authErrorMessage, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
+import { MIN_PASSWORD_LENGTH } from '@fulbito/utils'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import Button from '@/components/Button'
 import AuthBackdrop from '@/components/auth/AuthBackdrop'
@@ -10,6 +11,7 @@ import AuthCard from '@/components/auth/AuthCard'
 import AuthTabs from '@/components/auth/AuthTabs'
 import MailNotice from '@/components/auth/MailNotice'
 import PasswordInput from '@/components/auth/PasswordInput'
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message'
 import { usePasswordReset } from '@/hooks/use-password-reset'
 
 const INPUT_CLASS =
@@ -18,6 +20,8 @@ const INPUT_CLASS =
 const RESET_NOTICE = 'Si existe una cuenta con ese email, te enviamos un enlace para restablecer tu contraseña.'
 
 export default function LoginPage() {
+  const { t } = useTranslation()
+  const authErrorMessage = useAuthErrorMessage()
   const [mode, setMode] = useState<'signin' | 'register'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -55,10 +59,10 @@ export default function LoginPage() {
       const result = await requestReset(email)
       if (result === 'invalid-email') {
         setEmailInvalid(true)
-        setError('Ingresá un email válido para recuperar tu contraseña.')
+        setError(t('Ingresá un email válido para recuperar tu contraseña.'))
         return
       }
-      if (result === 'sent') setNotice(RESET_NOTICE)
+      if (result === 'sent') setNotice(t(RESET_NOTICE))
     } catch (resetError) {
       setError(authErrorMessage(resetError))
     }
@@ -69,14 +73,14 @@ export default function LoginPage() {
   return (
     <AuthBackdrop>
       <AuthCard
-        eyebrow={isSignin ? 'Bienvenido' : 'Nuevo en FulbitoApp'}
-        title={isSignin ? 'Iniciá sesión' : 'Creá tu cuenta'}
+        eyebrow={isSignin ? t('Bienvenido') : t('Nuevo en FulbitoApp')}
+        title={isSignin ? t('Iniciá sesión') : t('Creá tu cuenta')}
         tabs={
           <AuthTabs
-            label="Elegí una opción"
+            label={t('Elegí una opción')}
             tabs={[
-              { id: 'signin', label: 'Iniciar sesión' },
-              { id: 'register', label: 'Registrarse' },
+              { id: 'signin', label: t('Iniciar sesión') },
+              { id: 'register', label: t('Registrarse') },
             ]}
             value={mode}
             onChange={setMode}
@@ -86,7 +90,7 @@ export default function LoginPage() {
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
             <label htmlFor="login-email" className="mb-1 block text-sm font-medium text-gray-700">
-              Email
+              {t('Email')}
             </label>
             <input
               id="login-email"
@@ -105,7 +109,7 @@ export default function LoginPage() {
           </div>
           <div>
             <label htmlFor="login-password" className="mb-1 block text-sm font-medium text-gray-700">
-              Contraseña
+              {t('Contraseña')}
             </label>
             <PasswordInput
               id="login-password"
@@ -127,7 +131,7 @@ export default function LoginPage() {
             </div>
           )}
           <Button type="submit" className="w-full py-2.5" disabled={loading}>
-            {loading ? 'Procesando…' : isSignin ? 'Entrar' : 'Crear cuenta'}
+            {loading ? t('Procesando…') : isSignin ? t('Entrar') : t('Crear cuenta')}
           </Button>
           {isSignin && (
             <button
@@ -136,17 +140,17 @@ export default function LoginPage() {
               disabled={loading || cooldown > 0}
               className="mx-auto block min-h-11 rounded px-3 text-sm font-medium text-primary underline underline-offset-2 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-gray-500 disabled:no-underline disabled:hover:bg-transparent"
             >
-              {cooldown > 0 ? `Reenviar en ${cooldown}s` : '¿Olvidaste tu contraseña?'}
+              {cooldown > 0 ? t('Reenviar en {{cooldown}}s', { cooldown }) : t('¿Olvidaste tu contraseña?')}
             </button>
           )}
-          {notice && <MailNotice title="Revisá tu correo" message={notice} email={email} />}
+          {notice && <MailNotice title={t('Revisá tu correo')} message={notice} email={email} />}
         </form>
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-gray-200" />
           </div>
           <div className="relative flex justify-center text-xs text-gray-500">
-            <span className="bg-white px-2">o</span>
+            <span className="bg-white px-2">{t('o')}</span>
           </div>
         </div>
         <Button
@@ -184,7 +188,7 @@ export default function LoginPage() {
               d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
             />
           </svg>
-          Continuar con Google
+          {t('Continuar con Google')}
         </Button>
       </AuthCard>
     </AuthBackdrop>
