@@ -2,321 +2,41 @@
   "src/app/api/match-image/route.tsx": {
     "hardcoded: (arquero)": 1
   },
-  "src/app/awards/awardsClient.tsx": {
-    "hardcoded: Temporada": 1,
-    "hardcoded: Todavía no hay premios este año.": 1,
-    "hardcoded: 🏆 Hall of Fame": 1
-  },
-  "src/app/history/[id]/page.tsx": {
-    "hardcoded: Cargando partido…": 1
-  },
   "src/app/history/historyClient.tsx": {
     "hardcoded: (#": 1,
-    "hardcoded: + Subir clip": 1,
-    "hardcoded: + Subir el primer clip": 1,
-    "hardcoded: Amistoso": 1,
-    "hardcoded: Arquero": 2,
-    "hardcoded: Arqueros": 1,
-    "hardcoded: Asigná jugadores a los equipos para elegir arqueros.": 1,
-    "hardcoded: Borrador": 1,
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Cargando clips...": 1,
-    "hardcoded: Cargar partido": 1,
-    "hardcoded: Clips": 1,
-    "hardcoded: Completar resultado": 2,
-    "hardcoded: Crónica": 1,
-    "hardcoded: Descartar error": 1,
-    "hardcoded: Desde": 1,
-    "hardcoded: Editar": 1,
-    "hardcoded: Editar partido": 1,
-    "hardcoded: Eliminar": 1,
-    "hardcoded: Eliminar partido": 1,
-    "hardcoded: Encargado de camisetas": 1,
-    "hardcoded: Equipo A": 2,
-    "hardcoded: Equipo B": 1,
-    "hardcoded: Escribí la crónica del partido": 1,
-    "hardcoded: Fecha": 1,
-    "hardcoded: Hasta": 1,
-    "hardcoded: Historial de partidos": 1,
-    "hardcoded: Lava:": 1,
-    "hardcoded: Limpiar filtros": 1,
     "hardcoded: MVP": 2,
-    "hardcoded: MVP del partido": 1,
-    "hardcoded: Marcá quién atajó (máximo": 1,
-    "hardcoded: Modo de Partido": 1,
-    "hardcoded: No se encontraron partidos que coincidan con la búsqueda.": 1,
-    "hardcoded: Nombre del Partido": 1,
-    "hardcoded: Seleccione un Jugador": 1,
-    "hardcoded: Sin MVP": 1,
-    "hardcoded: Todavía no hay clips": 1,
-    "hardcoded: Total:": 2,
-    "hardcoded: Ubicación": 1,
-    "hardcoded: Ubicación:": 1,
     "hardcoded: VS": 1,
-    "hardcoded: Ver detalle": 1,
-    "hardcoded: goles": 2,
     "hardcoded: · ★": 1,
-    "hardcoded: ¿Estás seguro de que querés eliminar al partido:": 1,
     "hardcoded: — ⚽": 1,
     "hardcoded: 🏆": 3,
     "hardcoded: 🧤": 4
   },
   "src/app/match/dataStep.tsx": {
-    "hardcoded: Posiciones en la cancha": 1,
-    "hardcoded: Regenerar equipos": 1,
-    "hardcoded: 🔥 Jugadores en racha de 4+ victorias fueron distribuidos en equipos distintos": 1
+    "hardcoded: 🔥": 1
   },
   "src/app/match/draftForm.tsx": {
-    "hardcoded: (#": 1,
-    "hardcoded: (aleatorio entre elegibles con menos asignaciones)": 1,
-    "hardcoded: Cancha": 1,
-    "hardcoded: Crear partido": 1,
-    "hardcoded: Crónica": 1,
-    "hardcoded: Elegir aleatorio": 1,
-    "hardcoded: Encargado de camisetas": 1,
-    "hardcoded: Escribí la crónica del partido": 1,
-    "hardcoded: Fecha": 1,
-    "hardcoded: Nombre (opcional)": 1,
-    "hardcoded: Se guarda como borrador en el historial. Más tarde podés completar el resultado.": 1
-  },
-  "src/app/match/matchClient.tsx": {
-    "hardcoded: Volver": 1
-  },
-  "src/app/match/matchTypeSelect.tsx": {
-    "hardcoded: Modo de partido": 1
+    "hardcoded: (#": 1
   },
   "src/app/match/playersHeader.tsx": {
-    "hardcoded: Amistoso": 1,
-    "hardcoded: Arqueros:": 1,
-    "hardcoded: Limpiar selección": 2,
-    "hardcoded: Seleccionados:": 1,
-    "hardcoded: Seleccionar jugadores": 1,
     "hardcoded: 🧤": 1
   },
   "src/app/match/teamCard.tsx": {
-    "hardcoded: Arquero": 1,
-    "hardcoded: Probabilidad de victoria:": 1,
-    "hardcoded: Total físico:": 1,
-    "hardcoded: Total habilidad:": 1,
-    "hardcoded: auto": 1,
     "hardcoded: 🧤": 1
-  },
-  "src/app/match/teamGenerationBar.tsx": {
-    "hardcoded: Generación automática": 1,
-    "hardcoded: Generación manual": 1,
-    "hardcoded: Generar equipos": 1
-  },
-  "src/app/match/teamsStep.tsx": {
-    "hardcoded: Arrastre": 1,
-    "hardcoded: Configuración manual": 1,
-    "hardcoded: Reiniciar": 1,
-    "hardcoded: jugadores para asignarlos a equipos. Los jugadores no asignados se completarán\n        automáticamente al generar equipos.": 1
-  },
-  "src/app/my-history/myHistoryClient.tsx": {
-    "hardcoded: Año": 1,
-    "hardcoded: Mis clips": 1,
-    "hardcoded: Mis estadísticas": 2,
-    "hardcoded: No se pudieron cargar tus partidos.": 1,
-    "hardcoded: No se pudo calcular tu racha. Intentá de nuevo más tarde.": 1,
-    "hardcoded: Todos": 1,
-    "hardcoded: Últimos partidos": 1
   },
   "src/app/NavBar.tsx": {
     "hardcoded: FulbitoApp": 2
   },
-  "src/app/players/[id]/OwnPlayerForm.tsx": {
-    "hardcoded: Cambios guardados.": 1,
-    "hardcoded: Nombre": 1,
-    "hardcoded: Posición": 1,
-    "hardcoded: Tu jugador": 1
-  },
   "src/app/players/[id]/page.tsx": {
-    "hardcoded: Equipo": 1,
-    "hardcoded: General:": 1,
-    "hardcoded: Goles totales": 1,
-    "hardcoded: Goles/Partido": 1,
-    "hardcoded: Inactivo": 1,
-    "hardcoded: Jugador no encontrado.": 1,
-    "hardcoded: Llevo las Camisetas": 1,
-    "hardcoded: MVP del partido": 1,
-    "hardcoded: No hay partidos para este jugador aún.": 1,
-    "hardcoded: Partido amistoso": 2,
-    "hardcoded: Partidos": 1,
-    "hardcoded: Partidos recientes": 1,
-    "hardcoded: Posición:": 1,
-    "hardcoded: Rachas": 1,
-    "hardcoded: Rendimiento promedio": 1,
-    "hardcoded: Tasa de victorias": 1,
-    "hardcoded: Veces": 2,
     "hardcoded: 🏆": 1
-  },
-  "src/app/players/form/PlayerLinkSection.tsx": {
-    "hardcoded: Con quién vincular al jugador": 1,
-    "hardcoded: Email": 1,
-    "hardcoded: Persona": 1,
-    "hardcoded: Todos los miembros del torneo ya tienen un jugador. Podés invitar a alguien por email.": 1
-  },
-  "src/app/players/form/PlayerPhotoField.tsx": {
-    "hardcoded: Quitar foto": 1
-  },
-  "src/app/players/form/PlayerSaveSummary.tsx": {
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Ir a jugadores": 1,
-    "hardcoded: Sin foto": 1,
-    "hardcoded: los datos de": 1,
-    "hardcoded: se guardó, pero no se pudo vincular:": 1,
-    "hardcoded: ¿Confirmás": 1
-  },
-  "src/app/players/form/SkillSlider.tsx": {
-    "hardcoded: Lv": 1
-  },
-  "src/app/players/form/StatusToggle.tsx": {
-    "hardcoded: Estado": 1
-  },
-  "src/app/players/new/page.tsx": {
-    "hardcoded: Cargá sus datos y, si querés, vinculalo con una persona del torneo.": 1
-  },
-  "src/app/players/PlayerForm.tsx": {
-    "hardcoded: Cancelar": 1,
-    "hardcoded: General (promedio)": 1,
-    "hardcoded: Nombre": 1,
-    "hardcoded: Posición": 1
-  },
-  "src/app/players/playersClient.tsx": {
-    "hardcoded: Inactivos": 1,
-    "hardcoded: ¿Estás seguro de que querés": 1,
-    "hardcoded: ¿Estás seguro de que querés eliminar a": 1
-  },
-  "src/app/players/PlayersTable.tsx": {
-    "hardcoded: Acciones": 1,
-    "hardcoded: Imagen": 1,
-    "hardcoded: Objetivo ✓": 1
-  },
-  "src/app/players/SkillSortHeader.tsx": {
-    "hardcoded: Habilidad": 1,
-    "hardcoded: Ordenar habilidad por": 1
-  },
-  "src/app/profile/MyTournamentsSection.tsx": {
-    "hardcoded: Activar": 1,
-    "hardcoded: Activo": 1,
-    "hardcoded: Personal": 1,
-    "hardcoded: Todavía no sos parte de ningún torneo.": 1
-  },
-  "src/app/profile/PlayerSection.tsx": {
-    "hardcoded: Mi jugador": 1
-  },
-  "src/app/profile/profileClient.tsx": {
-    "hardcoded: En": 1,
-    "hardcoded: Tu historia personal": 1
-  },
-  "src/app/profile/ProfileCommentsPanel.tsx": {
-    "hardcoded: No se pudieron cargar los comentarios de": 1
-  },
-  "src/app/profile/RequestRow.tsx": {
-    "hardcoded: Cancelar solicitud": 1
-  },
-  "src/app/shared/ActiveTournamentGate.tsx": {
-    "hardcoded: No se pudieron cargar tus torneos.": 1,
-    "hardcoded: Reintentar": 1
-  },
-  "src/app/shared/Pagination.tsx": {
-    "hardcoded: Página anterior": 1,
-    "hardcoded: Página siguiente": 1,
-    "hardcoded: Siguiente →": 1,
-    "hardcoded: ← Anterior": 1
-  },
-  "src/app/shared/TournamentMenu.tsx": {
-    "hardcoded: Torneo activo": 1
-  },
-  "src/app/shared/UpcomingMatchesMenuItems.tsx": {
-    "hardcoded: Próximo partido": 1
-  },
-  "src/app/statistics/FiltersToggleButton.tsx": {
-    "hardcoded: Filtros": 1,
-    "hardcoded: activos:": 1
-  },
-  "src/app/statistics/MatchTypeFilter.tsx": {
-    "hardcoded: Modo de partido": 2,
-    "hardcoded: Todos": 1
-  },
-  "src/app/statistics/StatisticsSkeleton.tsx": {
-    "hardcoded: Cargando estadísticas…": 1
-  },
-  "src/app/statistics/StatisticsTable.tsx": {
-    "hardcoded: Estadísticas por jugador": 1,
-    "hardcoded: Inactivo": 1,
-    "hardcoded: derrotas": 1,
-    "hardcoded: empates,": 1,
-    "hardcoded: victorias,": 1
-  },
-  "src/app/statistics/StatisticsToolbar.tsx": {
-    "hardcoded: Limpiar": 1
-  },
-  "src/app/tournaments/[id]/members/membersClient.tsx": {
-    "hardcoded: . Va a aparecer en la lista cuando acepte la\n          invitación.": 1,
-    "hardcoded: Agregar miembro": 1,
-    "hardcoded: Cargando miembros": 1,
-    "hardcoded: Invitamos a": 1,
-    "hardcoded: Miembros": 1,
-    "hardcoded: No se pudieron cargar los miembros del torneo.": 1
-  },
-  "src/app/tournaments/[id]/tournamentDetailClient.tsx": {
-    "hardcoded: No se pudieron cargar los miembros y comentarios del torneo.": 1
-  },
-  "src/app/tournaments/tournamentsClient.tsx": {
-    "hardcoded: Creamos el torneo, pero no se pudo subir la imagen. Podés agregarla editándolo.": 1,
-    "hardcoded: Crear mi historia personal": 1,
-    "hardcoded: Crear torneo": 1,
-    "hardcoded: Lista de torneos": 1,
-    "hardcoded: Mis torneos": 1,
-    "hardcoded: No se pudieron cargar tus torneos.": 1,
-    "hardcoded: Reintentar": 1
-  },
-  "src/components/addresses/AddressActionsMenu.tsx": {
-    "hardcoded: Agregar cancha": 1,
-    "hardcoded: Opciones de canchas": 1,
-    "hardcoded: Ver canchas": 1
-  },
-  "src/components/addresses/AddressForm.tsx": {
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Continuar": 1,
-    "hardcoded: Dirección": 1,
-    "hardcoded: No se encontró esa dirección.": 1,
-    "hardcoded: Nombre": 1
-  },
-  "src/components/addresses/AddressManagerModal.tsx": {
-    "hardcoded: \"? Los partidos ya guardados no se modifican.": 1,
-    "hardcoded: Acciones": 1,
-    "hardcoded: Agregar cancha": 1,
-    "hardcoded: Dirección": 1,
-    "hardcoded: Listo": 1,
-    "hardcoded: Nombre": 1,
-    "hardcoded: Todavía no hay canchas cargadas.": 1,
-    "hardcoded: ¿Estás seguro de que querés eliminar \"": 1
-  },
-  "src/components/AddressPicker.tsx": {
-    "hardcoded: Seleccionar cancha...": 1
   },
   "src/components/auth/AuthCard.tsx": {
     "hardcoded: FulbitoApp": 1
   },
   "src/components/ChampionsSection.tsx": {
-    "hardcoded: CAMINO AL CAMPEONATO": 1,
-    "hardcoded: CAMPEONES": 1,
-    "hardcoded: Campeones": 1,
-    "hardcoded: Nadie pudo coronarse y alcanzar la gloria esta temporada.": 1,
-    "hardcoded: Todavía nadie está en racha ganadora.": 1,
-    "hardcoded: VICTORIAS SEGUIDAS": 1,
     "hardcoded: 🏆": 1
-  },
-  "src/components/DragAndDrop.tsx": {
-    "hardcoded: Soltar jugador": 1
   },
   "src/components/HallOfFame.tsx": {
     "hardcoded: Hall of Fame": 2,
-    "hardcoded: Los que llegaron a 7 victorias seguidas y se coronaron campeones.": 1,
-    "hardcoded: Nadie pudo pasar a la eternidad, sé el primero.": 1,
-    "hardcoded: victorias seguidas": 1,
     "hardcoded: 🏆": 1
   },
   "src/components/home/GoalBalls.tsx": {
@@ -336,247 +56,28 @@
   "src/components/home/ScoreboardResult.tsx": {
     "hardcoded: 👕": 1
   },
-  "src/components/LinkPlayerFlow.tsx": {
-    "hardcoded: Ahora no": 1,
-    "hardcoded: Cerrar": 2,
-    "hardcoded: Escribí el nombre que querés tener": 1,
-    "hardcoded: Revertir solicitud": 1,
-    "hardcoded: Sí, revertir": 1,
-    "hardcoded: Sí, soy jugador": 1,
-    "hardcoded: Volver": 2,
-    "hardcoded: ¿No encontrás tu nombre?": 1
-  },
   "src/components/matches/MatchHighlightsPanel.tsx": {
-    "hardcoded: Equipo": 1,
-    "hardcoded: Goleadores": 1,
-    "hardcoded: MVP": 1,
-    "hardcoded: Nadie hizo goles.": 1,
-    "hardcoded: Sin MVP elegido.": 1
-  },
-  "src/components/matches/MatchInfoPanel.tsx": {
-    "hardcoded: Sin asignar": 1,
-    "hardcoded: Sin cancha": 1,
-    "hardcoded: Sin horario": 1
-  },
-  "src/components/matches/MatchStatsSection.tsx": {
-    "hardcoded: , Equipo B": 1,
-    "hardcoded: : Equipo A": 1,
-    "hardcoded: Equipo A": 1,
-    "hardcoded: Equipo B": 1
+    "hardcoded: MVP": 1
   },
   "src/components/matches/MatchTeamCard.tsx": {
-    "hardcoded: Arquero": 2,
     "hardcoded: MVP": 2,
-    "hardcoded: Sin jugadores": 1,
     "hardcoded: 🏆": 1,
     "hardcoded: 🧤": 1
   },
-  "src/components/matches/PitchSaveActions.tsx": {
-    "hardcoded: Descartar cambios": 1,
-    "hardcoded: Guardar posiciones": 1
-  },
-  "src/components/matches/TournamentCommentsBox.tsx": {
-    "hardcoded: No se pudieron cargar los comentarios.": 1
-  },
-  "src/components/MatchTypeSwitch.tsx": {
-    "hardcoded: Amistoso": 1,
-    "hardcoded: Competitivo": 1,
-    "hardcoded: Partido amistoso": 1,
-    "hardcoded: Tipo de partido": 1
-  },
-  "src/components/Modal.tsx": {
-    "hardcoded: Cerrar": 1
-  },
-  "src/components/personal/MyPlayerSection.tsx": {
-    "hardcoded: Editar mi jugador": 1,
-    "hardcoded: General:": 1,
-    "hardcoded: Mi jugador": 1
-  },
-  "src/components/personal/PersonalMatchForm.tsx": {
-    "hardcoded: Fecha": 1,
-    "hardcoded: Formato": 1,
-    "hardcoded: Goles de mi equipo": 1,
-    "hardcoded: Goles del rival": 1,
-    "hardcoded: Mi rendimiento (1 a 10)": 1,
-    "hardcoded: Mis goles": 1,
-    "hardcoded: Rival (opcional)": 1
-  },
-  "src/components/personal/PersonalRecentMatches.tsx": {
-    "hardcoded: Mostrando": 1,
-    "hardcoded: No hay partidos para mostrar.": 1,
-    "hardcoded: Ver más partidos": 1,
-    "hardcoded: de": 1
-  },
-  "src/components/personal/WorldCupGoalCard.tsx": {
-    "hardcoded: Cambiar objetivo": 1,
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Mejor racha:": 1,
-    "hardcoded: Mi objetivo de Mundial": 1,
-    "hardcoded: Partidos seguidos sin perder": 1,
-    "hardcoded: Partidos seguidos sin perder en todos tus torneos. Empates no cortan la racha; amistosos no cuentan.": 1,
-    "hardcoded: Progreso hacia el objetivo de Mundial": 1,
-    "hardcoded: de": 1,
-    "hardcoded: ¡Objetivo cumplido! 🏆": 1
-  },
-  "src/components/PlayerPhotoModal.tsx": {
-    "hardcoded: No se pudo cargar la foto.": 1
-  },
   "src/components/PlayerRow.tsx": {
-    "hardcoded: 🧤 Arquero": 1
-  },
-  "src/components/SkillBadge.tsx": {
-    "hardcoded: Lv": 2,
-    "hardcoded: Unknown": 1
-  },
-  "src/components/TimeField.tsx": {
-    "hardcoded: Hora": 1
-  },
-  "src/components/tournaments/AssignMyPlayerDialog.tsx": {
-    "hardcoded: Cargando jugadores...": 1,
-    "hardcoded: No se pudieron cargar los jugadores. Intentá de nuevo.": 1
-  },
-  "src/components/tournaments/detail/CommentsPagination.tsx": {
-    "hardcoded: Página anterior": 1,
-    "hardcoded: Página siguiente": 1,
-    "hardcoded: Páginas de comentarios": 1
-  },
-  "src/components/tournaments/detail/CommentsPanel.tsx": {
-    "hardcoded: (sin leer)": 1,
-    "hardcoded: Borrar comentario": 1,
-    "hardcoded: Escribí un comentario": 1,
-    "hardcoded: Lista de comentarios": 1,
-    "hardcoded: Todavía no hay comentarios. ¡Escribí el primero!": 1
-  },
-  "src/components/tournaments/detail/InvitationsPanel.tsx": {
-    "hardcoded: Invitar": 1,
-    "hardcoded: No hay invitaciones pendientes.": 1,
-    "hardcoded: Revocar": 1
-  },
-  "src/components/tournaments/detail/InviteMemberForm.tsx": {
-    "hardcoded: (opcional)": 1,
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Email": 1,
-    "hardcoded: Jugador": 1,
-    "hardcoded: Rol": 1,
-    "hardcoded: Si no le asignás uno, va a poder pedirlo cuando entre al torneo.": 1,
-    "hardcoded: Sin jugador": 1
-  },
-  "src/components/tournaments/detail/LeadersPanel.tsx": {
-    "hardcoded: Sin datos todavía": 1
-  },
-  "src/components/tournaments/detail/NextMatchPanel.tsx": {
-    "hardcoded: Arquero": 2,
-    "hardcoded: Lava las remeras:": 1,
-    "hardcoded: Sin jugadores": 1,
-    "hardcoded: Todavía no hay un próximo partido definido.": 1,
-    "hardcoded: de": 1,
-    "hardcoded: sin asignar": 1,
     "hardcoded: 🧤": 1
   },
-  "src/components/tournaments/detail/OrganizersPanel.tsx": {
-    "hardcoded: (vos)": 1
-  },
-  "src/components/tournaments/detail/PlayerRequestsPanel.tsx": {
-    "hardcoded: Aceptar": 1,
-    "hardcoded: Rechazar": 1
-  },
-  "src/components/tournaments/detail/RecentMatchesPanel.tsx": {
-    "hardcoded: Todavía no se jugó ningún partido.": 1
-  },
-  "src/components/tournaments/detail/TournamentHero.tsx": {
-    "hardcoded: Activar": 1,
-    "hardcoded: Creado en": 1,
-    "hardcoded: Editar": 1,
-    "hardcoded: Torneo activo": 1
-  },
-  "src/components/tournaments/detail/TournamentKpis.tsx": {
-    "hardcoded: Campeón desde el": 1,
-    "hardcoded: Campeón vigente": 1,
-    "hardcoded: Todavía no hay campeón": 1
-  },
-  "src/components/tournaments/LinkPlayerDialog.tsx": {
-    "hardcoded: Cargando...": 1
-  },
-  "src/components/tournaments/members/AssignPlayerForm.tsx": {
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Elegí el jugador de": 1,
-    "hardcoded: Jugador": 1,
-    "hardcoded: Sin jugador": 1,
-    "hardcoded: en este torneo.": 1
-  },
-  "src/components/tournaments/members/ChangeRoleForm.tsx": {
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Elegí el rol de": 1,
-    "hardcoded: Rol": 1,
-    "hardcoded: en este torneo.": 1
-  },
-  "src/components/tournaments/members/MembersTable.tsx": {
-    "hardcoded: (vos)": 1,
-    "hardcoded: Acciones": 1,
-    "hardcoded: Jugador": 1,
-    "hardcoded: Mail": 1,
-    "hardcoded: Rol": 1,
-    "hardcoded: Sin jugador": 1
-  },
-  "src/components/tournaments/PendingInvitations.tsx": {
-    "hardcoded: Aceptar": 1,
-    "hardcoded: Invitaciones pendientes": 1,
-    "hardcoded: Rechazar": 1,
-    "hardcoded: Te invitaron como": 1
-  },
-  "src/components/tournaments/PersonalTournamentForm.tsx": {
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Tu historia personal es un torneo solo para vos: cargás tus propios partidos, goles y clips, y seguís tu\n        objetivo de Mundial. Podés tener una sola.": 1,
-    "hardcoded: Tu nombre de jugador": 1
-  },
-  "src/components/tournaments/TournamentCard.tsx": {
-    "hardcoded: Personal": 1,
-    "hardcoded: Torneo activo": 2
-  },
-  "src/components/tournaments/TournamentConfirmDialog.tsx": {
-    "hardcoded: Cancelar": 1
-  },
-  "src/components/tournaments/TournamentForm.tsx": {
-    "hardcoded: (opcional)": 1,
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Descripción": 1,
-    "hardcoded: Dónde y cuándo juegan, reglas, etc.": 1,
-    "hardcoded: Nombre": 1
-  },
-  "src/components/tournaments/TournamentPhotoField.tsx": {
-    "hardcoded: (opcional)": 1,
-    "hardcoded: Imagen": 1,
-    "hardcoded: Quitar": 1,
-    "hardcoded: Reemplaza el ícono de la copa. Hasta 5 MB.": 1
+  "src/components/tournaments/detail/NextMatchPanel.tsx": {
+    "hardcoded: 🧤": 1
   },
   "src/components/videoClips/VideoClipCard.tsx": {
     "hardcoded: 🗑": 1
   },
-  "src/components/videoClips/VideoClipCarousel.tsx": {
-    "hardcoded: Ver clips anteriores": 1,
-    "hardcoded: Ver más clips": 1
-  },
-  "src/components/videoClips/VideoClipsSection.tsx": {
-    "hardcoded: + Subir clip": 1,
-    "hardcoded: Clips": 1,
-    "hardcoded: Descartar error": 1,
-    "hardcoded: Filtrar por categoría": 1,
-    "hardcoded: Todos": 1
-  },
   "src/components/videoClips/VideoClipUploadForm.tsx": {
-    "hardcoded: (opcional)": 1,
-    "hardcoded: Cancelar": 1,
-    "hardcoded: Categoría del clip": 1,
-    "hardcoded: Click para cambiar el archivo": 1,
-    "hardcoded: Click para elegir un archivo de video": 1,
-    "hardcoded: Elegí un partido": 1,
-    "hardcoded: Elegí un video": 1,
-    "hardcoded: Sin límite de tamaño": 1,
-    "hardcoded: seleccionado": 1,
-    "hardcoded: ✏️ Título": 1,
-    "hardcoded: 🎬 Archivo de video": 1,
-    "hardcoded: 🏷️ Categoría": 1,
-    "hardcoded: 📅 Partido": 1,
-    "hardcoded: 🙋 Jugadores en el clip": 1
+    "hardcoded: ✏️": 1,
+    "hardcoded: 🎬": 1,
+    "hardcoded: 🏷️": 1,
+    "hardcoded: 📅": 1,
+    "hardcoded: 🙋": 1
   }
 }
