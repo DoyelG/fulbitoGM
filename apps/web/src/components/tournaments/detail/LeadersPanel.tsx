@@ -17,10 +17,10 @@ type Board = {
 }
 
 const BOARDS: Board[] = [
-  { title: 'Goleadores', unit: ['{{count}} gol', '{{count}} goles'], value: (row) => row.goals },
-  { title: 'Más partidos', unit: ['{{count}} partido', '{{count}} partidos'], value: (row) => row.matches },
-  { title: 'MVPs', unit: ['{{count}} MVP', '{{count}} MVPs'], value: (row) => row.mvps },
-  { title: 'Más victorias', unit: ['{{count}} victoria', '{{count}} victorias'], value: (row) => row.wins },
+  { title: 'Goleadores', unit: ['gol', 'goles'], value: (row) => row.goals },
+  { title: 'Más partidos', unit: ['partido', 'partidos'], value: (row) => row.matches },
+  { title: 'MVPs', unit: ['MVP', 'MVPs'], value: (row) => row.mvps },
+  { title: 'Más victorias', unit: ['victoria', 'victorias'], value: (row) => row.wins },
 ]
 
 const LEADERS_PER_BOARD = 3
@@ -74,7 +74,7 @@ export default function LeadersPanel({ rows }: Props) {
                         </Link>
                         <span className="shrink-0 text-gray-700">
                           <span className="font-semibold text-gray-900">{value}</span>{' '}
-                          {t(value === 1 ? board.unit[0] : board.unit[1], { count: value })}
+                          {t(value === 1 ? board.unit[0] : board.unit[1])}
                         </span>
                       </li>
                     )

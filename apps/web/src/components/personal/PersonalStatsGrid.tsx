@@ -1,23 +1,30 @@
+'use client'
+
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import type { PersonalSummary } from '@fulbito/utils'
 
 type Props = { summary: PersonalSummary }
 
-function streakLabel(streak: PersonalSummary['streak']): string {
+function streakLabel(t: TFunction, streak: PersonalSummary['streak']): string {
   if (!streak.kind) return '—'
-  return `${streak.count} ${streak.kind === 'win' ? (streak.count === 1 ? 'victoria' : 'victorias') : streak.count === 1 ? 'derrota' : 'derrotas'}`
+  return streak.kind === 'win'
+    ? t('{{count}} victoria', { count: streak.count })
+    : t('{{count}} derrota', { count: streak.count })
 }
 
 export default function PersonalStatsGrid({ summary }: Props) {
+  const { t } = useTranslation()
   const stats = [
-    { label: 'Partidos', value: summary.matches },
-    { label: 'Goles', value: summary.goals },
-    { label: 'Goles por partido', value: summary.goalsPerMatch },
-    { label: 'Ganados', value: summary.wins },
-    { label: 'Empatados', value: summary.draws },
-    { label: 'Perdidos', value: summary.losses },
-    { label: '% de victorias', value: `${summary.winRate}%` },
-    { label: 'Rendimiento medio', value: summary.matches ? summary.avgPerformance : '—' },
-    { label: 'Racha actual', value: streakLabel(summary.streak) },
+    { label: t('Partidos'), value: summary.matches },
+    { label: t('Goles'), value: summary.goals },
+    { label: t('Goles por partido'), value: summary.goalsPerMatch },
+    { label: t('Ganados'), value: summary.wins },
+    { label: t('Empatados'), value: summary.draws },
+    { label: t('Perdidos'), value: summary.losses },
+    { label: t('% de victorias'), value: `${summary.winRate}%` },
+    { label: t('Rendimiento medio'), value: summary.matches ? summary.avgPerformance : '—' },
+    { label: t('Racha actual'), value: streakLabel(t, summary.streak) },
   ]
 
   return (

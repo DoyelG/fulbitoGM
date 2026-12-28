@@ -836,5 +836,11 @@
   "{{count}} MVP_one": "{{count}} MVP",
   "{{count}} MVP_other": "{{count}} MVPs",
   "{{count}} victoria_one": "{{count}} victoria",
-  "{{count}} victoria_other": "{{count}} victorias"
+  "{{count}} victoria_other": "{{count}} victorias",
+  "Ganados": "Ganados",
+  "Empatados": "Empatados",
+  "Perdidos": "Perdidos",
+  "% de victorias": "% de victorias",
+  "Rendimiento medio": "Rendimiento medio",
+  "Racha actual": "Racha actual"
 }

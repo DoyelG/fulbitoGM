@@ -835,6 +835,12 @@
   "Lava las remeras: {{responsible}}": "Washes the shirts: {{responsible}}",
   "{{count}} MVP_one": "{{count}} MVP",
   "{{count}} MVP_other": "{{count}} MVPs",
-  "{{count}} victoria_one": "{{count}} victoria",
-  "{{count}} victoria_other": "{{count}} victorias"
+  "{{count}} victoria_one": "{{count}} win",
+  "{{count}} victoria_other": "{{count}} wins",
+  "Ganados": "Won",
+  "Empatados": "Drawn",
+  "Perdidos": "Lost",
+  "% de victorias": "Win rate %",
+  "Rendimiento medio": "Average performance",
+  "Racha actual": "Current streak"
 }
