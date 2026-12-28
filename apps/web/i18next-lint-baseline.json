@@ -1,7 +1,4 @@
 {
-  "src/app/api/match-image/route.tsx": {
-    "hardcoded: (arquero)": 1
-  },
   "src/app/history/historyClient.tsx": {
     "hardcoded: (#": 1,
     "hardcoded: MVP": 2,
