@@ -14,6 +14,7 @@ import { ThemedView } from '@/components/themed-view'
 import { HALL_OF_FAME, type SeasonSelection } from '@/hooks/use-annual-awards'
 import { AWARD_ICONS } from '@/constants/award-icons'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   podiums: AwardPodium[]
@@ -48,6 +49,7 @@ export function AwardsList({
   yearPickerOpen,
   onCloseYearPicker,
 }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   const listHeader = (
@@ -73,7 +75,7 @@ export function AwardsList({
           ListEmptyComponent={
             isHallOfFame ? undefined : (
               <ThemedText style={[styles.stateText, { color: colors.muted }]}>
-                Todavía no hay premios este año.
+                {t('Todavía no hay premios este año.')}
               </ThemedText>
             )
           }
@@ -84,14 +86,14 @@ export function AwardsList({
           contentContainerStyle={podiums.length === 0 && !isHallOfFame ? styles.emptyContent : styles.content}
           renderItem={({ item }) => (
             <AwardCard
-              title={item.def.title}
-              subtitle={item.def.subtitle}
+              title={t(item.def.title)}
+              subtitle={t(item.def.subtitle, item.def.subtitleValues ?? {})}
               icon={AWARD_ICONS[item.def.key]}
               accent={item.def.accent}
               winnerName={item.winner.row.name}
               winnerPhotoUrl={item.winner.row.photoUrl}
               value={item.winner.value}
-              unitLabel={item.def.unitLabel}
+              unitLabel={t(item.def.unitLabel)}
               runnersUp={item.runnersUp}
               onPress={() => onPressPlayer(item.winner.row.id)}
               onPressPlayer={onPressPlayer}
@@ -102,9 +104,10 @@ export function AwardsList({
 
       <BottomSheet
         visible={yearPickerOpen}
-        title="Elegí la temporada"
+        title={t('Elegí la temporada')}
         onConfirm={onCloseYearPicker}
-        containerStyle={styles.yearSheet}>
+        containerStyle={styles.yearSheet}
+      >
         <ScrollView>
           {availableYears.map((y) => {
             const selected = y === selection
@@ -117,12 +120,11 @@ export function AwardsList({
                   onCloseYearPicker()
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Temporada ${y}`}
-                accessibilityState={{ selected }}>
+                accessibilityLabel={t('Temporada {{season}}', { season: y })}
+                accessibilityState={{ selected }}
+              >
                 <ThemedText style={[sheetStyles.optionText, { color: colors.text }]}>TEMPORADA {y}</ThemedText>
-                {selected && (
-                  <ThemedText style={[sheetStyles.checkMark, { color: colors.primaryText }]}>✓</ThemedText>
-                )}
+                {selected && <ThemedText style={[sheetStyles.checkMark, { color: colors.primaryText }]}>✓</ThemedText>}
               </Pressable>
             )
           })}
@@ -135,11 +137,10 @@ export function AwardsList({
             }}
             accessibilityRole="button"
             accessibilityLabel="Hall of Fame"
-            accessibilityState={{ selected: isHallOfFame }}>
+            accessibilityState={{ selected: isHallOfFame }}
+          >
             <ThemedText style={[sheetStyles.optionText, { color: colors.text }]}>🏆 HALL OF FAME</ThemedText>
-            {isHallOfFame && (
-              <ThemedText style={[sheetStyles.checkMark, { color: colors.primaryText }]}>✓</ThemedText>
-            )}
+            {isHallOfFame && <ThemedText style={[sheetStyles.checkMark, { color: colors.primaryText }]}>✓</ThemedText>}
           </Pressable>
         </ScrollView>
       </BottomSheet>

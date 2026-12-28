@@ -1,7 +1,7 @@
 import Feather from '@expo/vector-icons/Feather'
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import type { MyTournament } from '@fulbito/types'
-import { isPersonalTournament, unreadCommentsLabel } from '@fulbito/utils'
+import { isPersonalTournament } from '@fulbito/utils'
 import { Image } from 'expo-image'
 import { Pressable, Text, View } from 'react-native'
 
@@ -10,6 +10,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './my-tournaments-section.styles'
 import { ProfileSection } from './profile-section'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   myTournaments: MyTournament[]
@@ -28,15 +29,16 @@ export function MyTournamentsSection({
   index,
   onOpen,
 }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const sortedTournaments = [...myTournaments].sort(
     (a, b) => Number(isPersonalTournament(b.tournament)) - Number(isPersonalTournament(a.tournament)),
   )
 
   return (
-    <ProfileSection icon="award" title="Mis torneos" index={index}>
+    <ProfileSection icon="award" title={t('Mis torneos')} index={index}>
       {myTournaments.length === 0 ? (
-        <Text style={[styles.empty, { color: colors.muted }]}>Todavía no sos parte de ningún torneo.</Text>
+        <Text style={[styles.empty, { color: colors.muted }]}>{t('Todavía no sos parte de ningún torneo.')}</Text>
       ) : (
         <View style={styles.list}>
           {sortedTournaments.map((item) => {
@@ -45,16 +47,20 @@ export function MyTournamentsSection({
             const isActive = tournament.id === activeTournamentId
             const playerName = membership.playerId ? playerNameById.get(membership.playerId) : null
             const unread = unreadByTournament[tournament.id] ?? 0
-            const playerLabel = playerName ? `Jugador: ${playerName}` : 'Sin jugador vinculado'
+            const playerLabel = playerName ? t('Jugador: {{playerName}}', { playerName }) : t('Sin jugador vinculado')
             return (
               <Pressable
                 key={tournament.id}
                 onPress={() => onOpen(item)}
                 accessibilityRole="button"
-                accessibilityLabel={`${tournament.name}${isActive ? ', activo' : ''}. ${playerLabel}${
-                  unread > 0 ? `. ${unreadCommentsLabel(unread)}` : ''
-                }`}
-                accessibilityHint={isActive ? 'Abre el inicio del torneo' : 'Activa el torneo y abre su inicio'}
+                accessibilityLabel={[
+                  isActive ? t('{{tournamentName}}, activo', { tournamentName: tournament.name }) : tournament.name,
+                  playerLabel,
+                  unread > 0 ? t('{{count}} mensaje sin leer', { count: unread }) : null,
+                ]
+                  .filter(Boolean)
+                  .join('. ')}
+                accessibilityHint={isActive ? t('Abre el inicio del torneo') : t('Activa el torneo y abre su inicio')}
                 style={({ pressed }) => [
                   styles.row,
                   { borderColor: colors.border },
@@ -83,21 +89,23 @@ export function MyTournamentsSection({
                     </Text>
                     {isActive && (
                       <View style={[styles.activeBadge, { backgroundColor: colors.primary }]}>
-                        <Text style={[styles.activeText, { color: colors.onPrimary }]}>ACTIVO</Text>
+                        <Text style={[styles.activeText, { color: colors.onPrimary }]}>
+                          {t('Activo').toUpperCase()}
+                        </Text>
                       </View>
                     )}
                   </View>
                   <View style={styles.titleRow}>
                     {isPersonal ? (
                       <View style={[styles.personalBadge, { backgroundColor: colors.secondarySoft }]}>
-                        <Text style={[styles.activeText, { color: colors.secondaryText }]}>PERSONAL</Text>
+                        <Text style={[styles.activeText, { color: colors.secondaryText }]}>{t('PERSONAL')}</Text>
                       </View>
                     ) : (
                       <RoleBadge role={membership.role} />
                     )}
                     {unread > 0 && (
                       <Text style={[styles.unread, { color: colors.secondaryText }]}>
-                        {unreadCommentsLabel(unread)}
+                        {t('{{count}} mensaje sin leer', { count: unread })}
                       </Text>
                     )}
                   </View>

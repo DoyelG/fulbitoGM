@@ -20,6 +20,7 @@ import { CARD_EDGE, CARD_MAX_WIDTH } from './pitch-player-card.styles'
 import { PitchPlayerCard, type PitchPlayerCardData } from './pitch-player-card'
 import { PitchPlayer, type PitchDensity } from './pitch-player'
 import { describePitchPlayer } from './pitch-player-description'
+import { useTranslation } from 'react-i18next'
 
 export type MatchPitchProps = {
   teamA: Pick<MatchPlayer, 'id' | 'name' | 'goals' | 'performance' | 'x' | 'y'>[]
@@ -62,6 +63,7 @@ export function MatchPitch({
   onPlayerMove,
   onDraggingChange,
 }: MatchPitchProps) {
+  const { t } = useTranslation()
   const [area, setArea] = useState<PitchArea>(NO_AREA)
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [infoId, setInfoId] = useState<string | null>(null)
@@ -81,8 +83,8 @@ export function MatchPitch({
 
   const sides = (
     [
-      ['A', 'Equipo A', teamA],
-      ['B', 'Equipo B', teamB],
+      ['A', t('Equipo A'), teamA],
+      ['B', t('Equipo B'), teamB],
     ] as const
   ).map(([side, label, team]) => ({
     side,
@@ -120,7 +122,7 @@ export function MatchPitch({
     const stats = statsById.get(player.id)
     return {
       name: profile?.name ?? player.name,
-      position: profile?.position ? getPositionLabel(profile.position) : undefined,
+      position: profile?.position ? t(getPositionLabel(profile.position)) : undefined,
       teamLabel: label,
       isMvp: player.id === mvpId,
       tournament: stats ? { matches: stats.matches, goals: stats.goals, mvps: stats.mvps } : undefined,
@@ -162,7 +164,7 @@ export function MatchPitch({
       <View
         style={styles.players}
         onLayout={handleLayout}
-        accessibilityLabel="Jugadores en la cancha"
+        accessibilityLabel={t('Jugadores en la cancha')}
         accessibilityRole="list"
       >
         {guideSpots.map((spot) => (
@@ -197,9 +199,9 @@ export function MatchPitch({
                   density={density}
                   editable={editable}
                   isDragging={draggingId === player.id}
-                  description={describePitchPlayer({
+                  description={describePitchPlayer(t, {
                     name: profile?.name ?? player.name,
-                    position: profile?.position ? getPositionLabel(profile.position) : undefined,
+                    position: profile?.position ? t(getPositionLabel(profile.position)) : undefined,
                     teamLabel: label,
                     isMvp,
                     goals: showMatchStats ? player.goals : 0,

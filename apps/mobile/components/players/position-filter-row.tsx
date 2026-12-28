@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet } from 'react-native'
 import { ThemedText } from '@/components/themed-text'
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 export type PositionFilter = string | null
 
@@ -15,6 +16,7 @@ type Props = {
 }
 
 export function PositionFilterRow({ positions, value, onChange }: Props) {
+  const { t } = useTranslation()
   const sorted = [...positions].sort((a, b) => {
     const ia = positionOrder.indexOf(a)
     const ib = positionOrder.indexOf(b)
@@ -25,32 +27,16 @@ export function PositionFilterRow({ positions, value, onChange }: Props) {
   })
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}>
-      <Chip label="Todos" active={value === null} onPress={() => onChange(null)} />
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      <Chip label={t('Todos')} active={value === null} onPress={() => onChange(null)} />
       {sorted.map((pos) => (
-        <Chip
-          key={pos}
-          label={getPositionLabel(pos)}
-          active={value === pos}
-          onPress={() => onChange(pos)}
-        />
+        <Chip key={pos} label={t(getPositionLabel(pos))} active={value === pos} onPress={() => onChange(pos)} />
       ))}
     </ScrollView>
   )
 }
 
-function Chip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string
-  active: boolean
-  onPress: () => void
-}) {
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   const { colors } = useAppTheme()
   return (
     <Pressable
@@ -65,12 +51,9 @@ function Chip({
           borderColor: active ? colors.primary : colors.chipBorder,
         },
         pressed && styles.pressed,
-      ]}>
-      <ThemedText
-        style={[
-          styles.chipText,
-          { color: active ? ContrastColors.onColor : colors.muted },
-        ]}>
+      ]}
+    >
+      <ThemedText style={[styles.chipText, { color: active ? ContrastColors.onColor : colors.muted }]}>
         {label}
       </ThemedText>
     </Pressable>

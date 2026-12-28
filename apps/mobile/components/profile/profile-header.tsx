@@ -4,6 +4,7 @@ import { Text, View } from 'react-native'
 import GradientHeader from '@/components/ui/gradient-header/gradient-header'
 
 import { styles } from './profile-header.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   email: string
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export function ProfileHeader({ email, badges, photoUrl }: Props) {
+  const { t } = useTranslation()
   const avatar = (
     <View style={styles.avatar}>
       {photoUrl ? (
@@ -19,7 +21,7 @@ export function ProfileHeader({ email, badges, photoUrl }: Props) {
           source={{ uri: photoUrl }}
           contentFit="cover"
           style={styles.avatarImage}
-          accessibilityLabel="Foto de perfil"
+          accessibilityLabel={t('Foto de perfil')}
         />
       ) : (
         <Text style={styles.avatarText}>{email.charAt(0)}</Text>

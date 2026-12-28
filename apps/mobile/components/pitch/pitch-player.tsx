@@ -6,6 +6,8 @@ import { UserAvatar } from '@/components/user-avatar'
 import { LONG_PRESS_MS, usePitchDrag, type PitchArea } from '@/hooks/use-pitch-drag'
 
 import { styles } from './pitch-player.styles'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 export type PitchDensity = {
   avatar: number
@@ -43,12 +45,14 @@ const A11Y_MOVES: Record<string, PitchPosition> = {
   moveRight: { x: 0, y: A11Y_STEP },
 }
 
-const A11Y_ACTIONS = [
-  { name: 'moveUp', label: 'Mover hacia arriba' },
-  { name: 'moveDown', label: 'Mover hacia abajo' },
-  { name: 'moveLeft', label: 'Mover a la izquierda' },
-  { name: 'moveRight', label: 'Mover a la derecha' },
-]
+function getA11yActions(t: TFunction) {
+  return [
+    { name: 'moveUp', label: t('Mover hacia arriba') },
+    { name: 'moveDown', label: t('Mover hacia abajo') },
+    { name: 'moveLeft', label: t('Mover a la izquierda') },
+    { name: 'moveRight', label: t('Mover a la derecha') },
+  ]
+}
 
 function goalBalls(goals: number, compact: boolean): string {
   if (goals <= 0) return ''
@@ -73,6 +77,7 @@ export function PitchPlayer({
   onMove,
   onRelease,
 }: Props) {
+  const { t } = useTranslation()
   const panHandlers = usePitchDrag({
     enabled: editable,
     side,
@@ -128,9 +133,9 @@ export function PitchPlayer({
         {...panHandlers}
         style={tokenStyle}
         accessible
-        accessibilityLabel={`${description}. Ficha movible`}
-        accessibilityHint="Arrastrá la ficha o usá las acciones de accesibilidad para moverla"
-        accessibilityActions={A11Y_ACTIONS}
+        accessibilityLabel={t('{{description}}. Ficha movible', { description })}
+        accessibilityHint={t('Arrastrá la ficha o usá las acciones de accesibilidad para moverla')}
+        accessibilityActions={getA11yActions(t)}
         onAccessibilityAction={handleAccessibilityAction}
       >
         {body}
@@ -146,7 +151,7 @@ export function PitchPlayer({
       delayLongPress={LONG_PRESS_MS}
       accessibilityRole="link"
       accessibilityLabel={description}
-      accessibilityHint="Abre la ficha del jugador"
+      accessibilityHint={t('Abre la ficha del jugador')}
     >
       {body}
     </Pressable>

@@ -11,7 +11,7 @@ import { Text, View } from 'react-native'
 
 import { BottomSheet } from '@/components/match/matchForm/bottomSheet'
 import LinkPlayerFlow, {
-  linkPlayerStepTitles,
+  getLinkPlayerStepTitles,
   type LinkPlayerStep,
 } from '@/components/players/link-player/link-player-flow'
 import { useTournamentLinkPlayerActions } from '@/hooks/use-tournament-link-player-actions'
@@ -21,6 +21,7 @@ import { dismissPrompt, linkPlayerPromptKey } from '@/lib/dismissed-prompts'
 import { formStyles } from './profile-form.styles'
 import { ProfileSection } from './profile-section'
 import { RequestRow } from './request-row'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   user: AppUser
@@ -30,6 +31,7 @@ type Props = {
 }
 
 export function PlayerRequestSection({ user, tournamentId, tournamentName, index }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const actions = useTournamentLinkPlayerActions(user, tournamentId)
   const [request, setRequest] = useState<TournamentPlayerRequest | null>(null)
@@ -45,9 +47,9 @@ export function PlayerRequestSection({ user, tournamentId, tournamentName, index
       setRequest(await getMyTournamentPlayerRequest(tournamentId, user.uid))
       setIsLoaded(true)
     } catch {
-      setErrorMessage('No se pudo cargar tu solicitud. Probá de nuevo más tarde.')
+      setErrorMessage(t('No se pudo cargar tu solicitud. Probá de nuevo más tarde.'))
     }
-  }, [tournamentId, user.uid])
+  }, [tournamentId, user.uid, t])
 
   useEffect(() => {
     void loadRequest()
@@ -65,8 +67,8 @@ export function PlayerRequestSection({ user, tournamentId, tournamentName, index
     } catch (error) {
       setErrorMessage(
         error instanceof TournamentPlayerRequestError
-          ? error.message
-          : 'No se pudo cancelar la solicitud. Probá de nuevo más tarde.',
+          ? t(error.message)
+          : t('No se pudo cancelar la solicitud. Probá de nuevo más tarde.'),
       )
     } finally {
       setIsSending(false)
@@ -82,13 +84,13 @@ export function PlayerRequestSection({ user, tournamentId, tournamentName, index
   const requestedPlayerName = request?.newPlayerName ?? players.find((player) => player.id === request?.playerId)?.name
 
   return (
-    <ProfileSection icon="link" title="Tu jugador" index={index}>
+    <ProfileSection icon="link" title={t('Tu jugador')} index={index}>
       <View style={formStyles.form}>
         <RequestRow
-          title={`Vincular con un jugador de ${tournamentName}`}
-          description="Conectá tu usuario con tu jugador para editar tu foto, nombre y posición."
+          title={t('Vincular con un jugador de {{tournamentName}}', { tournamentName })}
+          description={t('Conectá tu usuario con tu jugador para editar tu foto, nombre y posición.')}
           status={request?.status}
-          detail={requestedPlayerName ? `Jugador: ${requestedPlayerName}` : undefined}
+          detail={requestedPlayerName ? t('Jugador: {{playerName}}', { playerName: requestedPlayerName }) : undefined}
           isSending={isSending || !isLoaded}
           onRequest={() => setIsModalOpen(true)}
           onCancel={() => void cancelRequest()}
@@ -101,9 +103,9 @@ export function PlayerRequestSection({ user, tournamentId, tournamentName, index
       </View>
       <BottomSheet
         visible={isModalOpen}
-        title={linkPlayerStepTitles[step]}
+        title={getLinkPlayerStepTitles(t)[step]}
         hideTitle={step === 'sent' || step === 'linked' || step === 'revert'}
-        closeLabel="Cerrar"
+        closeLabel={t('Cerrar')}
         onConfirm={closeModal}
       >
         <LinkPlayerFlow

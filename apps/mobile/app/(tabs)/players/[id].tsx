@@ -19,10 +19,12 @@ import { usePlayerDetail } from '@/hooks/use-player-detail'
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors, Fonts, Radii, Spacing } from '@/constants/theme'
 import { PrimaryGradient } from '@/components/primary-gradient'
+import { useTranslation } from 'react-i18next'
 
 const RECENT_MAX = 10
 
 export default function PlayerDetailScreen() {
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const canManage = useCanManageTournament()
@@ -59,7 +61,7 @@ export default function PlayerDetailScreen() {
         <ThemedText style={styles.errorText}>{error}</ThemedText>
         <Pressable onPress={() => void reload()} style={styles.retryBtn}>
           <PrimaryGradient />
-          <ThemedText style={styles.retryText}>Reintentar</ThemedText>
+          <ThemedText style={styles.retryText}>{t('Reintentar')}</ThemedText>
         </Pressable>
       </SafeAreaView>
     )
@@ -68,10 +70,10 @@ export default function PlayerDetailScreen() {
   if (!player) {
     return (
       <SafeAreaView style={[styles.centered, { backgroundColor: colors.background }]} edges={[]}>
-        <ThemedText style={styles.errorText}>Jugador no encontrado.</ThemedText>
+        <ThemedText style={styles.errorText}>{t('Jugador no encontrado.')}</ThemedText>
         <Pressable onPress={() => router.back()} style={styles.retryBtn}>
           <PrimaryGradient />
-          <ThemedText style={styles.retryText}>Volver</ThemedText>
+          <ThemedText style={styles.retryText}>{t('Volver')}</ThemedText>
         </Pressable>
       </SafeAreaView>
     )
@@ -80,21 +82,25 @@ export default function PlayerDetailScreen() {
   const recentSlice = stats.recent.slice(0, RECENT_MAX)
 
   const confirmDelete = () => {
-    Alert.alert('Confirmar eliminación', `¿Estás seguro de que querés eliminar a ${player.name}?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deletePlayer(player.id)
-            router.back()
-          } catch (e) {
-            Alert.alert('No se pudo eliminar', e instanceof Error ? e.message : 'Intentá de nuevo más tarde.')
-          }
+    Alert.alert(
+      t('Confirmar eliminación'),
+      t('¿Estás seguro de que querés eliminar a {{playerName}}?', { playerName: player.name }),
+      [
+        { text: t('Cancelar'), style: 'cancel' },
+        {
+          text: t('Eliminar'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deletePlayer(player.id)
+              router.back()
+            } catch (e) {
+              Alert.alert(t('No se pudo eliminar'), e instanceof Error ? e.message : t('Intentá de nuevo más tarde.'))
+            }
+          },
         },
-      },
-    ])
+      ],
+    )
   }
 
   return (
@@ -109,19 +115,19 @@ export default function PlayerDetailScreen() {
         >
           <View style={styles.cardArea}>
             <PlayerGoldCard
-            name={player.name}
-            position={player.position}
-            overall={overallAvg}
-            skills={catSkills}
-            goalkeeping={getGoalkeeping(player)}
-            photoUrl={player.photoUrl}
+              name={player.name}
+              position={player.position}
+              overall={overallAvg}
+              skills={catSkills}
+              goalkeeping={getGoalkeeping(player)}
+              photoUrl={player.photoUrl}
               tournamentPhotoUrl={activeTournament?.tournament.photoUrl}
             />
             <Pressable
-              onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/players'))}
+              onPress={() => router.dismissTo('/(tabs)/players')}
               style={[styles.iconBtn, styles.backBtn, { backgroundColor: colors.primarySoft }]}
               accessibilityRole="button"
-              accessibilityLabel="Volver a jugadores"
+              accessibilityLabel={t('Volver a jugadores')}
             >
               <MaterialIcons name="arrow-back" size={20} color={colors.primaryText} />
             </Pressable>
@@ -131,7 +137,7 @@ export default function PlayerDetailScreen() {
                   onPress={() => router.push(`/(tabs)/players/edit/${id}`)}
                   style={[styles.iconBtn, { backgroundColor: colors.primarySoft }]}
                   accessibilityRole="button"
-                  accessibilityLabel="Editar jugador"
+                  accessibilityLabel={t('Editar jugador')}
                 >
                   <MaterialIcons name="edit" size={20} color={colors.primaryText} />
                 </Pressable>
@@ -139,8 +145,8 @@ export default function PlayerDetailScreen() {
                   onPress={confirmDelete}
                   style={[styles.iconBtn, { backgroundColor: colors.dangerBg }]}
                   accessibilityRole="button"
-                  accessibilityLabel="Eliminar jugador"
-                  accessibilityHint="Pide confirmación antes de eliminar"
+                  accessibilityLabel={t('Eliminar jugador')}
+                  accessibilityHint={t('Pide confirmación antes de eliminar')}
                 >
                   <MaterialIcons name="delete" size={20} color={isDark ? colors.dangerIcon : colors.danger} />
                 </Pressable>
@@ -149,7 +155,7 @@ export default function PlayerDetailScreen() {
           </View>
 
           <SectionTitle
-            title="Estadísticas"
+            title={t('Estadísticas')}
             right={
               <>
                 {streak.kind ? <StreakBadge kind={streak.kind} count={streak.count} /> : null}
@@ -163,7 +169,7 @@ export default function PlayerDetailScreen() {
 
           {recentSlice.length > 0 ? (
             <>
-              <SectionTitle title={`Últimos partidos (${stats.matches})`} />
+              <SectionTitle title={t('Últimos partidos ({{statsMatches}})', { statsMatches: stats.matches })} />
               <View
                 style={[
                   styles.card,
@@ -179,15 +185,17 @@ export default function PlayerDetailScreen() {
             </>
           ) : (
             <>
-              <SectionTitle title="Últimos partidos" />
+              <SectionTitle title={t('Últimos partidos')} />
               <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 <MaterialIcons name="sports-soccer" size={32} color={colors.muted} />
-                <ThemedText style={[styles.emptyText, { color: colors.muted }]}>Sin partidos registrados</ThemedText>
+                <ThemedText style={[styles.emptyText, { color: colors.muted }]}>
+                  {t('Sin partidos registrados')}
+                </ThemedText>
               </View>
             </>
           )}
 
-          <SectionTitle title="Clips" />
+          <SectionTitle title={t('Clips')} />
           <View style={styles.clipsWrap}>
             <PlayerClipsSection playerId={id} matches={allMatches} canUpload={canManage || myPlayerId === id} />
           </View>

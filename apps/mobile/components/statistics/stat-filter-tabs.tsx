@@ -7,6 +7,8 @@ import { ContrastColors, PrimaryColors } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
 import type { SortTabKey } from '@/hooks/use-player-statistics'
 import { styles } from './styles/stat-filter-tabs.styles'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   activeTab: SortTabKey
@@ -14,25 +16,25 @@ type Props = {
   leading?: ReactNode
 }
 
-const TABS: { key: SortTabKey; label: string }[] = [
-  { key: 'goals', label: 'Goles' },
-  { key: 'matches', label: 'Partidos' },
-  { key: 'totalPerformance', label: 'Rendimiento' },
-  { key: 'winRate', label: '% Victorias' },
-  { key: 'mvps', label: 'MVP' },
-]
+function getTabs(t: TFunction): { key: SortTabKey; label: string }[] {
+  return [
+    { key: 'goals', label: t('Goles') },
+    { key: 'matches', label: t('Partidos') },
+    { key: 'totalPerformance', label: t('Rendimiento') },
+    { key: 'winRate', label: t('% Victorias') },
+    { key: 'mvps', label: t('MVP') },
+  ]
+}
 
 export function StatFilterTabs({ activeTab, onChange, leading }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, spacing, isDark } = useAppTheme()
 
   return (
     <View style={styles.wrapper}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.content}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content}>
         {leading}
-        {TABS.map((tab) => {
+        {getTabs(t).map((tab) => {
           const selected = activeTab === tab.key
           return (
             <Pressable
@@ -47,14 +49,16 @@ export function StatFilterTabs({ activeTab, onChange, leading }: Props) {
                   borderColor: selected ? PrimaryColors.border : colors.chipBorder,
                 },
                 pressed && { opacity: 0.9 },
-              ]}>
+              ]}
+            >
               {selected && <PrimaryGradient />}
               <ThemedText
                 type="defaultSemiBold"
                 style={[
                   styles.tabText,
                   { color: selected ? ContrastColors.onColor : isDark ? colors.text : colors.subtleText },
-                ]}>
+                ]}
+              >
                 {tab.label}
               </ThemedText>
             </Pressable>

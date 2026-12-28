@@ -9,8 +9,10 @@ import { useActiveTournamentId } from '@/contexts/TournamentContext'
 import { usePickPhoto } from '@/hooks/use-pick-photo'
 import { usePlayersData } from '@/hooks/use-players-data'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export default function NewPlayerScreen() {
+  const { t } = useTranslation()
   const router = useRouter()
   const { colors } = useAppTheme()
   const { reload } = usePlayersData()
@@ -64,11 +66,11 @@ export default function NewPlayerScreen() {
       await reload()
       router.back()
     } catch (e) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'No se pudo crear el jugador.')
+      Alert.alert(t('Error'), e instanceof Error ? e.message : t('No se pudo crear el jugador.'))
     } finally {
       setSaving(false)
     }
-  }, [tournamentId, values, photoUri, reload, router])
+  }, [tournamentId, values, photoUri, reload, router, t])
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={[]}>

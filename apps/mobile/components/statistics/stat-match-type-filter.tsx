@@ -8,6 +8,7 @@ import { ContrastColors, PrimaryColors } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
 import { StatFilterRow } from './stat-filter-row'
 import { styles } from './styles/stat-filters.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   value: MatchType[]
@@ -15,14 +16,15 @@ type Props = {
   divider?: boolean
 }
 
-const summarize = (types: MatchType[]) => {
-  if (types.length === 0) return 'Todos'
-  if (types.length <= 2) return types.join(', ')
-  return `${types.length} modos`
-}
-
 export function StatMatchTypeFilter({ value, onChange, divider }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
+  const summary =
+    value.length === 0
+      ? t('Todos')
+      : value.length <= 2
+        ? value.join(', ')
+        : t('{{modeCount}} modos', { modeCount: value.length })
   const [open, setOpen] = useState(false)
 
   const toggleMatchType = (type: MatchType) => {
@@ -33,24 +35,24 @@ export function StatMatchTypeFilter({ value, onChange, divider }: Props) {
   return (
     <>
       <StatFilterRow
-        label="Modo de partido"
-        value={summarize(value)}
+        label={t('Modo de partido')}
+        value={summary}
         onPress={() => setOpen(true)}
         divider={divider}
         active={value.length > 0}
       />
 
-      <BottomSheet visible={open} title="Modo de partido" onConfirm={() => setOpen(false)}>
+      <BottomSheet visible={open} title={t('Modo de partido')} onConfirm={() => setOpen(false)}>
         <View style={styles.chips}>
           {[null, ...MATCH_TYPES].map((type) => {
             const selected = type === null ? value.length === 0 : value.includes(type)
-            const label = type ?? 'Todos'
+            const label = type ?? t('Todos')
             return (
               <Pressable
                 key={label}
                 onPress={() => (type === null ? onChange([]) : toggleMatchType(type))}
                 accessibilityRole="button"
-                accessibilityLabel={`Modo ${label}`}
+                accessibilityLabel={t('Modo {{matchType}}', { matchType: label })}
                 accessibilityState={{ selected }}
                 style={[
                   styles.chip,

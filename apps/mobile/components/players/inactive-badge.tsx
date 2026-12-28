@@ -1,11 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 export function InactiveBadge({ inactive }: { inactive?: boolean }) {
+  const { t } = useTranslation()
   if (!inactive) return null
   return (
-    <View style={styles.badge} accessibilityLabel="Jugador inactivo">
-      <Text style={styles.text}>Inactivo</Text>
+    <View style={styles.badge} accessibilityLabel={t('Jugador inactivo')}>
+      <Text style={styles.text}>{t('Inactivo')}</Text>
     </View>
   )
 }

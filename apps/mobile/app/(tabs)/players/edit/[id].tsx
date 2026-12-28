@@ -8,8 +8,10 @@ import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
 import { usePlayerEdit } from '@/hooks/use-player-edit'
 import { usePlayersData } from '@/hooks/use-players-data'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export default function EditPlayerScreen() {
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const navigation = useNavigation()
   const router = useRouter()
@@ -21,16 +23,16 @@ export default function EditPlayerScreen() {
   const { values, setValues, saving, save } = usePlayerEdit(player, reload)
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: 'Editar jugador' })
-  }, [navigation])
+    navigation.setOptions({ title: t('Editar jugador') })
+  }, [navigation, t])
 
   useEffect(() => {
     if (!canManage) {
-      Alert.alert('Sin permisos', 'Solo los administradores pueden editar jugadores.', [
-        { text: 'Volver', onPress: () => router.back() },
+      Alert.alert(t('Sin permisos'), t('Solo los administradores pueden editar jugadores.'), [
+        { text: t('Volver'), onPress: () => router.back() },
       ])
     }
-  }, [canManage, router])
+  }, [canManage, router, t])
 
   const handleSave = async () => {
     if (await save()) router.back()

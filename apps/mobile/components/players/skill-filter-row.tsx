@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native'
 import { SortChip } from '@/components/players/sort-chip'
 import { ThemedText } from '@/components/themed-text'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   mode: SkillMode
@@ -15,6 +16,7 @@ type Props = {
 }
 
 export function SkillFilterRow({ mode, dir, onSelect, playersCount, action }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   return (
@@ -24,7 +26,7 @@ export function SkillFilterRow({ mode, dir, onSelect, playersCount, action }: Pr
         {action}
         <SortChip
           label="🧤"
-          accessibilityLabel="Ordenar por nivel de arquero"
+          accessibilityLabel={t('Ordenar por nivel de arquero')}
           active={mode === 'goalkeeper'}
           dir={dir}
           activeColor={colors.goalkeeper}
@@ -32,7 +34,7 @@ export function SkillFilterRow({ mode, dir, onSelect, playersCount, action }: Pr
         />
         <SortChip
           label="⚽️"
-          accessibilityLabel="Ordenar por nivel de jugador"
+          accessibilityLabel={t('Ordenar por nivel de jugador')}
           active={mode === 'player'}
           dir={dir}
           onPress={() => onSelect('player')}

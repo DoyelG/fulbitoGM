@@ -17,6 +17,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './player-clips-section.styles'
 import { PrimaryGradient } from '@/components/primary-gradient'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   matches: Match[]
@@ -26,6 +27,7 @@ type Props = {
 } & ({ playerId: string; matchId?: never } | { matchId: string; playerId?: never })
 
 export function PlayerClipsSection({ playerId, matchId, matches, canUpload, extraClips, extraMatches }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { user } = useFirebaseAuth()
   const canManage = useCanManageTournament()
@@ -60,9 +62,9 @@ export function PlayerClipsSection({ playerId, matchId, matches, canUpload, extr
   )
 
   const handleDeleteClip = (clipId: string, label: string) => {
-    Alert.alert('Eliminar clip', `¿Eliminar "${label}"?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Eliminar', style: 'destructive', onPress: () => void deleteVideoClip(clipId) },
+    Alert.alert(t('Eliminar clip'), t('¿Eliminar "{{label}}"?', { label }), [
+      { text: t('Cancelar'), style: 'cancel' },
+      { text: t('Eliminar'), style: 'destructive', onPress: () => void deleteVideoClip(clipId) },
     ])
   }
 
@@ -75,8 +77,8 @@ export function PlayerClipsSection({ playerId, matchId, matches, canUpload, extr
         contentContainerStyle={styles.filterRow}
       >
         <ClipFilterChip
-          label="Todos"
-          accessibilityLabel="Todos los clips"
+          label={t('Todos')}
+          accessibilityLabel={t('Todos los clips')}
           selected={clipFilter === 'all'}
           onPress={() => setClipFilter('all')}
         />
@@ -96,10 +98,10 @@ export function PlayerClipsSection({ playerId, matchId, matches, canUpload, extr
           onPress={() => setUploadVisible(true)}
           style={styles.uploadButton}
           accessibilityRole="button"
-          accessibilityLabel="Subir clip"
+          accessibilityLabel={t('Subir clip')}
         >
           <PrimaryGradient />
-          <ThemedText style={styles.uploadButtonText}>+ Subir clip</ThemedText>
+          <ThemedText style={styles.uploadButtonText}>{t('+ Subir clip')}</ThemedText>
         </Pressable>
       )}
 
@@ -109,13 +111,15 @@ export function PlayerClipsSection({ playerId, matchId, matches, canUpload, extr
           accessibilityLiveRegion="polite"
         >
           <MaterialIcons name="error-outline" size={32} color={colors.muted} />
-          <ThemedText style={[styles.emptyText, { color: colors.muted }]}>No se pudieron cargar los clips</ThemedText>
+          <ThemedText style={[styles.emptyText, { color: colors.muted }]}>
+            {t('No se pudieron cargar los clips')}
+          </ThemedText>
         </View>
       ) : filteredClips.length === 0 ? (
         <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <MaterialIcons name="movie" size={32} color={colors.muted} />
           <ThemedText style={[styles.emptyText, { color: colors.muted }]}>
-            Sin clips para este {matchId ? 'partido' : 'jugador'}
+            {matchId ? t('Sin clips para este partido') : t('Sin clips para este jugador')}
           </ThemedText>
         </View>
       ) : (

@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native'
 import { ThemedText } from '@/components/themed-text'
 import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './styles/stat-filters.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   label: string
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export function StatFilterRow({ label, value, onPress, divider = false, active = false }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   return (
@@ -21,7 +23,7 @@ export function StatFilterRow({ label, value, onPress, divider = false, active =
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}`}
-      accessibilityHint={`Abre las opciones de ${label.toLowerCase()}`}
+      accessibilityHint={t('Abre las opciones de {{label}}', { label: label.toLowerCase() })}
       style={[
         styles.row,
         divider && [styles.rowDivider, { borderBottomColor: colors.border }],

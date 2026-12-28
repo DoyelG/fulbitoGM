@@ -5,6 +5,7 @@ import { PlayerAvatar } from '@/components/players/player-avatar'
 import { ThemedText } from '@/components/themed-text'
 import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './award-runners-up.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   entries: AwardEntry[]
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export function AwardRunnersUp({ entries, unitLabel, onPressPlayer }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   if (entries.length === 0) return null
 
@@ -23,9 +25,15 @@ export function AwardRunnersUp({ entries, unitLabel, onPressPlayer }: Props) {
           key={entry.row.id}
           onPress={() => onPressPlayer(entry.row.id)}
           accessibilityRole="button"
-          accessibilityLabel={`${index + 2}º puesto, ${entry.row.name}, ${entry.value} ${unitLabel}`}
-          accessibilityHint="Abre el perfil del jugador"
-          style={({ pressed }) => [styles.row, { backgroundColor: colors.chipBg }, pressed && { opacity: 0.8 }]}>
+          accessibilityLabel={t('{{position}}º puesto, {{playerName}}, {{value}} {{unitLabel}}', {
+            position: index + 2,
+            playerName: entry.row.name,
+            value: entry.value,
+            unitLabel,
+          })}
+          accessibilityHint={t('Abre el perfil del jugador')}
+          style={({ pressed }) => [styles.row, { backgroundColor: colors.chipBg }, pressed && { opacity: 0.8 }]}
+        >
           <ThemedText style={[styles.position, { color: colors.muted }]}>{index + 2}º</ThemedText>
           <PlayerAvatar name={entry.row.name} photoUrl={entry.row.photoUrl} size={28} />
           <ThemedText numberOfLines={1} style={[styles.name, { color: colors.text }]}>

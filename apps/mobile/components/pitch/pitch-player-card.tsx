@@ -4,6 +4,7 @@ import { Pressable, Text, View, type ViewStyle } from 'react-native'
 import { PitchColors } from '@/constants/theme'
 
 import { styles } from './pitch-player-card.styles'
+import { useTranslation } from 'react-i18next'
 
 export type PitchPlayerCardData = {
   name: string
@@ -21,24 +22,16 @@ type Props = {
   onClose: () => void
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`
-}
-
-function goalsLabel(goals: number): string {
-  return goals === 0 ? 'sin goles' : plural(goals, 'gol', 'goles')
-}
-
 export function PitchPlayerCard({ data, placement, onOpenProfile, onClose }: Props) {
-  const subtitle =
-    [data.position, data.teamLabel].filter(Boolean).join(' · ') + (data.isMvp ? ' · MVP del partido' : '')
+  const { t } = useTranslation()
+  const subtitle = [data.position, data.teamLabel, data.isMvp ? t('MVP del partido') : null].filter(Boolean).join(' · ')
   return (
     <>
       <Pressable
         style={styles.backdrop}
         onPress={onClose}
         accessibilityRole="button"
-        accessibilityLabel="Cerrar datos del jugador"
+        accessibilityLabel={t('Cerrar datos del jugador')}
       />
       <View style={[styles.card, placement]} accessibilityViewIsModal accessibilityLiveRegion="polite">
         <View style={styles.header}>
@@ -49,7 +42,7 @@ export function PitchPlayerCard({ data, placement, onOpenProfile, onClose }: Pro
             onPress={onOpenProfile}
             style={({ pressed }) => [styles.profileBtn, pressed && styles.profileBtnPressed]}
             accessibilityRole="link"
-            accessibilityLabel={`Ver ficha de ${data.name}`}
+            accessibilityLabel={t('Ver ficha de {{dataName}}', { dataName: data.name })}
           >
             <MaterialIcons name="north-east" size={18} color={PitchColors.cardLabel} />
           </Pressable>
@@ -57,19 +50,20 @@ export function PitchPlayerCard({ data, placement, onOpenProfile, onClose }: Pro
         <Text style={styles.subtitle}>{subtitle}</Text>
         {data.tournament && (
           <>
-            <Text style={styles.label}>En el torneo</Text>
+            <Text style={styles.label}>{t('En el torneo')}</Text>
             <Text style={styles.value}>
-              {plural(data.tournament.matches, 'partido', 'partidos')} · {plural(data.tournament.goals, 'gol', 'goles')}{' '}
-              · {data.tournament.mvps} MVP
+              {t('{{count}} partido', { count: data.tournament.matches })} ·{' '}
+              {t('{{count}} gol', { count: data.tournament.goals })} · {data.tournament.mvps} MVP
             </Text>
           </>
         )}
         {data.match && (
           <>
             <View style={styles.divider} />
-            <Text style={styles.label}>Este partido</Text>
+            <Text style={styles.label}>{t('Este partido')}</Text>
             <Text style={styles.value}>
-              ⚽ {goalsLabel(data.match.goals)} · ⭐ {data.match.performance} de rendimiento
+              ⚽ {data.match.goals === 0 ? t('sin goles') : t('{{count}} gol', { count: data.match.goals })} · ⭐{' '}
+              {t('{{performance}} de rendimiento', { performance: data.match.performance })}
             </Text>
           </>
         )}

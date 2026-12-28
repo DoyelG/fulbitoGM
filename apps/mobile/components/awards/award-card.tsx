@@ -10,6 +10,7 @@ import type { AwardEntry } from '@fulbito/utils'
 import type { AwardAccent, AwardIcon } from '@/hooks/use-annual-awards'
 import { styles } from './award-card.styles'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   title: string
@@ -38,6 +39,7 @@ export function AwardCard({
   onPress,
   onPressPlayer,
 }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, isDark, shadows } = useAppTheme()
 
   const badgeBg = accent === 'primary' ? colors.primary : accent === 'secondary' ? colors.secondary : colors.chipBg
@@ -53,13 +55,20 @@ export function AwardCard({
           borderRadius: radii.xl,
         },
         shadows.card(isDark) as object,
-      ]}>
+      ]}
+    >
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${title}, ganador ${winnerName}, ${value} ${unitLabel}`}
-        accessibilityHint="Abre el perfil del jugador"
-        style={({ pressed }) => pressed && { opacity: 0.92 }}>
+        accessibilityLabel={t('{{title}}, ganador {{winnerName}}, {{value}} {{unitLabel}}', {
+          title,
+          winnerName,
+          value,
+          unitLabel,
+        })}
+        accessibilityHint={t('Abre el perfil del jugador')}
+        style={({ pressed }) => pressed && { opacity: 0.92 }}
+      >
         <View style={styles.headerRow}>
           <View style={styles.headerText}>
             <ThemedText style={[styles.title, { color: colors.text }]}>{title}</ThemedText>

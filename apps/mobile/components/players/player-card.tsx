@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { Player } from '@fulbito/types'
 import { getGoalkeeping, getPositionLabel } from '@fulbito/utils'
 import { LinearGradient } from 'expo-linear-gradient'
@@ -24,6 +25,7 @@ type Props = {
 const AVATAR_SIZE = 48
 
 export function PlayerCard({ player, streak, onPress, onLongPress, isGoalkeepingMode = false }: Props) {
+  const { t } = useTranslation()
   const { colors, isDark, shadows, radii } = useAppTheme()
   const winGoalProgress = streak.kind === 'win' ? streak.count : 0
   const gradientBase = isGoalkeepingMode ? colors.goalkeeper : PrimaryColors.border
@@ -44,7 +46,8 @@ export function PlayerCard({ player, streak, onPress, onLongPress, isGoalkeeping
         },
         shadows.card(isDark),
         pressed && { opacity: 0.92 },
-      ]}>
+      ]}
+    >
       <LinearGradient
         pointerEvents="none"
         colors={[gradientBase, `${gradientBase}CC`, `${gradientBase}66`, `${gradientBase}1A`, `${gradientBase}00`]}
@@ -56,17 +59,12 @@ export function PlayerCard({ player, streak, onPress, onLongPress, isGoalkeeping
       <PlayerAvatar name={player.name} photoUrl={player.photoUrl} size={AVATAR_SIZE} />
 
       <View style={styles.middle}>
-        <ThemedText
-          type="defaultSemiBold"
-          numberOfLines={1}
-          style={styles.name}>
+        <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.name}>
           {player.name}
         </ThemedText>
         <View style={styles.metaRow}>
-          <ThemedText
-            numberOfLines={1}
-            style={[styles.position, { color: colors.muted }]}>
-            {getPositionLabel(player.position)}
+          <ThemedText numberOfLines={1} style={[styles.position, { color: colors.muted }]}>
+            {t(getPositionLabel(player.position))}
           </ThemedText>
           {streak.kind ? <StreakBadge kind={streak.kind} count={streak.count} /> : null}
         </View>

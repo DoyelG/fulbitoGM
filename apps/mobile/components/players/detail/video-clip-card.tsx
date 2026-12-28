@@ -8,6 +8,7 @@ import { ThemedText } from '@/components/themed-text'
 import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './video-clip-card.styles'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   clip: VideoClip
@@ -18,9 +19,10 @@ type Props = {
 }
 
 export function VideoClipCard({ clip, match, canDelete, onOpen, onDelete }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const meta = VIDEO_CLIP_CATEGORIES.find((c) => c.value === clip.category)
-  const label = clip.title || meta?.label || 'Clip'
+  const label = clip.title || meta?.label || t('Clip')
 
   const player = useVideoPlayer(clip.url, (p) => {
     p.muted = true
@@ -32,7 +34,7 @@ export function VideoClipCard({ clip, match, canDelete, onOpen, onDelete }: Prop
         onPress={onOpen}
         style={styles.pressable}
         accessibilityRole="button"
-        accessibilityLabel={`Ver clip: ${label}`}
+        accessibilityLabel={t('Ver clip: {{label}}', { label })}
       >
         <View style={styles.thumbnail}>
           <VideoView
@@ -63,7 +65,7 @@ export function VideoClipCard({ clip, match, canDelete, onOpen, onDelete }: Prop
           onPress={onDelete}
           style={styles.deleteBtn}
           accessibilityRole="button"
-          accessibilityLabel={`Eliminar clip: ${label}`}
+          accessibilityLabel={t('Eliminar clip: {{label}}', { label })}
         >
           <MaterialIcons name="delete" size={18} color={ContrastColors.onColor} />
         </Pressable>

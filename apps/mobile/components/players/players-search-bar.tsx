@@ -2,6 +2,7 @@ import Feather from '@expo/vector-icons/Feather'
 import { Pressable, StyleSheet, TextInput, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   value: string
@@ -9,7 +10,8 @@ type Props = {
   placeholder?: string
 }
 
-export function PlayersSearchBar({ value, onChange, placeholder = 'Buscar jugador...' }: Props) {
+export function PlayersSearchBar({ value, onChange, placeholder }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const bg = colors.chipBg
 
@@ -19,7 +21,7 @@ export function PlayersSearchBar({ value, onChange, placeholder = 'Buscar jugado
       <TextInput
         value={value}
         onChangeText={onChange}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('Buscar jugador...')}
         placeholderTextColor={colors.muted}
         style={[styles.input, { color: colors.text }]}
         autoCorrect={false}

@@ -6,6 +6,7 @@ import EmptyState, { type EmptyStateProps } from '@/components/ui/empty-state/em
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './player-selector.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   players: Player[]
@@ -28,8 +29,9 @@ export default function PlayerSelector({
   maxSelectedCount,
   renderSelectedPlayerAction,
   maxHeight,
-  emptyState = { title: 'No hay jugadores disponibles para seleccionar' },
+  emptyState,
 }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [playerQuery, setPlayerQuery] = useState('')
 
@@ -48,16 +50,19 @@ export default function PlayerSelector({
     onChange(nextSelectedIds)
   }
 
-  if (availablePlayers.length === 0) return <EmptyState icon="users" {...emptyState} />
+  if (availablePlayers.length === 0)
+    return (
+      <EmptyState icon="users" {...(emptyState ?? { title: t('No hay jugadores disponibles para seleccionar') })} />
+    )
 
   return (
     <View>
       <TextInput
         value={playerQuery}
         onChangeText={setPlayerQuery}
-        placeholder="Buscar jugadores por nombre..."
+        placeholder={t('Buscar jugadores por nombre...')}
         placeholderTextColor={colors.muted}
-        accessibilityLabel="Buscar jugadores por nombre"
+        accessibilityLabel={t('Buscar jugadores por nombre')}
         style={[styles.searchInput, { color: colors.text, borderColor: colors.border, borderRadius: radii.sm }]}
       />
       <ScrollView style={maxHeight === undefined ? undefined : { maxHeight }} keyboardShouldPersistTaps="handled">
@@ -84,7 +89,11 @@ export default function PlayerSelector({
           )
         })}
         {visiblePlayers.length === 0 && (
-          <EmptyState icon="search" title="No se encontraron jugadores" description="Probá con otro nombre." />
+          <EmptyState
+            icon="search"
+            title={t('No se encontraron jugadores')}
+            description={t('Probá con otro nombre.')}
+          />
         )}
       </ScrollView>
     </View>

@@ -8,7 +8,8 @@ import { useTournaments } from '@/contexts/TournamentContext'
 import { useTournamentLinkPlayerActions } from '@/hooks/use-tournament-link-player-actions'
 import { dismissPrompt, isPromptDismissed, linkPlayerPromptKey } from '@/lib/dismissed-prompts'
 
-import LinkPlayerFlow, { linkPlayerStepTitles, type LinkPlayerStep } from './link-player-flow'
+import LinkPlayerFlow, { getLinkPlayerStepTitles, type LinkPlayerStep } from './link-player-flow'
+import { useTranslation } from 'react-i18next'
 
 export default function LinkPlayerModal() {
   const { user } = useFirebaseAuth()
@@ -28,6 +29,7 @@ export default function LinkPlayerModal() {
 type LinkPlayerModalContentProps = { user: AppUser; tournamentId: string; isLinked: boolean }
 
 function LinkPlayerModalContent({ user, tournamentId, isLinked }: LinkPlayerModalContentProps) {
+  const { t } = useTranslation()
   const storageKey = linkPlayerPromptKey(user.uid, tournamentId)
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState<LinkPlayerStep>('question')
@@ -58,9 +60,9 @@ function LinkPlayerModalContent({ user, tournamentId, isLinked }: LinkPlayerModa
   return (
     <BottomSheet
       visible={isOpen}
-      title={linkPlayerStepTitles[step]}
+      title={getLinkPlayerStepTitles(t)[step]}
       hideTitle={step === 'question' || step === 'sent' || step === 'linked' || step === 'revert'}
-      closeLabel="Cerrar"
+      closeLabel={t('Cerrar')}
       onConfirm={() => setIsOpen(false)}
     >
       <LinkPlayerFlow

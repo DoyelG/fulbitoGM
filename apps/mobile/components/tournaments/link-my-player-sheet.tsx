@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { BottomSheet } from '@/components/match/matchForm/bottomSheet'
 import LinkPlayerFlow, {
-  linkPlayerStepTitles,
+  getLinkPlayerStepTitles,
   type LinkPlayerStep,
 } from '@/components/players/link-player/link-player-flow'
 import { useTournaments } from '@/contexts/TournamentContext'
@@ -13,6 +13,7 @@ import { useTournamentLinkPlayerActions } from '@/hooks/use-tournament-link-play
 import { dismissPrompt, linkPlayerPromptKey } from '@/lib/dismissed-prompts'
 
 import { AssignPlayerSheet } from './assign-player-sheet'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   user: AppUser
@@ -21,6 +22,7 @@ type Props = {
 }
 
 function RequestPlayerSheet({ user, item, onClose }: Props) {
+  const { t } = useTranslation()
   const tournamentId = item.tournament.id
   const actions = useTournamentLinkPlayerActions(user, tournamentId)
   const [step, setStep] = useState<LinkPlayerStep | null>(null)
@@ -44,7 +46,7 @@ function RequestPlayerSheet({ user, item, onClose }: Props) {
   return (
     <BottomSheet
       visible
-      title={linkPlayerStepTitles[step]}
+      title={getLinkPlayerStepTitles(t)[step]}
       hideTitle={step === 'sent' || step === 'linked' || step === 'revert'}
       closeLabel="Cerrar"
       onConfirm={onClose}

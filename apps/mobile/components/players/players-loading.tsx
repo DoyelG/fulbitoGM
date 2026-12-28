@@ -3,8 +3,10 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export function PlayersLoading() {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   return (
@@ -13,9 +15,9 @@ export function PlayersLoading() {
         <ActivityIndicator size="large" color={colors.primaryText} />
       </View>
       <ThemedText type="defaultSemiBold" style={styles.title}>
-        Cargando plantel
+        {t('Cargando plantel')}
       </ThemedText>
-      <ThemedText style={[styles.subtitle, { color: colors.muted }]}>Un momento…</ThemedText>
+      <ThemedText style={[styles.subtitle, { color: colors.muted }]}>{t('Un momento…')}</ThemedText>
     </ThemedView>
   )
 }

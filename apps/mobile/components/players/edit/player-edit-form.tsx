@@ -14,6 +14,8 @@ import {
 import { ThemedText } from '@/components/themed-text'
 import { ContrastColors, Fonts, Spacing } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 export type PlayerEditFormValues = {
   name: string
@@ -34,12 +36,14 @@ type Props = {
   onCancel: () => void
 }
 
-const SKILL_KEYS: { key: keyof PlayerEditFormValues; label: string }[] = [
-  { key: 'physical', label: 'Físico' },
-  { key: 'technical', label: 'Técnico' },
-  { key: 'tactical', label: 'Táctico' },
-  { key: 'psychological', label: 'Mental' },
-]
+function getSkillKeys(t: TFunction): { key: keyof PlayerEditFormValues; label: string }[] {
+  return [
+    { key: 'physical', label: t('Físico') },
+    { key: 'technical', label: t('Técnico') },
+    { key: 'tactical', label: t('Táctico') },
+    { key: 'psychological', label: t('Mental') },
+  ]
+}
 
 function SkillStepper({
   label,
@@ -58,14 +62,16 @@ function SkillStepper({
         <TouchableOpacity
           onPress={() => onChange(Math.max(1, value - 1))}
           style={[styles.stepBtn, { borderRightColor: colors.border }]}
-          hitSlop={8}>
+          hitSlop={8}
+        >
           <ThemedText style={[styles.stepBtnText, { color: colors.primaryText }]}>−</ThemedText>
         </TouchableOpacity>
         <ThemedText style={[styles.stepValue, { color: colors.text }]}>{value}</ThemedText>
         <TouchableOpacity
           onPress={() => onChange(Math.min(10, value + 1))}
           style={[styles.stepBtn, { borderLeftColor: colors.border }]}
-          hitSlop={8}>
+          hitSlop={8}
+        >
           <ThemedText style={[styles.stepBtnText, { color: colors.primaryText }]}>+</ThemedText>
         </TouchableOpacity>
       </View>
@@ -74,30 +80,29 @@ function SkillStepper({
 }
 
 export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
 
-  const overall =
-    (values.physical + values.technical + values.tactical + values.psychological) / 4
+  const overall = (values.physical + values.technical + values.tactical + values.psychological) / 4
 
   const canSave = values.name.trim().length >= 2 && !saving
 
-  const set = (key: keyof PlayerEditFormValues, val: string | number | boolean) =>
-    onChange({ ...values, [key]: val })
+  const set = (key: keyof PlayerEditFormValues, val: string | number | boolean) => onChange({ ...values, [key]: val })
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}>
-
-        <ThemedText style={[styles.label, { color: colors.muted }]}>Nombre</ThemedText>
+        showsVerticalScrollIndicator={false}
+      >
+        <ThemedText style={[styles.label, { color: colors.muted }]}>{t('Nombre')}</ThemedText>
         <TextInput
           value={values.name}
           onChangeText={(text) => set('name', text)}
           autoCapitalize="words"
           autoCorrect={false}
-          placeholder="Nombre del jugador"
+          placeholder={t('Nombre del jugador')}
           placeholderTextColor={colors.muted}
           style={[
             styles.textInput,
@@ -110,7 +115,7 @@ export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: P
           ]}
         />
 
-        <ThemedText style={[styles.label, { color: colors.muted }]}>Posición</ThemedText>
+        <ThemedText style={[styles.label, { color: colors.muted }]}>{t('Posición')}</ThemedText>
         <View style={styles.chips}>
           {positionOptions.map((position) => {
             const active = values.position === position.value
@@ -125,23 +130,24 @@ export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: P
                     borderColor: active ? colors.primary : colors.border,
                     borderRadius: radii.sm,
                   },
-                ]}>
-                <ThemedText
-                  style={[styles.chipText, { color: active ? ContrastColors.onColor : colors.muted }]}>
-                  {position.label}
+                ]}
+              >
+                <ThemedText style={[styles.chipText, { color: active ? ContrastColors.onColor : colors.muted }]}>
+                  {t(position.label)}
                 </ThemedText>
               </TouchableOpacity>
             )
           })}
         </View>
 
-        <ThemedText style={[styles.label, { color: colors.muted }]}>Habilidades</ThemedText>
+        <ThemedText style={[styles.label, { color: colors.muted }]}>{t('Habilidades')}</ThemedText>
         <View
           style={[
             styles.skillsCard,
             { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md },
-          ]}>
-          {SKILL_KEYS.map(({ key, label }) => (
+          ]}
+        >
+          {getSkillKeys(t).map(({ key, label }) => (
             <SkillStepper
               key={key}
               label={label}
@@ -152,33 +158,33 @@ export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: P
         </View>
 
         <View style={[styles.avgRow, { borderColor: colors.border, borderRadius: radii.sm }]}>
-          <ThemedText style={[styles.avgLabel, { color: colors.muted }]}>General (promedio)</ThemedText>
-          <ThemedText style={[styles.avgValue, { color: colors.primaryText }]}>
-            Lv {overall.toFixed(2)}
-          </ThemedText>
+          <ThemedText style={[styles.avgLabel, { color: colors.muted }]}>{t('General (promedio)')}</ThemedText>
+          <ThemedText style={[styles.avgValue, { color: colors.primaryText }]}>Lv {overall.toFixed(2)}</ThemedText>
         </View>
 
-        <ThemedText style={[styles.label, { color: colors.muted }]}>Nivel de arquero</ThemedText>
+        <ThemedText style={[styles.label, { color: colors.muted }]}>{t('Nivel de arquero')}</ThemedText>
         <View
           style={[
             styles.skillsCard,
             { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.md },
-          ]}>
+          ]}
+        >
           <SkillStepper
-            label="Arquero"
+            label={t('Arquero')}
             value={values.goalkeeping}
             onChange={(nextValue) => set('goalkeeping', nextValue)}
           />
         </View>
 
-        <ThemedText style={[styles.label, { color: colors.muted }]}>Estado</ThemedText>
+        <ThemedText style={[styles.label, { color: colors.muted }]}>{t('Estado')}</ThemedText>
         <View
           style={[styles.segmented, { borderColor: colors.border, borderRadius: radii.sm }]}
           accessibilityRole="radiogroup"
-          accessibilityLabel="Estado del jugador">
+          accessibilityLabel={t('Estado del jugador')}
+        >
           {[
-            { value: false, label: 'Activo' },
-            { value: true, label: 'Inactivo' },
+            { value: false, label: t('Activo') },
+            { value: true, label: t('Inactivo') },
           ].map((option, index) => {
             const active = values.inactive === option.value
             const selectedColor = option.value ? colors.muted : colors.primary
@@ -192,7 +198,8 @@ export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: P
                   styles.segmentBtn,
                   index > 0 && { borderLeftWidth: 1, borderLeftColor: colors.border },
                   { backgroundColor: active ? selectedColor : 'transparent' },
-                ]}>
+                ]}
+              >
                 <ThemedText style={[styles.chipText, { color: active ? ContrastColors.onColor : colors.muted }]}>
                   {option.label}
                 </ThemedText>
@@ -204,8 +211,9 @@ export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: P
         <View style={styles.actions}>
           <TouchableOpacity
             onPress={onCancel}
-            style={[styles.cancelBtn, { borderColor: colors.border, borderRadius: radii.sm }]}>
-            <ThemedText style={[styles.cancelText, { color: colors.text }]}>Cancelar</ThemedText>
+            style={[styles.cancelBtn, { borderColor: colors.border, borderRadius: radii.sm }]}
+          >
+            <ThemedText style={[styles.cancelText, { color: colors.text }]}>{t('Cancelar')}</ThemedText>
           </TouchableOpacity>
           <Pressable
             onPress={onSave}
@@ -216,11 +224,12 @@ export function PlayerEditForm({ values, onChange, saving, onSave, onCancel }: P
                 backgroundColor: canSave ? colors.primary : colors.muted,
                 borderRadius: radii.sm,
               },
-            ]}>
+            ]}
+          >
             {saving ? (
               <ActivityIndicator color={ContrastColors.onColor} size="small" />
             ) : (
-              <ThemedText style={styles.saveText}>Actualizar jugador</ThemedText>
+              <ThemedText style={styles.saveText}>{t('Actualizar jugador')}</ThemedText>
             )}
           </Pressable>
         </View>

@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text'
 import { CardColors, ChampionColors } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './hall-of-fame.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   entries: HallOfFameEntry[]
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export function HallOfFame({ entries, onPressPlayer }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   return (
@@ -20,14 +22,14 @@ export function HallOfFame({ entries, onPressPlayer }: Props) {
       <View style={styles.intro}>
         <ThemedText style={[styles.title, { color: colors.text }]}>Hall of Fame</ThemedText>
         <ThemedText style={[styles.subtitle, { color: colors.muted }]}>
-          Los que llegaron a 7 victorias seguidas y se coronaron campeones.
+          {t('Los que llegaron a 7 victorias seguidas y se coronaron campeones.')}
         </ThemedText>
       </View>
 
       {entries.length === 0 ? (
         <View style={[styles.empty, { borderColor: CardColors.gold.light, backgroundColor: ChampionColors.goldSoft }]}>
           <ThemedText style={[styles.emptyText, { color: colors.text }]}>
-            Nadie pudo pasar a la eternidad, sé el primero.
+            {t('Nadie pudo pasar a la eternidad, sé el primero.')}
           </ThemedText>
         </View>
       ) : (
@@ -39,13 +41,17 @@ export function HallOfFame({ entries, onPressPlayer }: Props) {
                 key={champion.playerId}
                 onPress={() => onPressPlayer(champion.playerId)}
                 accessibilityRole="button"
-                accessibilityLabel={`${champion.playerName}, campeón ${entry.year}`}
-                accessibilityHint="Abre el perfil del jugador"
+                accessibilityLabel={t('{{championPlayerName}}, campeón {{entryYear}}', {
+                  championPlayerName: champion.playerName,
+                  entryYear: entry.year,
+                })}
+                accessibilityHint={t('Abre el perfil del jugador')}
                 style={({ pressed }) => [
                   styles.row,
                   { borderColor: CardColors.gold.light, backgroundColor: colors.surface },
                   pressed && { opacity: 0.8 },
-                ]}>
+                ]}
+              >
                 <View style={[styles.avatarRing, { borderColor: CardColors.gold.light }]}>
                   <PlayerAvatar name={champion.playerName} photoUrl={champion.playerPhotoUrl} size={44} />
                 </View>

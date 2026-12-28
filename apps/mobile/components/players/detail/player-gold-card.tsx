@@ -20,6 +20,7 @@ import { positionShortLabels, splitNameInTwoLines } from '@fulbito/utils'
 import { PlayerCardColors, Radii } from '@/constants/theme'
 
 import { AVATAR_SIZE, BADGE_SIZE, CARD_HEIGHT, CARD_WIDTH, styles } from './player-gold-card.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   name: string
@@ -89,6 +90,7 @@ function Faded({ id, children }: { id: string; children: ReactNode }) {
 }
 
 function PlayerPhoto({ uri, name }: { uri: string; name: string }) {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<'loading' | 'loaded'>('loading')
 
   return (
@@ -107,7 +109,10 @@ function PlayerPhoto({ uri, name }: { uri: string; name: string }) {
       </Svg>
       {status === 'loading' && (
         <View style={styles.avatarLoading} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={PlayerCardColors.edge} accessibilityLabel={`Cargando foto de ${name}`} />
+          <ActivityIndicator
+            color={PlayerCardColors.edge}
+            accessibilityLabel={t('Cargando foto de {{name}}', { name })}
+          />
         </View>
       )}
     </View>
@@ -159,7 +164,8 @@ function Stat({ label, value }: { label: string; value: number }) {
 }
 
 export function PlayerGoldCard({ name, position, overall, skills, goalkeeping, photoUrl, tournamentPhotoUrl }: Props) {
-  const positionLabel: string | undefined = positionShortLabels[position]
+  const { t } = useTranslation()
+  const positionLabel: string | undefined = positionShortLabels[position] ? t(positionShortLabels[position]) : undefined
   const rating = Math.round(overall)
 
   return (
@@ -188,11 +194,11 @@ export function PlayerGoldCard({ name, position, overall, skills, goalkeeping, p
         <CardName key={name} name={name} />
 
         <View style={styles.statsRow}>
-          <Stat label="FÍS" value={skills.physical} />
-          <Stat label="TÉC" value={skills.technical} />
-          <Stat label="TÁC" value={skills.tactical} />
-          <Stat label="MEN" value={skills.psychological} />
-          {goalkeeping != null && <Stat label="ARQ" value={goalkeeping} />}
+          <Stat label={t('FÍS')} value={skills.physical} />
+          <Stat label={t('TÉC')} value={skills.technical} />
+          <Stat label={t('TÁC')} value={skills.tactical} />
+          <Stat label={t('MEN')} value={skills.psychological} />
+          {goalkeeping != null && <Stat label={t('ARQ')} value={goalkeeping} />}
         </View>
       </View>
     </View>

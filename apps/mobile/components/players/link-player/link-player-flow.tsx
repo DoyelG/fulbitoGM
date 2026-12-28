@@ -12,22 +12,29 @@ import { useAppTheme } from '@/hooks/use-theme'
 import LinkPlayerHero from './link-player-hero'
 import LinkPlayerStepDots from './link-player-step-dots'
 import { styles } from './link-player-flow.styles'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 export type LinkPlayerStep = 'question' | 'select' | 'newPlayer' | 'sent' | 'linked' | 'revert'
 
-const benefits: { icon: keyof typeof Feather.glyphMap; text: string }[] = [
-  { icon: 'user', text: 'Tener tu propio perfil de jugador' },
-  { icon: 'film', text: 'Subir y borrar tus propios clips' },
-  { icon: 'camera', text: 'Cambiar tu foto, tu nombre y tu posición' },
-]
+function getBenefits(t: TFunction): { icon: keyof typeof Feather.glyphMap; text: string }[] {
+  return [
+    { icon: 'user', text: t('Tener tu propio perfil de jugador') },
+    { icon: 'film', text: t('Subir y borrar tus propios clips') },
+    { icon: 'camera', text: t('Cambiar tu foto, tu nombre y tu posición') },
+  ]
+}
 
-export const linkPlayerStepTitles: Record<LinkPlayerStep, string> = {
-  question: '¿Sos jugador también?',
-  select: 'Vincular con un jugador',
-  newPlayer: 'Vincular con un jugador',
-  sent: 'Vincular con un jugador',
-  linked: 'Vincular con un jugador',
-  revert: 'Vincular con un jugador',
+export function getLinkPlayerStepTitles(t: TFunction): Record<LinkPlayerStep, string> {
+  const linkTitle = t('Vincular con un jugador')
+  return {
+    question: t('¿Sos jugador también?'),
+    select: linkTitle,
+    newPlayer: linkTitle,
+    sent: linkTitle,
+    linked: linkTitle,
+    revert: linkTitle,
+  }
 }
 
 export type LinkPlayerRequest = { playerId: string } | { newPlayerName: string }
@@ -93,6 +100,7 @@ export default function LinkPlayerFlow({
   onFinish,
   onCancel,
 }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [players, setPlayers] = useState<Player[]>([])
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
@@ -100,14 +108,14 @@ export default function LinkPlayerFlow({
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
   const { tournamentId, send, cancel, isPlayerUnavailable, linksDirectly } = actions
-  const submitLabel = linksDirectly ? 'Vincular' : 'Enviar solicitud'
-  const newPlayerLabel = linksDirectly ? 'Crear un jugador nuevo' : 'Solicitar un jugador nuevo'
+  const submitLabel = linksDirectly ? t('Vincular') : t('Enviar solicitud')
+  const newPlayerLabel = linksDirectly ? t('Crear un jugador nuevo') : t('Solicitar un jugador nuevo')
 
   useEffect(() => {
     void getPlayers(tournamentId)
       .then(setPlayers)
-      .catch(() => setErrorMessage('No se pudieron cargar los jugadores'))
-  }, [tournamentId])
+      .catch(() => setErrorMessage(t('No se pudieron cargar los jugadores')))
+  }, [tournamentId, t])
 
   const sendRequest = async (request: LinkPlayerRequest) => {
     setIsSending(true)
@@ -119,8 +127,8 @@ export default function LinkPlayerFlow({
     } catch (error) {
       setErrorMessage(
         error instanceof TournamentPlayerRequestError
-          ? error.message
-          : 'No se pudo vincular el jugador. Probá de nuevo más tarde.',
+          ? t(error.message)
+          : t('No se pudo vincular el jugador. Probá de nuevo más tarde.'),
       )
     } finally {
       setIsSending(false)
@@ -136,8 +144,8 @@ export default function LinkPlayerFlow({
     } catch (error) {
       setErrorMessage(
         error instanceof TournamentPlayerRequestError
-          ? error.message
-          : 'No se pudo revertir la solicitud. Probá de nuevo más tarde.',
+          ? t(error.message)
+          : t('No se pudo revertir la solicitud. Probá de nuevo más tarde.'),
       )
     } finally {
       setIsSending(false)
@@ -161,11 +169,11 @@ export default function LinkPlayerFlow({
         <LinkPlayerStepDots current={1} total={3} />
         <LinkPlayerHero
           icon="link"
-          title="¿Sos jugador también?"
-          description="Si jugás en los partidos, vinculá tu usuario con tu jugador."
+          title={t('¿Sos jugador también?')}
+          description={t('Si jugás en los partidos, vinculá tu usuario con tu jugador.')}
         />
         <View style={styles.benefits}>
-          {benefits.map(({ icon, text }) => (
+          {getBenefits(t).map(({ icon, text }) => (
             <View key={text} style={[styles.benefit, { backgroundColor: colors.chipBg, borderRadius: radii.md }]}>
               <View style={[styles.benefitIcon, { backgroundColor: colors.primarySoft }]}>
                 <Feather name={icon} size={16} color={colors.primaryText} accessible={false} />
@@ -175,8 +183,8 @@ export default function LinkPlayerFlow({
           ))}
         </View>
         <View style={styles.row}>
-          <FlowButton label="Ahora no" onPress={onAnswerNo} variant="secondary" />
-          <FlowButton label="Sí, soy jugador" onPress={() => goToStep('select')} />
+          <FlowButton label={t('Ahora no')} onPress={onAnswerNo} variant="secondary" />
+          <FlowButton label={t('Sí, soy jugador')} onPress={() => goToStep('select')} />
         </View>
       </View>
     )
@@ -209,7 +217,7 @@ export default function LinkPlayerFlow({
         {errorText}
         <View style={styles.row}>
           <FlowButton
-            label={onCancel ? 'Cancelar' : 'Volver'}
+            label={onCancel ? t('Cancelar') : t('Volver')}
             onPress={() => (onCancel ? onCancel() : goToStep('question'))}
             variant="secondary"
           />
@@ -228,18 +236,18 @@ export default function LinkPlayerFlow({
     return (
       <View style={styles.container}>
         <LinkPlayerStepDots current={2} total={3} />
-        <Text style={[styles.label, { color: colors.text }]}>Escribí el nombre que querés tener</Text>
+        <Text style={[styles.label, { color: colors.text }]}>{t('Escribí el nombre que querés tener')}</Text>
         <TextInput
           value={newPlayerName}
           onChangeText={setNewPlayerName}
-          placeholder="Tu nombre"
+          placeholder={t('Tu nombre')}
           placeholderTextColor={colors.muted}
-          accessibilityLabel="Nombre del jugador nuevo"
+          accessibilityLabel={t('Nombre del jugador nuevo')}
           style={[styles.input, { color: colors.text, borderColor: colors.border, borderRadius: radii.sm }]}
         />
         {errorText}
         <View style={styles.row}>
-          <FlowButton label="Volver" onPress={() => goToStep('select')} variant="secondary" />
+          <FlowButton label={t('Volver')} onPress={() => goToStep('select')} variant="secondary" />
           <FlowButton
             label={submitLabel}
             onPress={() => void sendRequest({ newPlayerName: trimmedName })}
@@ -256,13 +264,18 @@ export default function LinkPlayerFlow({
         <LinkPlayerHero
           icon="alert-triangle"
           tone="danger"
-          title="¿Revertir la solicitud?"
-          description="Se va a cancelar y los organizadores ya no la van a ver."
+          title={t('¿Revertir la solicitud?')}
+          description={t('Se va a cancelar y los organizadores ya no la van a ver.')}
         />
         {errorText}
         <View style={styles.row}>
-          <FlowButton label="Volver" onPress={() => goToStep('sent')} variant="secondary" />
-          <FlowButton label="Sí, revertir" onPress={() => void revertRequest()} variant="danger" disabled={isSending} />
+          <FlowButton label={t('Volver')} onPress={() => goToStep('sent')} variant="secondary" />
+          <FlowButton
+            label={t('Sí, revertir')}
+            onPress={() => void revertRequest()}
+            variant="danger"
+            disabled={isSending}
+          />
         </View>
       </View>
     )
@@ -274,11 +287,11 @@ export default function LinkPlayerFlow({
         <LinkPlayerStepDots current={3} total={3} />
         <LinkPlayerHero
           icon="check-circle"
-          title="Ya estás vinculado"
-          description="Ahora podés editar tu jugador desde tu perfil."
+          title={t('Ya estás vinculado')}
+          description={t('Ahora podés editar tu jugador desde tu perfil.')}
         />
         <View style={styles.row}>
-          <FlowButton label="Cerrar" onPress={onFinish} />
+          <FlowButton label={t('Cerrar')} onPress={onFinish} />
         </View>
       </View>
     )
@@ -289,12 +302,12 @@ export default function LinkPlayerFlow({
       <LinkPlayerStepDots current={3} total={3} />
       <LinkPlayerHero
         icon="check-circle"
-        title="Solicitud enviada"
-        description="Un organizador del torneo la va a revisar."
+        title={t('Solicitud enviada')}
+        description={t('Un organizador del torneo la va a revisar.')}
       />
       <View style={styles.row}>
-        <FlowButton label="Revertir solicitud" onPress={() => goToStep('revert')} variant="dangerousSecondary" />
-        <FlowButton label="Cerrar" onPress={onFinish} />
+        <FlowButton label={t('Revertir solicitud')} onPress={() => goToStep('revert')} variant="dangerousSecondary" />
+        <FlowButton label={t('Cerrar')} onPress={onFinish} />
       </View>
     </View>
   )
