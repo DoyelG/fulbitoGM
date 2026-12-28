@@ -4,10 +4,18 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import type { Match, MatchPlayer, Player } from '@fulbito/types'
 import Link from 'next/link'
-import { formatMatchHour, oneDecimal, parseMatchDate, teamTotals, winProbabilityA } from '@fulbito/utils'
+import {
+  formatLongMatchDate,
+  formatMatchHour,
+  oneDecimal,
+  parseMatchDate,
+  teamTotals,
+  winProbabilityA,
+} from '@fulbito/utils'
 import { CalendarIcon, ClockIcon, MapPinIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { FaTshirt } from 'react-icons/fa'
 import MatchLocationLink from '@/components/MatchLocationLink'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { buildMatchImageData } from '@/lib/match-image-data'
 import CopyMatchImageButton from './CopyMatchImageButton'
 import DetailSection from './DetailSection'
@@ -21,9 +29,6 @@ type Props = {
 }
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000
-const monthFormatter = new Intl.DateTimeFormat('es-AR', { month: 'short', timeZone: 'UTC' })
-const longMonthFormatter = new Intl.DateTimeFormat('es-AR', { month: 'long', timeZone: 'UTC' })
-const weekdayFormatter = new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: 'UTC' })
 
 function daysUntil(day: string, today: string): number {
   return Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_IN_MS)
@@ -96,6 +101,7 @@ function TeamPreview({ title, players, skill, physical, winProbability, goalkeep
 
 export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playerById, onOpenMatch }: Props) {
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   if (!match) {
     return (
       <DetailSection id="next-match-title" title={t('Próximo partido')} icon={CalendarIcon}>
@@ -106,13 +112,15 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
 
   const { date, hour } = parseMatchDate(match)
   const matchDay = new Date(`${date}T00:00:00Z`)
+  const monthFormatter = new Intl.DateTimeFormat(dateLocale, { month: 'short', timeZone: 'UTC' })
+  const weekdayFormatter = new Intl.DateTimeFormat(dateLocale, { weekday: 'long', timeZone: 'UTC' })
   const playersCount = match.teamA.length + match.teamB.length
   const goalkeeperIds = new Set(match.goalkeeperIds ?? [])
   const totalsA = teamTotals(match.teamA, playerById)
   const totalsB = teamTotals(match.teamB, playerById)
   const probabilityA = winProbabilityA(totalsA, totalsB)
   const shirtsName = match.shirtsResponsibleId ? playerById.get(match.shirtsResponsibleId)?.name : undefined
-  const imageData = buildMatchImageData(match, playerById, tournamentPhotoUrl)
+  const imageData = buildMatchImageData(match, playerById, tournamentPhotoUrl, t, dateLocale)
 
   return (
     <DetailSection
@@ -133,11 +141,8 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
       }
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-        <p className="rounded-xl border border-primary/30 px-3 py-2 text-center text-base font-semibold text-gray-900 sm:hidden">
-          {t('{{day}} de {{month}}', {
-            day: `${weekdayFormatter.format(matchDay)} ${matchDay.getUTCDate()}`,
-            month: longMonthFormatter.format(matchDay),
-          })}
+        <p className="rounded-xl border border-primary/30 px-3 py-2 text-center text-base font-semibold text-gray-900 first-letter:uppercase sm:hidden">
+          {formatLongMatchDate(date, dateLocale)}
         </p>
         <div
           className="hidden w-16 shrink-0 flex-col items-center justify-center rounded-xl border border-primary/30 px-2 py-1 text-primary sm:flex"

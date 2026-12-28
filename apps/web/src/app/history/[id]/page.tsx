@@ -11,6 +11,7 @@ import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
 import { useMatchStore } from '@/store/useMatchStore'
 import { usePlayerStore } from '@/store/usePlayerStore'
 import { selectActiveTournament, selectMyPlayerId, useTournamentStore } from '@/store/useTournamentStore'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { buildMatchImageData } from '@/lib/match-image-data'
 import CopyMatchImageButton from '@/components/tournaments/detail/CopyMatchImageButton'
 import DetailSection from '@/components/tournaments/detail/DetailSection'
@@ -36,6 +37,7 @@ function teamResult(own: number, rival: number): TeamResult {
 export default function MatchDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const canManage = useCanManageTournament()
   const myPlayerId = useTournamentStore(selectMyPlayerId)
   const activeTournament = useTournamentStore(selectActiveTournament)
@@ -90,7 +92,7 @@ export default function MatchDetailPage() {
             <CopyMatchImageButton
               variant="action"
               className={`${ACTION_CLASS} bg-secondary text-night shadow-md shadow-secondary/30 hover:brightness-110`}
-              data={buildMatchImageData(match, playerById, tournamentPhotoUrl)}
+              data={buildMatchImageData(match, playerById, tournamentPhotoUrl, t, dateLocale)}
             />
           )}
           {canManage && (

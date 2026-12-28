@@ -50,6 +50,7 @@ import { FiCheckCircle, FiEdit2, FiEye, FiTrash2, FiVideo } from 'react-icons/fi
 import Chevron from '../shared/Icons/Chevron'
 import WidgetError from '@/components/home/WidgetError'
 import CopyMatchImageButton from '@/components/tournaments/detail/CopyMatchImageButton'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { buildMatchImageData } from '@/lib/match-image-data'
 import { useTournamentStore } from '@/store/useTournamentStore'
 
@@ -71,6 +72,7 @@ const MATCH_DELETE_CLASS = `${MATCH_ACTION_SHAPE} bg-secondary/10 text-orange-70
 export default function HistoryClient() {
   const router = useRouter()
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const { user } = useFirebaseAuth()
   const canManage = useCanManageTournament()
   const { addMatch, updateMatch, deleteMatch, matches: storeMatches, matchesInit } = useMatchStore()
@@ -451,7 +453,7 @@ export default function HistoryClient() {
                         <CopyMatchImageButton
                           variant="action"
                           className={MATCH_ACTION_CLASS}
-                          data={buildMatchImageData(match, playerById, tournamentPhotoUrl)}
+                          data={buildMatchImageData(match, playerById, tournamentPhotoUrl, t, dateLocale)}
                         />
                       )}
                       {canManage && (

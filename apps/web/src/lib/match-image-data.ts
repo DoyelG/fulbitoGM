@@ -1,5 +1,7 @@
+import type { TFunction } from 'i18next'
 import type { Match, MatchPlayer, Player } from '@fulbito/types'
 import {
+  formatLongMatchDate,
   formatMatchHour,
   oneDecimal,
   parseMatchDate,
@@ -8,9 +10,6 @@ import {
   type TeamTotals,
 } from '@fulbito/utils'
 import type { MatchImageData, MatchImageTeam } from './match-image'
-
-const longMonthFormatter = new Intl.DateTimeFormat('es-AR', { month: 'long', timeZone: 'UTC' })
-const weekdayFormatter = new Intl.DateTimeFormat('es-AR', { weekday: 'long', timeZone: 'UTC' })
 
 function imageTeam(
   title: string,
@@ -32,10 +31,11 @@ export function buildMatchImageData(
   match: Match,
   playerById: Map<string, Player>,
   tournamentPhotoUrl: string | null,
+  t: TFunction,
+  dateLocale: string,
 ): MatchImageData {
   const { date, hour } = parseMatchDate(match)
-  const matchDay = new Date(`${date}T00:00:00Z`)
-  const weekday = weekdayFormatter.format(matchDay)
+  const formattedDate = formatLongMatchDate(date, dateLocale)
   const playersCount = match.teamA.length + match.teamB.length
   const goalkeeperIds = new Set(match.goalkeeperIds ?? [])
   const totalsA = teamTotals(match.teamA, playerById)
@@ -44,14 +44,14 @@ export function buildMatchImageData(
   const shirtsName = match.shirtsResponsibleId ? playerById.get(match.shirtsResponsibleId)?.name : undefined
   return {
     tournamentPhotoUrl,
-    name: match.name || 'Partido',
-    dateLabel: `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} ${matchDay.getUTCDate()} de ${longMonthFormatter.format(matchDay)}`,
+    name: match.name || t('Partido'),
+    dateLabel: `${formattedDate.charAt(0).toUpperCase()}${formattedDate.slice(1)}`,
     hourLabel: hour !== null ? formatMatchHour(hour) : null,
     location: match.location?.name ?? null,
     address: match.location?.street ?? null,
-    typeLabel: `${match.type} · ${playersCount} ${playersCount === 1 ? 'confirmado' : 'confirmados'}`,
+    typeLabel: `${match.type} · ${t('{{count}} confirmado', { count: playersCount })}`,
     shirtsName: shirtsName ?? null,
-    teamA: imageTeam('Team A', match.teamA, totalsA, probabilityA, goalkeeperIds),
-    teamB: imageTeam('Team B', match.teamB, totalsB, 100 - probabilityA, goalkeeperIds),
+    teamA: imageTeam(t('Equipo A'), match.teamA, totalsA, probabilityA, goalkeeperIds),
+    teamB: imageTeam(t('Equipo B'), match.teamB, totalsB, 100 - probabilityA, goalkeeperIds),
   }
 }
