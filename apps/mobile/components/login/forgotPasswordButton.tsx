@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
@@ -12,11 +13,16 @@ type Props = {
 }
 
 export function ForgotPasswordButton({ onPress, disabled, isSending, cooldown }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const isCoolingDown = cooldown > 0
   const isDisabled = disabled || isSending || isCoolingDown
 
-  const label = isSending ? 'Enviando…' : isCoolingDown ? `Reenviar en ${cooldown}s` : '¿Olvidaste tu contraseña?'
+  const label = isSending
+    ? t('Enviando…')
+    : isCoolingDown
+      ? t('Reenviar en {{seconds}}s', { seconds: cooldown })
+      : t('¿Olvidaste tu contraseña?')
 
   return (
     <Pressable
@@ -27,8 +33,8 @@ export function ForgotPasswordButton({ onPress, disabled, isSending, cooldown }:
       ]}
       onPress={onPress}
       accessibilityRole="link"
-      accessibilityLabel="Recuperar contraseña"
-      accessibilityHint="Te enviamos un mail para restablecerla"
+      accessibilityLabel={t('Recuperar contraseña')}
+      accessibilityHint={t('Te enviamos un mail para restablecerla')}
       disabled={isDisabled}
       accessibilityState={{ disabled: isDisabled, busy: isSending }}
     >

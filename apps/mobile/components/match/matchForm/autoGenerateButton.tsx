@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity } from 'react-native'
 import { PrimaryGradient } from '@/components/primary-gradient'
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   poolSize: number
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export function AutoGenerateButton({ poolSize, playersPerTeam, hasTeams, onPress }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const enabled = poolSize >= playersPerTeam * 2
 
@@ -28,7 +30,7 @@ export function AutoGenerateButton({ poolSize, playersPerTeam, hasTeams, onPress
       ]}
     >
       {enabled && <PrimaryGradient />}
-      <Text style={styles.text}>{hasTeams ? 'Re-generar equipos' : 'Generar equipos'}</Text>
+      <Text style={styles.text}>{hasTeams ? t('Re-generar equipos') : t('Generar equipos')}</Text>
     </TouchableOpacity>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import { useCallback, useMemo, useState } from 'react'
 import { FiEye, FiEdit2, FiTrash2, FiUserCheck, FiUserX } from 'react-icons/fi'
@@ -55,6 +56,7 @@ export default function PlayersTable({
   globalFilter,
   setGlobalFilter,
 }: Props) {
+  const { t } = useTranslation()
   const [sorting, setSorting] = useState<SortingState>([{ id: 'skill', desc: true }])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [skillMode, setSkillMode] = useState<SkillMode>('player')
@@ -74,7 +76,7 @@ export default function PlayersTable({
     () => [
       columnHelper.display({
         id: 'photo',
-        header: () => <span className="sr-only">Imagen</span>,
+        header: () => <span className="sr-only">{t('Imagen')}</span>,
         enableSorting: false,
         cell: ({ row }) => (
           <Image
@@ -87,7 +89,7 @@ export default function PlayersTable({
         ),
       }),
       columnHelper.accessor('name', {
-        header: 'Nombre',
+        header: t('Nombre'),
         enableSorting: true,
         cell: ({ getValue, row }) => (
           <Link
@@ -125,10 +127,10 @@ export default function PlayersTable({
       }),
       columnHelper.accessor((row) => getPositionLabel(row.position), {
         id: 'position',
-        header: 'Posición',
+        header: t('Posición'),
         enableSorting: true,
         cell: ({ getValue, row }) => (
-          <span className={row.original.inactive ? 'text-gray-400' : 'text-gray-800'}>{getValue()}</span>
+          <span className={row.original.inactive ? 'text-gray-400' : 'text-gray-800'}>{t(getValue())}</span>
         ),
       }),
       columnHelper.accessor(
@@ -138,7 +140,7 @@ export default function PlayersTable({
         },
         {
           id: 'streak',
-          header: 'Racha',
+          header: t('Racha'),
           enableSorting: true,
           cell: ({ row }) => (
             <StreakBadge
@@ -149,49 +151,46 @@ export default function PlayersTable({
           ),
         },
       ),
-      columnHelper.accessor(
-        (row) => (row.streak.kind === 'loss' ? -row.streak.count : row.winGoalProgress),
-        {
-          id: 'goal7',
-          header: 'Objetivo (7W)',
-          enableSorting: true,
-          cell: ({ row }) => {
-            const { inactive, winGoalProgress, streak } = row.original
-            if (winGoalProgress >= 7) {
-              return (
-                <span
-                  className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${inactive ? 'bg-gray-200 text-gray-500' : 'text-white'}`}
-                  style={inactive ? undefined : { backgroundColor: 'hsl(270deg 80% 36%)' }}
-                >
-                  Objetivo ✓
-                </span>
-              )
-            }
-            const isLosing = streak.kind === 'loss' && streak.count > 0
-            const progress = isLosing ? streak.count : winGoalProgress
-            const barColor = inactive ? 'bg-gray-400' : isLosing ? 'bg-orange-600' : ''
+      columnHelper.accessor((row) => (row.streak.kind === 'loss' ? -row.streak.count : row.winGoalProgress), {
+        id: 'goal7',
+        header: t('Objetivo (7W)'),
+        enableSorting: true,
+        cell: ({ row }) => {
+          const { inactive, winGoalProgress, streak } = row.original
+          if (winGoalProgress >= 7) {
             return (
-              <div className="w-28">
-                <div className="flex justify-between text-[10px] text-gray-700 mb-0.5">
-                  <span>{isLosing ? `L${streak.count}` : `W${Math.min(7, winGoalProgress)}`}</span>
-                  <span>7</span>
-                </div>
-                <div className="h-1.5 bg-gray-200 rounded">
-                  <div
-                    className={`h-1.5 rounded ${barColor}`}
-                    style={{
-                      width: `${(Math.min(7, progress) / 7) * 100}%`,
-                      backgroundColor: inactive || isLosing ? undefined : 'hsl(270deg 75% 45%)',
-                    }}
-                  />
-                </div>
-              </div>
+              <span
+                className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${inactive ? 'bg-gray-200 text-gray-500' : 'text-white'}`}
+                style={inactive ? undefined : { backgroundColor: 'hsl(270deg 80% 36%)' }}
+              >
+                {t('Objetivo ✓')}
+              </span>
             )
-          },
+          }
+          const isLosing = streak.kind === 'loss' && streak.count > 0
+          const progress = isLosing ? streak.count : winGoalProgress
+          const barColor = inactive ? 'bg-gray-400' : isLosing ? 'bg-orange-600' : ''
+          return (
+            <div className="w-28">
+              <div className="flex justify-between text-[10px] text-gray-700 mb-0.5">
+                <span>{isLosing ? `L${streak.count}` : `W${Math.min(7, winGoalProgress)}`}</span>
+                <span>7</span>
+              </div>
+              <div className="h-1.5 bg-gray-200 rounded">
+                <div
+                  className={`h-1.5 rounded ${barColor}`}
+                  style={{
+                    width: `${(Math.min(7, progress) / 7) * 100}%`,
+                    backgroundColor: inactive || isLosing ? undefined : 'hsl(270deg 75% 45%)',
+                  }}
+                />
+              </div>
+            </div>
+          )
         },
-      ),
+      }),
     ],
-    [skillMode, selectSkillMode],
+    [skillMode, selectSkillMode, t],
   )
 
   const table = useReactTable({
@@ -233,7 +232,9 @@ export default function PlayersTable({
                         )}
                       </th>
                     ))}
-                    {canManage && <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Acciones</th>}
+                    {canManage && (
+                      <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">{t('Acciones')}</th>
+                    )}
                   </tr>
                 ))}
               </thead>
@@ -248,33 +249,38 @@ export default function PlayersTable({
                   table.getRowModel().rows.map((row) => {
                     const player = row.original
                     const actions: RowAction[] = [
-                      { icon: <FiEye size={16} />, variant: 'primary', href: `/players/${player.id}`, tooltip: 'Ver' },
+                      {
+                        icon: <FiEye size={16} />,
+                        variant: 'primary',
+                        href: `/players/${player.id}`,
+                        tooltip: t('Ver'),
+                      },
                       ...(canManage
                         ? [
                             {
                               icon: <FiEdit2 size={16} />,
                               variant: 'primary' as const,
                               href: `/players/edit/${player.id}`,
-                              tooltip: 'Editar',
+                              tooltip: t('Editar'),
                             },
                             player.inactive
                               ? {
                                   icon: <FiUserCheck size={16} />,
                                   variant: 'primary' as const,
                                   onClick: () => onToggleActive(player.id, false),
-                                  tooltip: 'Activar',
+                                  tooltip: t('Activar'),
                                 }
                               : {
                                   icon: <FiUserX size={16} />,
                                   variant: 'danger' as const,
                                   onClick: () => onToggleActive(player.id, true),
-                                  tooltip: 'Desactivar',
+                                  tooltip: t('Desactivar'),
                                 },
                             {
                               icon: <FiTrash2 size={17} />,
                               variant: 'danger' as const,
                               onClick: () => onDelete(player.id),
-                              tooltip: 'Eliminar',
+                              tooltip: t('Eliminar'),
                             },
                           ]
                         : []),

@@ -1,3 +1,7 @@
+'use client'
+
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import type { Match } from '@fulbito/types'
 import { formatMatchDate, parseMatchDate } from '@fulbito/utils'
@@ -9,16 +13,17 @@ type Props = {
   onOpenMatch: () => void
 }
 
-function resultLabel(match: Match): string {
-  if (match.teamAScore === match.teamBScore) return 'Empate'
-  return match.teamAScore > match.teamBScore ? 'Ganó Equipo A' : 'Ganó Equipo B'
+function resultLabel(match: Match, t: TFunction): string {
+  if (match.teamAScore === match.teamBScore) return t('Empate')
+  return match.teamAScore > match.teamBScore ? t('Ganó Equipo A') : t('Ganó Equipo B')
 }
 
 export default function RecentMatchesPanel({ matches, onOpenMatch }: Props) {
+  const { t } = useTranslation()
   return (
     <DetailSection
       id="recent-matches-title"
-      title="Últimos partidos"
+      title={t('Últimos partidos')}
       icon={ClockIcon}
       action={
         <Link
@@ -26,12 +31,12 @@ export default function RecentMatchesPanel({ matches, onOpenMatch }: Props) {
           onClick={onOpenMatch}
           className="rounded text-sm font-medium text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          Ver todos
+          {t('Ver todos')}
         </Link>
       }
     >
       {matches.length === 0 ? (
-        <p className="text-sm italic text-gray-700">Todavía no se jugó ningún partido.</p>
+        <p className="text-sm italic text-gray-700">{t('Todavía no se jugó ningún partido.')}</p>
       ) : (
         <ul className="divide-y divide-gray-100">
           {matches.map((match) => (
@@ -46,19 +51,26 @@ export default function RecentMatchesPanel({ matches, onOpenMatch }: Props) {
                     {match.name || formatMatchDate(parseMatchDate(match).date)}
                   </p>
                   <p className="text-xs text-gray-700">
-                    {match.name ? `${formatMatchDate(parseMatchDate(match).date)} · ` : ''}
-                    {match.type}
-                    {match.isFriendly ? ' · Amistoso' : ''}
+                    {[
+                      match.name ? formatMatchDate(parseMatchDate(match).date) : null,
+                      match.type,
+                      match.isFriendly ? t('Amistoso') : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
                   <p
                     className="text-lg font-bold tabular-nums text-gray-900"
-                    aria-label={`${match.teamAScore} a ${match.teamBScore}`}
+                    aria-label={t('{{scoreA}} a {{scoreB}}', {
+                      scoreA: match.teamAScore,
+                      scoreB: match.teamBScore,
+                    })}
                   >
                     {match.teamAScore} - {match.teamBScore}
                   </p>
-                  <p className="text-xs text-gray-700">{resultLabel(match)}</p>
+                  <p className="text-xs text-gray-700">{resultLabel(match, t)}</p>
                 </div>
               </Link>
             </li>

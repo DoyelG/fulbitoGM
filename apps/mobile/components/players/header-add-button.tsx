@@ -6,6 +6,7 @@ import { PrimaryGradient } from '@/components/primary-gradient'
 import { ThemedText } from '@/components/themed-text'
 import { PrimaryColors } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   onPress: () => void
@@ -14,6 +15,7 @@ type Props = {
 const HIT_SLOP = { top: 8, bottom: 8, left: 2, right: 2 }
 
 export function HeaderAddButton({ onPress }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   return (
@@ -24,15 +26,12 @@ export function HeaderAddButton({ onPress }: Props) {
       }}
       hitSlop={HIT_SLOP}
       accessibilityRole="button"
-      accessibilityLabel="Agregar jugador"
-      style={({ pressed }) => [
-        styles.chip,
-        { borderColor: PrimaryColors.border },
-        pressed && styles.pressed,
-      ]}>
+      accessibilityLabel={t('Agregar jugador')}
+      style={({ pressed }) => [styles.chip, { borderColor: PrimaryColors.border }, pressed && styles.pressed]}
+    >
       <PrimaryGradient />
       <Feather name="user-plus" size={14} color={colors.onAccent} />
-      <ThemedText style={[styles.label, { color: colors.onAccent }]}>Agregar</ThemedText>
+      <ThemedText style={[styles.label, { color: colors.onAccent }]}>{t('Agregar')}</ThemedText>
     </Pressable>
   )
 }

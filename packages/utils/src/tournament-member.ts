@@ -66,10 +66,6 @@ export function commentsSeenSince(membership: Pick<TournamentMember, 'commentsSe
   return membership.commentsSeenAt ?? membership.joinedAt
 }
 
-export function unreadCommentsLabel(count: number): string {
-  return count === 1 ? '1 mensaje sin leer' : `${count} mensajes sin leer`
-}
-
 export function isPersonalTournament(tournament: Pick<Tournament, 'kind'> | null | undefined): boolean {
   return tournament?.kind === 'individual'
 }

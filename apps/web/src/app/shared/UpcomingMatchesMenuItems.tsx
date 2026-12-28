@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { usePathname } from 'next/navigation'
 import { CalendarDaysIcon } from '@heroicons/react/24/outline'
 import { formatShortMatchDate, parseMatchDate } from '@fulbito/utils'
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export default function UpcomingMatchesMenuItems({ isOpen, onNavigate }: Props) {
+  const { t } = useTranslation()
   const pathname = usePathname()
   const activeTournamentId = useTournamentStore((s) => s.activeTournamentId)
   const setActiveTournament = useTournamentStore((s) => s.setActiveTournament)
@@ -41,7 +43,8 @@ export default function UpcomingMatchesMenuItems({ isOpen, onNavigate }: Props) 
         <CalendarDaysIcon className="h-5 w-5 shrink-0 text-primary" aria-hidden />
         <span className="min-w-0">
           <span className="block">
-            Próximo partido <span className="text-gray-600">{formatShortMatchDate(parseMatchDate(match).date)}</span>
+            {t('Próximo partido')}{' '}
+            <span className="text-gray-600">{formatShortMatchDate(parseMatchDate(match).date)}</span>
           </span>
           {subtitle && <span className="block truncate text-xs font-normal text-gray-600">{subtitle}</span>}
         </span>

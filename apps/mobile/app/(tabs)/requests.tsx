@@ -12,8 +12,10 @@ import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useTournaments } from '@/contexts/TournamentContext'
 import { usePendingPlayerRequests } from '@/hooks/use-pending-player-requests'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export default function RequestsScreen() {
+  const { t } = useTranslation()
   const { user } = useFirebaseAuth()
   const { colors } = useAppTheme()
   const { activeTournament, reload: reloadTournaments } = useTournaments()
@@ -47,8 +49,8 @@ export default function RequestsScreen() {
     } catch (error) {
       setErrorMessage(
         error instanceof TournamentPlayerRequestError
-          ? error.message
-          : 'No se pudo resolver la solicitud. Probá de nuevo más tarde.',
+          ? t(error.message)
+          : t('No se pudo resolver la solicitud. Probá de nuevo más tarde.'),
       )
     } finally {
       await reload()
@@ -75,15 +77,15 @@ export default function RequestsScreen() {
             loadError ? undefined : (
               <EmptyState
                 icon="inbox"
-                title="No hay solicitudes"
-                description="Cuando un miembro pida vincularse con un jugador, la vas a ver acá."
+                title={t('No hay solicitudes')}
+                description={t('Cuando un miembro pida vincularse con un jugador, la vas a ver acá.')}
               />
             )
           }
           renderItem={({ item, index }) => (
             <PlayerRequestCard
               request={item}
-              playerName={item.playerId ? (playerNameById.get(item.playerId) ?? 'Jugador desconocido') : null}
+              playerName={item.playerId ? (playerNameById.get(item.playerId) ?? t('Jugador desconocido')) : null}
               index={index}
               disabled={resolvingUid !== null}
               onAccept={() => void resolve(item.uid, 'accepted')}

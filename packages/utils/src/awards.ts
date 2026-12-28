@@ -88,6 +88,7 @@ export type AwardDef = {
   key: AwardKey
   title: string
   subtitle: string
+  subtitleValues?: Record<string, number>
   unitLabel: string
   accent: AwardAccent
   getValue: (row: PlayerStatRow) => number
@@ -122,7 +123,8 @@ export const AWARD_DEFS: AwardDef[] = [
   {
     key: 'lostFinals',
     title: 'El eterno subcampeón',
-    subtitle: `Llegó a ${CHAMPIONSHIP_THRESHOLD - 1} victorias seguidas y perdió la final. Tan cerca de la gloria, tan lejos.`,
+    subtitle: 'Llegó a {{winStreak}} victorias seguidas y perdió la final. Tan cerca de la gloria, tan lejos.',
+    subtitleValues: { winStreak: CHAMPIONSHIP_THRESHOLD - 1 },
     unitLabel: 'FINALES PERDIDAS',
     accent: 'secondary',
     getValue: (row) => row.lostFinals,

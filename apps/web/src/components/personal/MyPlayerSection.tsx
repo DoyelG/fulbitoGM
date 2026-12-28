@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getGoalkeeping, getPlayerSkillSummary } from '@fulbito/utils'
 import PlayerForm from '@/app/players/PlayerForm'
 import Button from '@/components/Button'
@@ -15,6 +16,7 @@ import { selectActiveTournament, useTournamentStore } from '@/store/useTournamen
 type Props = { playerId: string }
 
 export default function MyPlayerSection({ playerId }: Props) {
+  const { t } = useTranslation()
   const player = usePlayerStore((state) => state.players.find((item) => item.id === playerId))
   const playersInit = usePlayerStore((state) => state.playersInit)
   const initPlayers = usePlayerStore((state) => state.initLoad)
@@ -35,13 +37,13 @@ export default function MyPlayerSection({ playerId }: Props) {
     <Card padding={6} as="section" className="mb-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-xl font-bold">Mi jugador</h2>
+          <h2 className="text-xl font-bold">{t('Mi jugador')}</h2>
           <span className="flex items-center gap-2 text-sm text-gray-700">
-            General: <SkillBadge skill={overallAvg} />
+            {t('General:')} <SkillBadge skill={overallAvg} />
           </span>
         </div>
         <Button variant="secondary" onClick={() => setEditing(true)}>
-          Editar mi jugador
+          {t('Editar mi jugador')}
         </Button>
       </div>
       <div className="grid items-center gap-8 md:grid-cols-[auto_1fr]">
@@ -58,7 +60,7 @@ export default function MyPlayerSection({ playerId }: Props) {
         </div>
         <div className="flex justify-center">
           <RadarChart
-            labels={['Físico', 'Técnico', 'Táctico', 'Mental']}
+            labels={[t('Físico'), t('Técnico'), t('Táctico'), t('Mental')]}
             values={[catSkills.physical, catSkills.technical, catSkills.tactical, catSkills.psychological]}
             baseline={5}
             width={250}
@@ -68,7 +70,7 @@ export default function MyPlayerSection({ playerId }: Props) {
         </div>
       </div>
 
-      <Modal open={editing} onClose={() => setEditing(false)} title="Editar mi jugador">
+      <Modal open={editing} onClose={() => setEditing(false)} title={t('Editar mi jugador')}>
         <PlayerForm
           mode="edit"
           playerId={playerId}

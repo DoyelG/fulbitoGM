@@ -9,6 +9,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 import { FormLabel } from './formLabel'
 import { styles } from './pitchEditorSection.styles'
 import type { RecordingPlayer } from './types'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   teamA: RecordingPlayer[]
@@ -36,12 +37,13 @@ export function PitchEditorSection({
   onPlayerMove,
   onDraggingChange,
 }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   return (
     <View style={styles.section}>
-      <FormLabel text="Posiciones en la cancha" />
+      <FormLabel text={t('Posiciones en la cancha')} />
       <Text style={[styles.hint, { color: colors.muted }]}>
-        Arrastrá las fichas para elegir dónde arranca cada jugador
+        {t('Arrastrá las fichas para elegir dónde arranca cada jugador')}
       </Text>
       <PitchCard>
         <MatchPitch

@@ -1,5 +1,6 @@
 'use client'
 
+import { Trans, useTranslation } from 'react-i18next'
 import { useState, type FormEvent } from 'react'
 import { TournamentMemberError } from '@fulbito/firebase'
 import type { Player, TournamentMember } from '@fulbito/types'
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export default function AssignPlayerForm({ member, availablePlayers, onSubmit, onCancel, isSelf = false }: Props) {
+  const { t } = useTranslation()
   const [playerId, setPlayerId] = useState(member.playerId ?? '')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -27,8 +29,8 @@ export default function AssignPlayerForm({ member, availablePlayers, onSubmit, o
     } catch (submitError) {
       setError(
         submitError instanceof TournamentMemberError
-          ? submitError.message
-          : 'No se pudo cambiar el jugador. Intentá de nuevo.',
+          ? t(submitError.message)
+          : t('No se pudo cambiar el jugador. Intentá de nuevo.'),
       )
       setSubmitting(false)
     }
@@ -38,15 +40,17 @@ export default function AssignPlayerForm({ member, availablePlayers, onSubmit, o
     <form onSubmit={handleSubmit} aria-busy={submitting}>
       <p className="mb-3 text-sm text-gray-800">
         {isSelf ? (
-          'Elegí tu jugador en este torneo.'
+          t('Elegí tu jugador en este torneo.')
         ) : (
-          <>
-            Elegí el jugador de <span className="font-medium">{member.email}</span> en este torneo.
-          </>
+          <Trans
+            i18nKey="Elegí el jugador de <strong>{{email}}</strong> en este torneo."
+            values={{ email: member.email }}
+            components={{ strong: <span className="font-medium" /> }}
+          />
         )}
       </p>
       <label htmlFor="assign-player" className="mb-1 block text-sm font-medium">
-        Jugador
+        {t('Jugador')}
       </label>
       <select
         id="assign-player"
@@ -55,7 +59,7 @@ export default function AssignPlayerForm({ member, availablePlayers, onSubmit, o
         aria-describedby={error ? 'assign-player-error' : undefined}
         className="h-10 w-full rounded border bg-white px-3 focus:outline-none focus:ring-2 focus:ring-primary/50"
       >
-        <option value="">Sin jugador</option>
+        <option value="">{t('Sin jugador')}</option>
         {availablePlayers.map((player) => (
           <option key={player.id} value={player.id}>
             {player.name}
@@ -71,10 +75,10 @@ export default function AssignPlayerForm({ member, availablePlayers, onSubmit, o
 
       <div className="mt-5 flex justify-end gap-3">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="submit" disabled={submitting || playerId === (member.playerId ?? '')}>
-          {submitting ? 'Guardando...' : 'Guardar'}
+          {submitting ? t('Guardando...') : t('Guardar')}
         </Button>
       </div>
     </form>

@@ -4,6 +4,7 @@ import { PositionField } from '@/components/players/new/position-field'
 import { ThemedText } from '@/components/themed-text'
 import { Fonts, Spacing } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   name: string
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export function BasicInfoCard({ name, onChangeName, position, onChangePosition }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, shadows, isDark } = useAppTheme()
 
   return (
@@ -21,24 +23,22 @@ export function BasicInfoCard({ name, onChangeName, position, onChangePosition }
         styles.card,
         { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg },
         shadows.card(isDark),
-      ]}>
-      <ThemedText style={[styles.label, { color: colors.muted }]}>Nombre del jugador</ThemedText>
+      ]}
+    >
+      <ThemedText style={[styles.label, { color: colors.muted }]}>{t('Nombre del jugador')}</ThemedText>
       <TextInput
         value={name}
         onChangeText={onChangeName}
         autoCapitalize="words"
         autoCorrect={false}
-        placeholder="Ej. Lionel Messi"
+        placeholder={t('Ej. Lionel Messi')}
         placeholderTextColor={colors.muted}
         underlineColorAndroid="transparent"
-        style={[
-          styles.input,
-          { backgroundColor: colors.chipBg, borderRadius: radii.md, color: colors.text },
-        ]}
+        style={[styles.input, { backgroundColor: colors.chipBg, borderRadius: radii.md, color: colors.text }]}
       />
 
       <ThemedText style={[styles.label, styles.labelSpaced, { color: colors.muted }]}>
-        Posición predeterminada
+        {t('Posición predeterminada')}
       </ThemedText>
       <PositionField value={position} onChange={onChangePosition} />
     </View>

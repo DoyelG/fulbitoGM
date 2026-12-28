@@ -1,4 +1,7 @@
-import Spinner from "@/components/Spinner";
+'use client'
+
+import { useTranslation } from 'react-i18next'
+import Spinner from '@/components/Spinner'
 
 type InfiniteScrollSentinelProps = {
   sentinelRef: (node: HTMLElement | null) => void
@@ -6,12 +9,11 @@ type InfiniteScrollSentinelProps = {
   className?: string
 }
 
-export const InfiniteScrollSentinel = ({
-  sentinelRef,
-  label = 'Cargando más…',
-  className = '',
-}: InfiniteScrollSentinelProps) => (
-  <div ref={sentinelRef}>
-    <Spinner label={label} className={`justify-center py-6 ${className}`} />
-  </div>
-)
+export const InfiniteScrollSentinel = ({ sentinelRef, label, className = '' }: InfiniteScrollSentinelProps) => {
+  const { t } = useTranslation()
+  return (
+    <div ref={sentinelRef}>
+      <Spinner label={label ?? t('Cargando más…')} className={`justify-center py-6 ${className}`} />
+    </div>
+  )
+}

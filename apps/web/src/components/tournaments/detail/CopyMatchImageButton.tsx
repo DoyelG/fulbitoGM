@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FiCheck, FiShare2 } from 'react-icons/fi'
 import type { MatchImageData } from '@/lib/match-image'
 
@@ -65,6 +66,7 @@ function prefersShareSheet(): boolean {
 }
 
 export default function CopyMatchImageButton({ data, variant = 'text', className }: CopyMatchImageButtonProps) {
+  const { t } = useTranslation()
   const [state, setState] = useState<CopyState>('idle')
 
   useEffect(() => {
@@ -101,7 +103,7 @@ export default function CopyMatchImageButton({ data, variant = 'text', className
     }
   }
 
-  const message = STATUS_MESSAGES[state]
+  const message = STATUS_MESSAGES[state] ? t(STATUS_MESSAGES[state]) : ''
 
   return (
     <div className="relative">
@@ -110,11 +112,11 @@ export default function CopyMatchImageButton({ data, variant = 'text', className
         onClick={handleClick}
         disabled={state === 'working'}
         aria-busy={state === 'working'}
-        aria-label={variant === 'action' ? 'Compartir partido' : undefined}
+        aria-label={variant === 'action' ? t('Compartir partido') : undefined}
         className={className ?? TEXT_BUTTON_CLASS}
       >
         {variant === 'text' ? (
-          BUTTON_LABELS[state]
+          t(BUTTON_LABELS[state])
         ) : (
           <>
             {state === 'copied' || state === 'shared' ? (
@@ -122,7 +124,7 @@ export default function CopyMatchImageButton({ data, variant = 'text', className
             ) : (
               <FiShare2 className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden />
             )}
-            <span className="hidden sm:inline">{ACTION_LABELS[state]}</span>
+            <span className="hidden sm:inline">{t(ACTION_LABELS[state])}</span>
           </>
         )}
       </button>

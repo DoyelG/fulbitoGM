@@ -9,6 +9,7 @@ import { useCallback } from 'react'
 
 import { useActiveTournamentId } from '@/contexts/TournamentContext'
 import { useTournamentResource } from '@/hooks/use-tournament-resource'
+import { useTranslation } from 'react-i18next'
 
 export type { NewVideoClipData }
 
@@ -26,6 +27,7 @@ export type VideoClipsDataState = {
 const EMPTY_VIDEO_CLIPS: VideoClip[] = []
 
 export function useVideoClipsData(): VideoClipsDataState {
+  const { t } = useTranslation()
   const tournamentId = useActiveTournamentId()
   const {
     data: videoClips,
@@ -35,7 +37,7 @@ export function useVideoClipsData(): VideoClipsDataState {
     error,
     reload,
     refresh,
-  } = useTournamentResource(tournamentId, getVideoClips, EMPTY_VIDEO_CLIPS, 'Error al cargar los clips')
+  } = useTournamentResource(tournamentId, getVideoClips, EMPTY_VIDEO_CLIPS, t('Error al cargar los clips'))
 
   const addVideoClip = useCallback(
     async (data: NewVideoClipData, fileUri: string) => {

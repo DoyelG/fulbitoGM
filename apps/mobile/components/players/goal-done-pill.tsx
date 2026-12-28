@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 const DONE_BG = 'hsl(270, 80%, 38%)'
 
@@ -9,12 +10,12 @@ type Props = {
   label?: string
 }
 
-export function GoalDonePill({ label = 'Objetivo ✓' }: Props) {
+export function GoalDonePill({ label }: Props) {
+  const { t } = useTranslation()
   const { isDark, shadows } = useAppTheme()
   return (
-    <View
-      style={[styles.pill, { backgroundColor: DONE_BG }, isDark && shadows.pill()]}>
-      <Text style={styles.text}>{label}</Text>
+    <View style={[styles.pill, { backgroundColor: DONE_BG }, isDark && shadows.pill()]}>
+      <Text style={styles.text}>{label ?? t('Objetivo ✓')}</Text>
     </View>
   )
 }

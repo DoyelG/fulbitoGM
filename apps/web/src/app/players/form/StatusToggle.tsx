@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 type Props = {
   inactive: boolean
   onChange: (inactive: boolean) => void
@@ -9,10 +11,11 @@ const options = [
 ]
 
 export default function StatusToggle({ inactive, onChange }: Props) {
+  const { t } = useTranslation()
   return (
     <div>
       <span id="player-status-label" className="mb-1 block text-sm font-medium text-gray-900">
-        Estado
+        {t('Estado')}
       </span>
       <div
         role="group"
@@ -31,7 +34,7 @@ export default function StatusToggle({ inactive, onChange }: Props) {
                 selected ? `${option.activeClassName} shadow-sm` : 'text-gray-700 hover:bg-white'
               }`}
             >
-              {option.label}
+              {t(option.label)}
             </button>
           )
         })}

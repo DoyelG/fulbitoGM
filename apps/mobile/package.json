@@ -8,7 +8,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "i18n:check": "i18next-cli status && i18next-cli lint"
   },
   "dependencies": {
     "@expo-google-fonts/montserrat": "^0.4.2",
@@ -36,6 +37,7 @@
     "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
     "expo-router": "~58.0.31",
     "expo-secure-store": "^58.0.3",
     "expo-splash-screen": "~58.0.14",
@@ -45,8 +47,10 @@
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.0.8",
     "firebase": "^11.10.0",
+    "i18next": "^27.2.16",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-i18next": "^18.0.4",
     "react-native": "0.88.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-notify-kit": "10.10.0",
@@ -62,6 +66,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~58.0.4",
+    "i18next-cli": "^1.100.0",
     "typescript": "~6.0.3"
   },
   "private": true

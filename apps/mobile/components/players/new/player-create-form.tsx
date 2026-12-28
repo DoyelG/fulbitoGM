@@ -9,6 +9,7 @@ import { useTournaments } from '@/contexts/TournamentContext'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './player-create-form.styles'
+import { useTranslation } from 'react-i18next'
 
 export type PlayerCreateFormValues = SkillValues & {
   name: string
@@ -26,27 +27,28 @@ type Props = {
 }
 
 export function PlayerCreateForm({ values, onChange, photoUri, onPickPhoto, saving, onSave, onCancel }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { activeTournament } = useTournaments()
   const overall = (values.physical + values.technical + values.tactical + values.psychological) / 4
-  const displayName = values.name.trim() || 'Nuevo jugador'
+  const displayName = values.name.trim() || t('Nuevo jugador')
 
   const canSave = values.name.trim().length >= 2 && !saving
 
-  const set = (key: keyof PlayerCreateFormValues, val: string | number) =>
-    onChange({ ...values, [key]: val })
+  const set = (key: keyof PlayerCreateFormValues, val: string | number) => onChange({ ...values, [key]: val })
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scroll}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.cardWrap}>
           <Pressable
             onPress={onPickPhoto}
             accessibilityRole="button"
-            accessibilityLabel={photoUri ? 'Cambiar foto del jugador' : 'Subir foto del jugador'}
+            accessibilityLabel={photoUri ? t('Cambiar foto del jugador') : t('Subir foto del jugador')}
             style={({ pressed }) => pressed && styles.pressed}
           >
             <PlayerGoldCard
@@ -65,7 +67,7 @@ export function PlayerCreateForm({ values, onChange, photoUri, onPickPhoto, savi
             />
           </Pressable>
           <ThemedText style={[styles.photoHint, { color: colors.textSecondary }]}>
-            {photoUri ? 'Tocá la card para cambiar la foto' : 'Tocá la card para subir una foto'}
+            {photoUri ? t('Tocá la card para cambiar la foto') : t('Tocá la card para subir una foto')}
           </ThemedText>
         </View>
 

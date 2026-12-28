@@ -7,7 +7,7 @@ import { BottomSheet } from '@/components/match/matchForm/bottomSheet'
 import { ThemedText } from '@/components/themed-text'
 import { Fonts, Spacing } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
-
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   value: string
@@ -15,23 +15,25 @@ type Props = {
 }
 
 export function PositionField({ value, onChange }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [open, setOpen] = useState(false)
 
-  const selectedLabel = getPositionLabel(value)
+  const selectedLabel = t(getPositionLabel(value))
 
   return (
     <>
       <TouchableOpacity
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel={`Posición: ${selectedLabel}`}
-        style={[styles.select, { backgroundColor: colors.chipBg, borderRadius: radii.md }]}>
+        accessibilityLabel={t('Posición: {{positionLabel}}', { positionLabel: selectedLabel })}
+        style={[styles.select, { backgroundColor: colors.chipBg, borderRadius: radii.md }]}
+      >
         <ThemedText style={[styles.selectText, { color: colors.text }]}>{selectedLabel}</ThemedText>
         <Feather name="chevron-down" size={18} color={colors.muted} />
       </TouchableOpacity>
 
-      <BottomSheet visible={open} title="Posición predeterminada" onConfirm={() => setOpen(false)}>
+      <BottomSheet visible={open} title={t('Posición predeterminada')} onConfirm={() => setOpen(false)}>
         {positionOptions.map((p) => {
           const active = p.value === value
           return (
@@ -42,15 +44,17 @@ export function PositionField({ value, onChange }: Props) {
                 setOpen(false)
               }}
               accessibilityRole="button"
-              accessibilityLabel={p.label}
+              accessibilityLabel={t(p.label)}
               accessibilityState={{ selected: active }}
-              style={styles.row}>
+              style={styles.row}
+            >
               <ThemedText
                 style={[
                   styles.rowText,
                   { color: active ? colors.primaryText : colors.text, fontFamily: active ? Fonts.bold : Fonts.medium },
-                ]}>
-                {p.label}
+                ]}
+              >
+                {t(p.label)}
               </ThemedText>
               {active ? <Feather name="check" size={18} color={colors.primaryText} /> : null}
             </TouchableOpacity>

@@ -1,5 +1,6 @@
 import Feather from '@expo/vector-icons/Feather'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text, TextInput, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
@@ -15,6 +16,7 @@ type Props = {
 }
 
 export default function AuthPasswordField({ label, value, onChangeText, hint, invalid = false }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [isVisible, setIsVisible] = useState(false)
 
@@ -38,7 +40,7 @@ export default function AuthPasswordField({ label, value, onChangeText, hint, in
           style={styles.toggle}
           onPress={() => setIsVisible((visible) => !visible)}
           accessibilityRole="button"
-          accessibilityLabel={isVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+          accessibilityLabel={isVisible ? t('Ocultar contraseña') : t('Mostrar contraseña')}
         >
           <Feather name={isVisible ? 'eye-off' : 'eye'} size={20} color={colors.icon} />
         </Pressable>

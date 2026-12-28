@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { colorForGoalkeeperSkill, colorForSkill } from '@/components/SkillBadge'
 
 type Props = {
@@ -10,6 +11,7 @@ type Props = {
 }
 
 export default function SkillSlider({ id, label, value, onChange, hint, isGoalkeeper = false }: Props) {
+  const { t } = useTranslation()
   const color = isGoalkeeper ? colorForGoalkeeperSkill(value) : colorForSkill(value)
   const hintId = hint ? `${id}-hint` : undefined
 
@@ -24,7 +26,7 @@ export default function SkillSlider({ id, label, value, onChange, hint, isGoalke
           className="min-w-12 rounded-md px-2 py-0.5 text-center text-xs font-semibold text-white"
           style={{ backgroundColor: color }}
         >
-          Lv {value}
+          {t('Nv {{value}}', { value })}
         </span>
       </div>
       <input
@@ -35,7 +37,7 @@ export default function SkillSlider({ id, label, value, onChange, hint, isGoalke
         step={1}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        aria-valuetext={`Nivel ${value} de 10`}
+        aria-valuetext={t('Nivel {{value}} de 10', { value })}
         aria-describedby={hintId}
         className="mt-2 h-2 w-full cursor-pointer accent-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       />

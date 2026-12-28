@@ -6,6 +6,7 @@ import { ThemedView } from '@/components/themed-view'
 import { useAppTheme } from '@/hooks/use-theme'
 import { PrimaryGradient } from '@/components/primary-gradient'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   message: string
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export function PlayersError({ message, onRetry }: Props) {
+  const { t } = useTranslation()
   const { colors, shadows } = useAppTheme()
 
   return (
@@ -21,18 +23,15 @@ export function PlayersError({ message, onRetry }: Props) {
         <Feather name="wifi-off" size={32} color={colors.warning} />
       </View>
       <ThemedText type="defaultSemiBold" style={styles.title}>
-        No se pudo conectar
+        {t('No se pudo conectar')}
       </ThemedText>
       <ThemedText style={[styles.message, { color: colors.muted }]}>{message}</ThemedText>
       <Pressable
         onPress={onRetry}
-        style={({ pressed }) => [
-          styles.retryBtn,
-          shadows.cta(colors.primary),
-          pressed && styles.retryBtnPressed,
-        ]}>
+        style={({ pressed }) => [styles.retryBtn, shadows.cta(colors.primary), pressed && styles.retryBtnPressed]}
+      >
         <PrimaryGradient />
-        <ThemedText style={styles.retryBtnText}>Reintentar</ThemedText>
+        <ThemedText style={styles.retryBtnText}>{t('Reintentar')}</ThemedText>
       </Pressable>
     </ThemedView>
   )

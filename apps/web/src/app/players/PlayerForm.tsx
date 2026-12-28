@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslation } from 'react-i18next'
 import { InvitationError, TournamentMemberError, uploadPlayerPhoto } from '@fulbito/firebase'
 import type { SkillValue } from '@fulbito/types'
 import { getGoalkeeping, getPositionLabel, isTournamentAdminRole, positionOptions } from '@fulbito/utils'
@@ -52,8 +53,6 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const fieldClassName =
   'mt-1 h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40'
 
-const statusLabel = (inactive: boolean) => (inactive ? 'Inactivo' : 'Activo')
-const photoStatusLabel = (photoUrl: string | null) => (photoUrl ? 'Con foto' : 'Sin foto')
 const toLevel = (value: SkillValue | null | undefined, fallback: number) =>
   typeof value === 'number' ? Math.round(value) : fallback
 
@@ -64,13 +63,16 @@ const linkKey = (link: PlayerLink) =>
       ? `invite:${link.email.trim().toLowerCase()}`
       : 'none'
 
-function linkErrorMessage(error: unknown): string {
+function linkErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof InvitationError || error instanceof TournamentMemberError) return error.message
-  return 'Intentá de nuevo desde la pantalla de miembros del torneo.'
+  return fallback
 }
 
 export default function PlayerForm({ mode, playerId, embedded = false, onDone, onCancel }: Props) {
   const router = useRouter()
+  const { t } = useTranslation()
+  const statusLabel = useCallback((inactive: boolean) => (inactive ? t('Inactivo') : t('Activo')), [t])
+  const photoStatusLabel = useCallback((photoUrl: string | null) => (photoUrl ? t('Con foto') : t('Sin foto')), [t])
   const { user } = useFirebaseAuth()
   const { players, addPlayer, updatePlayer, linkPlayer } = usePlayerStore()
   const activeTournamentId = useTournamentStore((state) => state.activeTournamentId)
@@ -138,24 +140,24 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
   const inviteEmail = link.kind === 'invite' ? link.email.trim().toLowerCase() : ''
   const emailError = useMemo(() => {
     if (link.kind !== 'invite' || !inviteEmail) return null
-    if (!EMAIL_PATTERN.test(inviteEmail)) return 'Ingresá un email válido.'
+    if (!EMAIL_PATTERN.test(inviteEmail)) return t('Ingresá un email válido.')
     if (members.some((member) => member.email === inviteEmail)) {
-      return 'Ese email ya es miembro del torneo. Elegilo en "Miembro del torneo".'
+      return t('Ese email ya es miembro del torneo. Elegilo en "Miembro del torneo".')
     }
     return null
-  }, [link.kind, inviteEmail, members])
+  }, [link.kind, inviteEmail, members, t])
   const linkIsValid =
     link.kind === 'none' || (link.kind === 'member' ? Boolean(link.uid) : Boolean(inviteEmail) && !emailError)
 
   const describeLink = useCallback(
     (target: PlayerLink) => {
       if (target.kind === 'member') {
-        return members.find((member) => member.uid === target.uid)?.email ?? 'Miembro del torneo'
+        return members.find((member) => member.uid === target.uid)?.email ?? t('Miembro del torneo')
       }
-      if (target.kind === 'invite') return `Invitación a ${target.email.trim().toLowerCase()}`
-      return 'Sin vincular'
+      if (target.kind === 'invite') return t('Invitación a {{email}}', { email: target.email.trim().toLowerCase() })
+      return t('Sin vincular')
     },
-    [members],
+    [members, t],
   )
   const linkLabel = describeLink(link)
 
@@ -167,8 +169,8 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
       { label: 'Nombre', before: before((original) => original.name), after: formData.name.trim() },
       {
         label: 'Posición',
-        before: before((original) => getPositionLabel(original.position)),
-        after: getPositionLabel(formData.position),
+        before: before((original) => t(getPositionLabel(original.position))),
+        after: t(getPositionLabel(formData.position)),
       },
       ...skillKeys.map((skillKey) => ({
         label: skillLabels[skillKey],
@@ -210,6 +212,9 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
     describeLink,
     originalLink,
     linkLabel,
+    statusLabel,
+    photoStatusLabel,
+    t,
   ])
 
   const canSubmit = linkIsValid && (mode === 'create' ? formData.name.trim().length > 0 : summaryRows.length > 0)
@@ -266,7 +271,7 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
         return
       }
     } catch {
-      setSaveError('No se pudo guardar el jugador. Intentá de nuevo.')
+      setSaveError(t('No se pudo guardar el jugador. Intentá de nuevo.'))
       setSaving(false)
       return
     }
@@ -280,7 +285,7 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
           currentLinkedUid,
         )
       } catch (error) {
-        setLinkError(linkErrorMessage(error))
+        setLinkError(linkErrorMessage(error, t('Intentá de nuevo desde la pantalla de miembros del torneo.')))
         setSaving(false)
         return
       }
@@ -292,7 +297,7 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <FormSection id="player-data-title" title="Datos del jugador">
+      <FormSection id="player-data-title" title={t('Datos del jugador')}>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
           <PlayerPhotoField
             previewUrl={photoPreview}
@@ -308,13 +313,13 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
           <div className="grid flex-1 gap-4">
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-900">
-                Nombre
+                {t('Nombre')}
               </label>
               <input
                 type="text"
                 id="name"
                 required
-                placeholder="Ej: Juan Pérez"
+                placeholder={t('Ej: Juan Pérez')}
                 value={formData.name}
                 onChange={(event) => setFormData({ ...formData, name: event.target.value })}
                 className={fieldClassName}
@@ -323,7 +328,7 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
             <div className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
               <div>
                 <label htmlFor="position" className="block text-sm font-medium text-gray-900">
-                  Posición
+                  {t('Posición')}
                 </label>
                 <select
                   id="position"
@@ -333,7 +338,7 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
                 >
                   {positionOptions.map(({ value, label }) => (
                     <option key={value} value={value}>
-                      {label}
+                      {t(label)}
                     </option>
                   ))}
                 </select>
@@ -347,13 +352,17 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
         </div>
       </FormSection>
 
-      <FormSection id="player-skills-title" title="Habilidades" description="Se usan para armar equipos parejos.">
+      <FormSection
+        id="player-skills-title"
+        title={t('Habilidades')}
+        description={t('Se usan para armar equipos parejos.')}
+      >
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
           {skillKeys.map((skillKey) => (
             <SkillSlider
               key={skillKey}
               id={`skill-${skillKey}`}
-              label={skillLabels[skillKey]}
+              label={t(skillLabels[skillKey])}
               value={formData[skillKey]}
               onChange={(value) => setFormData({ ...formData, [skillKey]: value })}
             />
@@ -361,15 +370,15 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
         </div>
         <div className="mt-6 grid gap-5 border-t border-gray-100 pt-5 sm:grid-cols-2">
           <div className="flex items-center justify-between gap-3 rounded-lg bg-gray-50 px-4 py-3" aria-live="polite">
-            <span className="text-sm font-medium text-gray-900">General (promedio)</span>
+            <span className="text-sm font-medium text-gray-900">{t('General (promedio)')}</span>
             <SkillBadge skill={average} />
           </div>
           <SkillSlider
             id="goalkeeping"
-            label="Nivel de arquero"
+            label={t('Nivel de arquero')}
             value={gkValue}
             isGoalkeeper
-            hint={gkTouched ? 'Valor fijado a mano.' : 'Sigue el promedio hasta que lo cambies.'}
+            hint={gkTouched ? t('Valor fijado a mano.') : t('Sigue el promedio hasta que lo cambies.')}
             onChange={(value) => {
               setGkTouched(true)
               setGoalkeeping(value)
@@ -405,15 +414,15 @@ export default function PlayerForm({ mode, playerId, embedded = false, onDone, o
             else router.push('/players')
           }}
         >
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="submit" disabled={!canSubmit || saving}>
-          {saving ? 'Guardando...' : mode === 'create' ? 'Guardar jugador' : 'Actualizar jugador'}
+          {saving ? t('Guardando...') : mode === 'create' ? t('Guardar jugador') : t('Actualizar jugador')}
         </Button>
       </div>
 
       <Modal
-        title={`${mode === 'edit' ? 'Actualizar' : 'Guardar'} datos`}
+        title={mode === 'edit' ? t('Actualizar datos') : t('Guardar datos')}
         open={modalOpen}
         onClose={() => {
           if (saving) return

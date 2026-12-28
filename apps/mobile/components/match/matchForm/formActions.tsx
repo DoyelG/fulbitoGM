@@ -2,6 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   mode: 'create' | 'edit'
@@ -13,15 +14,16 @@ type Props = {
 }
 
 export function FormActions({ mode, saving, canSave, showSave, onCancel, onSave }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, spacing } = useAppTheme()
 
   const saveLabel = saving
     ? mode === 'edit'
-      ? 'Actualizando…'
-      : 'Guardando…'
+      ? t('Actualizando…')
+      : t('Guardando…')
     : mode === 'edit'
-      ? 'Actualizar partido'
-      : 'Guardar partido'
+      ? t('Actualizar partido')
+      : t('Guardar partido')
 
   return (
     <View style={[styles.row, { marginTop: spacing.xl }]}>
@@ -29,7 +31,7 @@ export function FormActions({ mode, saving, canSave, showSave, onCancel, onSave 
         onPress={onCancel}
         style={[styles.cancel, { borderColor: colors.border, borderRadius: radii.sm }]}
       >
-        <Text style={[styles.cancelText, { color: colors.text }]}>Cancelar</Text>
+        <Text style={[styles.cancelText, { color: colors.text }]}>{t('Cancelar')}</Text>
       </TouchableOpacity>
       {showSave && (
         <TouchableOpacity

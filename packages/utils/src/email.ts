@@ -4,20 +4,20 @@ export function isValidEmail(value: string): boolean {
   return EMAIL_PATTERN.test(value.trim())
 }
 
-export type MailboxLink = { label: string; url: string }
+export type MailboxLink = { providerName: string; url: string }
 
 const MAILBOXES: { domains: string[]; link: MailboxLink }[] = [
-  { domains: ['gmail.com', 'googlemail.com'], link: { label: 'Abrir Gmail', url: 'https://mail.google.com' } },
+  { domains: ['gmail.com', 'googlemail.com'], link: { providerName: 'Gmail', url: 'https://mail.google.com' } },
   {
     domains: ['outlook.com', 'hotmail.com', 'live.com', 'msn.com'],
-    link: { label: 'Abrir Outlook', url: 'https://outlook.live.com/mail' },
+    link: { providerName: 'Outlook', url: 'https://outlook.live.com/mail' },
   },
   {
     domains: ['yahoo.com', 'yahoo.com.ar', 'ymail.com'],
-    link: { label: 'Abrir Yahoo Mail', url: 'https://mail.yahoo.com' },
+    link: { providerName: 'Yahoo Mail', url: 'https://mail.yahoo.com' },
   },
-  { domains: ['icloud.com', 'me.com'], link: { label: 'Abrir iCloud Mail', url: 'https://www.icloud.com/mail' } },
-  { domains: ['proton.me', 'protonmail.com'], link: { label: 'Abrir Proton Mail', url: 'https://mail.proton.me' } },
+  { domains: ['icloud.com', 'me.com'], link: { providerName: 'iCloud Mail', url: 'https://www.icloud.com/mail' } },
+  { domains: ['proton.me', 'protonmail.com'], link: { providerName: 'Proton Mail', url: 'https://mail.proton.me' } },
 ]
 
 export function getMailboxLink(email: string): MailboxLink | null {

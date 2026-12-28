@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { FiTrash2 } from 'react-icons/fi'
 import Button from '@/components/Button'
 import type { MyMatchEntry } from '@fulbito/types'
@@ -38,8 +39,9 @@ export default function PersonalRecentMatches({
   onOpenMatch,
   onDeleteMatch,
 }: Props) {
+  const { t } = useTranslation()
   if (entries.length === 0) {
-    return <p className="text-sm text-gray-700">No hay partidos para mostrar.</p>
+    return <p className="text-sm text-gray-700">{t('No hay partidos para mostrar.')}</p>
   }
 
   const visibleEntries = entries.slice(0, visibleCount)
@@ -53,7 +55,7 @@ export default function PersonalRecentMatches({
           const played = getEntryPlayer(entry)
           const isOtherTournament = match.tournamentId !== personalTournamentId
           const opponent = getOpponentLabel(match)
-          const detail = opponent ? `vs ${opponent}` : match.type
+          const detail = opponent ? t('vs {{opponent}}', { opponent }) : match.type
           return (
             <li key={match.id} className="flex items-center gap-2">
               <Link
@@ -69,25 +71,28 @@ export default function PersonalRecentMatches({
                   {detail}
                   {isOtherTournament && (
                     <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
-                      {tournamentNames.get(match.tournamentId) ?? 'Otro torneo'}
+                      {tournamentNames.get(match.tournamentId) ?? t('Otro torneo')}
                     </span>
                   )}
                 </span>
-                <span className="text-sm text-gray-700" aria-label={`${played?.goals ?? 0} goles`}>
+                <span className="text-sm text-gray-700" aria-label={t('{{count}} gol', { count: played?.goals ?? 0 })}>
                   {played?.goals ?? 0}⚽
                 </span>
-                <span className="text-sm text-gray-700" aria-label={`Rendimiento ${played?.performance ?? 0}`}>
+                <span
+                  className="text-sm text-gray-700"
+                  aria-label={t('Rendimiento {{performance}}', { performance: played?.performance ?? 0 })}
+                >
                   {played?.performance ?? 0}★
                 </span>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${result.className}`}>
-                  {result.label}
+                  {t(result.label)}
                 </span>
               </Link>
               {!isOtherTournament && (
                 <button
                   type="button"
                   onClick={() => onDeleteMatch(match.id)}
-                  aria-label={`Eliminar partido del ${formatMatchDate(parseMatchDate(match).date)}`}
+                  aria-label={t('Eliminar partido del {{date}}', { date: formatMatchDate(parseMatchDate(match).date) })}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-orange-700 hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/40"
                 >
                   <FiTrash2 aria-hidden />
@@ -98,11 +103,11 @@ export default function PersonalRecentMatches({
         })}
       </ul>
       <p className="mt-3 text-sm text-gray-700" role="status" aria-live="polite">
-        Mostrando {visibleEntries.length} de {entries.length}
+        {t('Mostrando {{shown}} de {{total}}', { shown: visibleEntries.length, total: entries.length })}
       </p>
       {entries.length > visibleCount && (
         <Button variant="secondary" className="mt-2" onClick={onLoadMore}>
-          Ver más partidos
+          {t('Ver más partidos')}
         </Button>
       )}
     </>

@@ -1,6 +1,7 @@
 'use client'
 
 import type { SkillMode } from '@fulbito/types'
+import { useTranslation } from 'react-i18next'
 import type { SortDirection } from '@tanstack/react-table'
 import { colorForSkill } from '@/components/SkillBadge'
 import Arrow from '@/app/shared/Icons/Arrow'
@@ -36,10 +37,11 @@ function getGradient(mode: SkillMode, isAscending: boolean) {
 }
 
 export default function SkillSortHeader({ mode, sortDirection, onSelect }: Props) {
+  const { t } = useTranslation()
   return (
     <span className="inline-flex items-center gap-2">
-      Habilidad
-      <span role="group" aria-label="Ordenar habilidad por" className="inline-flex gap-2">
+      {t('Habilidad')}
+      <span role="group" aria-label={t('Ordenar habilidad por')} className="inline-flex gap-2">
         {OPTIONS.map((option) => {
           const isActive = mode === option.mode && sortDirection !== false
           return (

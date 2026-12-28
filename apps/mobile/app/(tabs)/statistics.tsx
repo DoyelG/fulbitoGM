@@ -24,10 +24,12 @@ import { usePlayersData } from '@/hooks/use-players-data'
 import { usePlayerStatistics } from '@/hooks/use-player-statistics'
 import { useAppTheme } from '@/hooks/use-theme'
 import { StatFilters } from '@/components/statistics/stat-filters'
+import { useTranslation } from 'react-i18next'
 
 type StatsView = 'ranking' | 'awards'
 
 export default function StatisticsScreen() {
+  const { t } = useTranslation()
   const router = useRouter()
   const navigation = useNavigation()
   const { colors } = useAppTheme()
@@ -40,8 +42,10 @@ export default function StatisticsScreen() {
   const filteredMatches = useMemo(() => filterMatches(matches, filters), [matches, filters])
   const matchYears = useMemo(() => getMatchYears(onlyFinalMatches(matches)), [matches])
 
-  const { activeTab, setActiveTab, sortedStats, inactiveIds, activeStats, inactiveStats } =
-    usePlayerStatistics(players, filteredMatches)
+  const { activeTab, setActiveTab, sortedStats, inactiveIds, activeStats, inactiveStats } = usePlayerStatistics(
+    players,
+    filteredMatches,
+  )
   const {
     selection,
     isHallOfFame,
@@ -63,16 +67,16 @@ export default function StatisticsScreen() {
 
   const emptyMessage =
     statusFilter === 'active'
-      ? 'No hay estadísticas de jugadores activos.'
+      ? t('No hay estadísticas de jugadores activos.')
       : statusFilter === 'inactive'
-        ? 'No hay estadísticas de jugadores inactivos.'
-        : 'Todavía no hay partidos jugados.'
+        ? t('No hay estadísticas de jugadores inactivos.')
+        : t('Todavía no hay partidos jugados.')
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: 'Estadísticas',
+      title: t('Estadísticas'),
     })
-  }, [navigation])
+  }, [navigation, t])
 
   const header = useMemo(
     () => (
@@ -84,9 +88,10 @@ export default function StatisticsScreen() {
               <Pressable
                 key={key}
                 onPress={() => setView(key)}
-                style={[styles.viewTab, { borderColor: selected ? selectedViewColor : colors.chipBorder }]}>
+                style={[styles.viewTab, { borderColor: selected ? selectedViewColor : colors.chipBorder }]}
+              >
                 <ThemedText style={[styles.viewTabText, { color: selected ? selectedViewColor : colors.muted }]}>
-                  {key === 'ranking' ? 'RANKING' : 'PREMIOS'}
+                  {key === 'ranking' ? t('RANKING') : t('PREMIOS')}
                 </ThemedText>
               </Pressable>
             )
@@ -112,11 +117,14 @@ export default function StatisticsScreen() {
             onPress={() => setYearPickerOpen(true)}
             hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={isHallOfFame ? 'Hall of Fame' : `Temporada ${selection}`}
-            accessibilityHint="Abre la lista de temporadas para elegir otra"
-            style={[styles.yearBadge, { backgroundColor: colors.secondary }]}>
+            accessibilityLabel={isHallOfFame ? 'Hall of Fame' : t('Temporada {{season}}', { season: selection })}
+            accessibilityHint={t('Abre la lista de temporadas para elegir otra')}
+            style={[styles.yearBadge, { backgroundColor: colors.secondary }]}
+          >
             <ThemedText style={styles.yearBadgeText}>
-              {isHallOfFame ? '🏆 HALL OF FAME ▾' : `TEMPORADA ${selection} ▾`}
+              {isHallOfFame
+                ? '🏆 HALL OF FAME ▾'
+                : `${t('Temporada {{season}}', { season: selection }).toUpperCase()} ▾`}
             </ThemedText>
           </Pressable>
         )}
@@ -135,6 +143,7 @@ export default function StatisticsScreen() {
       isHallOfFame,
       filters,
       matchYears,
+      t,
     ],
   )
 
@@ -143,9 +152,7 @@ export default function StatisticsScreen() {
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={[]}>
         <ThemedView style={styles.screen}>
           {header}
-          <ThemedText style={[styles.stateText, { color: colors.muted }]}>
-            Cargando estadísticas...
-          </ThemedText>
+          <ThemedText style={[styles.stateText, { color: colors.muted }]}>{t('Cargando estadísticas...')}</ThemedText>
         </ThemedView>
       </SafeAreaView>
     )
@@ -158,7 +165,7 @@ export default function StatisticsScreen() {
           {header}
           <ThemedText style={styles.errorText}>{error}</ThemedText>
           <ThemedText onPress={() => void reload()} style={[styles.retryText, { color: colors.primaryText }]}>
-            Reintentar
+            {t('Reintentar')}
           </ThemedText>
         </ThemedView>
       </SafeAreaView>
@@ -195,15 +202,11 @@ export default function StatisticsScreen() {
           ListHeaderComponent={header}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <EmptyState icon="bar-chart-2" title="Sin estadísticas" description={emptyMessage} />
+              <EmptyState icon="bar-chart-2" title={t('Sin estadísticas')} description={emptyMessage} />
             </View>
           }
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void refresh()}
-              tintColor={colors.primaryText}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primaryText} />
           }
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           contentContainerStyle={filteredStats.length === 0 ? styles.emptyContent : styles.content}

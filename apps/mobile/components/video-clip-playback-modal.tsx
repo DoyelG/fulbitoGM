@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { styles } from './video-clip-playback-modal.styles'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   url: string | null
@@ -12,7 +13,8 @@ type Props = {
 }
 
 export function VideoClipPlaybackModal({ url, onClose }: Props) {
-  const player = useVideoPlayer(url ?? '', p => {
+  const { t } = useTranslation()
+  const player = useVideoPlayer(url ?? '', (p) => {
     p.loop = false
   })
 
@@ -23,7 +25,8 @@ export function VideoClipPlaybackModal({ url, onClose }: Props) {
           onPress={onClose}
           style={styles.closeBtn}
           accessibilityRole="button"
-          accessibilityLabel="Cerrar reproductor">
+          accessibilityLabel={t('Cerrar reproductor')}
+        >
           <MaterialIcons name="close" size={28} color={ContrastColors.onColor} />
         </Pressable>
         {url && <VideoView player={player} style={styles.videoView} nativeControls />}

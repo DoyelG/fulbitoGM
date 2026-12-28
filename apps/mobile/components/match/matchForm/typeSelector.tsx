@@ -6,6 +6,7 @@ import { ContrastColors, PrimaryColors } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { FormLabel } from './formLabel'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   value: MatchType
@@ -13,11 +14,12 @@ type Props = {
 }
 
 export function TypeSelector({ value, onChange }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
 
   return (
     <>
-      <FormLabel text="Modo de partido" />
+      <FormLabel text={t('Modo de partido')} />
       <View style={styles.row}>
         {MATCH_TYPES.map((type) => {
           const active = type === value

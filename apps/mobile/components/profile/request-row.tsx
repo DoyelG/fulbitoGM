@@ -6,6 +6,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 import { ProfileButton } from './profile-button'
 import { formStyles } from './profile-form.styles'
 import { styles } from './request-row.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   title: string
@@ -17,13 +18,13 @@ type Props = {
   onCancel: () => void
 }
 
-const statusLabels: Record<TournamentPlayerRequestStatus, string> = {
-  pending: 'Pendiente de aprobación',
-  rejected: 'Solicitud rechazada',
-}
-
 export function RequestRow({ title, description, status, detail, isSending, onRequest, onCancel }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
+  const statusLabels: Record<TournamentPlayerRequestStatus, string> = {
+    pending: t('Pendiente de aprobación'),
+    rejected: t('Solicitud rechazada'),
+  }
   const badgeColors = {
     pending: { background: colors.primarySoft, text: colors.warning },
     rejected: { background: colors.dangerBg, text: colors.danger },
@@ -42,14 +43,14 @@ export function RequestRow({ title, description, status, detail, isSending, onRe
       <View style={formStyles.actions}>
         {status === 'pending' ? (
           <ProfileButton
-            label="Cancelar solicitud"
+            label={t('Cancelar solicitud')}
             variant="dangerousSecondary"
             onPress={onCancel}
             disabled={isSending}
           />
         ) : (
           <ProfileButton
-            label={status === 'rejected' ? 'Solicitar de nuevo' : 'Solicitar'}
+            label={status === 'rejected' ? t('Solicitar de nuevo') : t('Solicitar')}
             onPress={onRequest}
             disabled={isSending}
           />

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import GoldSpinner from '@/components/GoldSpinner'
 import Modal from '@/components/Modal'
@@ -14,19 +15,20 @@ type Props = {
 }
 
 function ExpandedPhoto({ src, name }: { src: string; name: string }) {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
 
   return (
     <div className="relative h-[min(50vh,420px)] w-full overflow-hidden rounded-xl bg-gray-50">
-      {status === 'loading' && <GoldSpinner label={`Cargando foto de ${name}`} />}
+      {status === 'loading' && <GoldSpinner label={t('Cargando foto de {{name}}', { name })} />}
       {status === 'error' ? (
         <p role="alert" className="absolute inset-0 grid place-items-center text-sm text-gray-700">
-          No se pudo cargar la foto.
+          {t('No se pudo cargar la foto.')}
         </p>
       ) : (
         <Image
           src={src}
-          alt={`Foto de ${name}`}
+          alt={t('Foto de {{name}}', { name })}
           fill
           sizes="512px"
           onLoad={() => setStatus('loaded')}

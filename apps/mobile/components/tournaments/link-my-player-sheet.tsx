@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 
 import { BottomSheet } from '@/components/match/matchForm/bottomSheet'
 import LinkPlayerFlow, {
-  linkPlayerStepTitles,
+  getLinkPlayerStepTitles,
   type LinkPlayerStep,
 } from '@/components/players/link-player/link-player-flow'
 import { useTournaments } from '@/contexts/TournamentContext'
@@ -13,6 +13,7 @@ import { useTournamentLinkPlayerActions } from '@/hooks/use-tournament-link-play
 import { dismissPrompt, linkPlayerPromptKey } from '@/lib/dismissed-prompts'
 
 import { AssignPlayerSheet } from './assign-player-sheet'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   user: AppUser
@@ -21,6 +22,7 @@ type Props = {
 }
 
 function RequestPlayerSheet({ user, item, onClose }: Props) {
+  const { t } = useTranslation()
   const tournamentId = item.tournament.id
   const actions = useTournamentLinkPlayerActions(user, tournamentId)
   const [step, setStep] = useState<LinkPlayerStep | null>(null)
@@ -44,9 +46,9 @@ function RequestPlayerSheet({ user, item, onClose }: Props) {
   return (
     <BottomSheet
       visible
-      title={linkPlayerStepTitles[step]}
+      title={getLinkPlayerStepTitles(t)[step]}
       hideTitle={step === 'sent' || step === 'linked' || step === 'revert'}
-      closeLabel="Cerrar"
+      closeLabel={t('Cerrar')}
       onConfirm={onClose}
     >
       <LinkPlayerFlow
@@ -63,6 +65,7 @@ function RequestPlayerSheet({ user, item, onClose }: Props) {
 }
 
 function SelfAssignSheet({ item, onClose }: Omit<Props, 'user'>) {
+  const { t } = useTranslation()
   const { assignMyPlayer } = useTournaments()
   const tournamentId = item.tournament.id
   const [players, setPlayers] = useState<Player[] | null>(null)
@@ -88,8 +91,8 @@ function SelfAssignSheet({ item, onClose }: Omit<Props, 'user'>) {
 
   return (
     <AssignPlayerSheet
-      title="Elegir mi jugador"
-      description="Elegí tu jugador en este torneo."
+      title={t('Elegir mi jugador')}
+      description={t('Elegí tu jugador en este torneo.')}
       players={players ?? []}
       currentPlayerId={item.membership.playerId}
       isLoading={players === null}

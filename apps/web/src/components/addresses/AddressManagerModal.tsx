@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { FiEdit2, FiTrash2 } from 'react-icons/fi'
 import { PlusIcon } from '@heroicons/react/24/outline'
 import type { Address } from '@fulbito/types'
@@ -27,6 +28,7 @@ const TITLES: Record<View['kind'], string> = {
 }
 
 export default function AddressManagerModal({ open, onClose, onAddressUpdated, onAddressDeleted }: Props) {
+  const { t } = useTranslation()
   const { addresses, addAddress, editAddress, removeAddress } = useAddressStore()
   const [view, setView] = useState<View>({ kind: 'list' })
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +52,7 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
       await addAddress(data)
       backToList()
     } catch {
-      setError('No se pudo guardar la cancha.')
+      setError(t('No se pudo guardar la cancha.'))
     }
   }
 
@@ -60,7 +62,7 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
       onAddressUpdated(await editAddress(id, data))
       backToList()
     } catch {
-      setError('No se pudieron guardar los cambios.')
+      setError(t('No se pudieron guardar los cambios.'))
     }
   }
 
@@ -71,14 +73,14 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
       await removeAddress(toDelete.id)
       onAddressDeleted(toDelete.id)
     } catch {
-      setError('No se pudo eliminar la cancha.')
+      setError(t('No se pudo eliminar la cancha.'))
     } finally {
       setToDelete(null)
     }
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title={TITLES[view.kind]}>
+    <Modal open={open} onClose={handleClose} title={t(TITLES[view.kind])}>
       {error && (
         <p role="alert" className="mb-3 text-sm text-orange-700">
           {error}
@@ -86,13 +88,13 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
       )}
 
       {view.kind === 'create' && (
-        <AddressForm submitLabel="Guardar cancha" onCancel={backToList} onSubmit={handleCreate} />
+        <AddressForm submitLabel={t('Guardar cancha')} onCancel={backToList} onSubmit={handleCreate} />
       )}
 
       {view.kind === 'edit' && (
         <AddressForm
           initial={{ name: view.address.name, street: view.address.street }}
-          submitLabel="Guardar cambios"
+          submitLabel={t('Guardar cambios')}
           onCancel={backToList}
           onSubmit={(data) => handleEdit(view.address.id, data)}
         />
@@ -104,16 +106,16 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
             <table className="min-w-full table-auto">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Nombre</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">Dirección</th>
-                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Acciones</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">{t('Nombre')}</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold text-gray-700">{t('Dirección')}</th>
+                  <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">{t('Acciones')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {addresses.length === 0 ? (
                   <tr>
                     <td colSpan={3} className="px-4 py-8 text-center text-gray-600">
-                      Todavía no hay canchas cargadas.
+                      {t('Todavía no hay canchas cargadas.')}
                     </td>
                   </tr>
                 ) : (
@@ -122,16 +124,16 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
                       key={address.id}
                       actions={[
                         {
-                          icon: <FiEdit2 size={16} aria-label={`Editar ${address.name}`} />,
+                          icon: <FiEdit2 size={16} aria-label={t('Editar {{name}}', { name: address.name })} />,
                           variant: 'primary',
                           onClick: () => goTo({ kind: 'edit', address }),
-                          tooltip: 'Editar',
+                          tooltip: t('Editar'),
                         },
                         {
-                          icon: <FiTrash2 size={16} aria-label={`Eliminar ${address.name}`} />,
+                          icon: <FiTrash2 size={16} aria-label={t('Eliminar {{name}}', { name: address.name })} />,
                           variant: 'danger',
                           onClick: () => setToDelete(address),
-                          tooltip: 'Eliminar',
+                          tooltip: t('Eliminar'),
                         },
                       ]}
                     >
@@ -147,25 +149,28 @@ export default function AddressManagerModal({ open, onClose, onAddressUpdated, o
           <div className="mt-4 flex justify-between gap-3">
             <Button variant="secondary" onClick={() => goTo({ kind: 'create' })}>
               <PlusIcon aria-hidden="true" className="size-4" />
-              Agregar cancha
+              {t('Agregar cancha')}
             </Button>
-            <Button onClick={handleClose}>Listo</Button>
+            <Button onClick={handleClose}>{t('Listo')}</Button>
           </div>
         </div>
       )}
 
       <ConfirmModal
-        title="Confirmar eliminación"
+        title={t('Confirmar eliminación')}
         open={toDelete !== null}
         onClose={() => setToDelete(null)}
         onConfirm={handleConfirmDelete}
         icon={FiTrash2}
         tone="danger"
-        confirmLabel="Eliminar"
+        confirmLabel={t('Eliminar')}
       >
         <p>
-          ¿Estás seguro de que querés eliminar &quot;<span className="font-medium text-gray-900">{toDelete?.name}</span>
-          &quot;? Los partidos ya guardados no se modifican.
+          <Trans
+            i18nKey="¿Estás seguro de que querés eliminar <strong>{{name}}</strong>? Los partidos ya guardados no se modifican."
+            values={{ name: toDelete?.name ?? '' }}
+            components={{ strong: <span className="font-medium text-gray-900" /> }}
+          />
         </p>
       </ConfirmModal>
     </Modal>

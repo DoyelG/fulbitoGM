@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FiUser } from 'react-icons/fi'
 import EmptyState from '@/components/EmptyState'
 import { isPersonalTournament } from '@fulbito/utils'
@@ -20,6 +21,7 @@ import ProfileHeader from './ProfileHeader'
 import ProfileCommentsPanel from './ProfileCommentsPanel'
 
 export default function ProfileClient() {
+  const { t } = useTranslation()
   const { user, isAdmin } = useFirebaseAuth()
   const activeTournament = useTournamentStore(selectActiveTournament)
   const myTournaments = useTournamentStore((state) => state.myTournaments)
@@ -42,16 +44,16 @@ export default function ProfileClient() {
       <div className="mx-auto max-w-3xl px-4 py-8">
         <EmptyState
           icon={FiUser}
-          title="Iniciá sesión"
-          description="Necesitás una cuenta para ver tu perfil."
-          action={{ label: 'Iniciar sesión', href: '/login' }}
+          title={t('Iniciá sesión')}
+          description={t('Necesitás una cuenta para ver tu perfil.')}
+          action={{ label: t('Iniciar sesión'), href: '/login' }}
         />
       </div>
     )
   }
 
   const tournamentCount = myTournaments.length
-  const badges = [tournamentCount === 1 ? '1 torneo' : `${tournamentCount} torneos`, ...(isAdmin ? ['Superadmin'] : [])]
+  const badges = [t('{{count}} torneo', { count: tournamentCount }), ...(isAdmin ? [t('Superadmin')] : [])]
 
   return (
     <div
@@ -69,7 +71,7 @@ export default function ProfileClient() {
       </div>
       {activeTournament && !isPersonal && (
         <aside
-          aria-label={`Comentarios de ${activeTournament.tournament.name}`}
+          aria-label={t('Comentarios de {{name}}', { name: activeTournament.tournament.name })}
           className="mt-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:flex lg:flex-col"
         >
           <ProfileCommentsPanel key={activeTournament.tournament.id} item={activeTournament} user={user} />
@@ -78,10 +80,10 @@ export default function ProfileClient() {
       <div className={`mt-6 min-w-0 space-y-6 lg:col-start-1 ${isPersonal ? '' : 'lg:mt-0'}`}>
         {activeTournament &&
           (isPersonal ? (
-            <h2 className="text-lg font-extrabold text-gray-900">Tu historia personal</h2>
+            <h2 className="text-lg font-extrabold text-gray-900">{t('Tu historia personal')}</h2>
           ) : (
             <h2 className="pt-2 text-sm font-semibold uppercase tracking-wide text-gray-700">
-              En {activeTournament.tournament.name}
+              {t('En {{tournamentName}}', { tournamentName: activeTournament.tournament.name })}
             </h2>
           ))}
         {player && (

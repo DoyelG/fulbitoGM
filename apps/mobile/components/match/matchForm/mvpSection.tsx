@@ -7,6 +7,7 @@ import { BottomSheet } from './bottomSheet'
 import { FormLabel } from './formLabel'
 import { fieldStyles, sheetStyles } from './sharedStyles'
 import type { RecordingPlayer } from './types'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   teamA: RecordingPlayer[]
@@ -20,6 +21,7 @@ type Props = {
 }
 
 export function MvpSection({ teamA, teamB, mvpId, onChange, goalsA, goalsB, perfA, perfB }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [open, setOpen] = useState(false)
 
@@ -37,27 +39,24 @@ export function MvpSection({ teamA, teamB, mvpId, onChange, goalsA, goalsB, perf
     return best
   }, null)?.id
 
-  const mvpName = mvpId ? (current.find((p) => p.id === mvpId)?.name ?? '—') : 'Sin MVP'
+  const mvpName = mvpId ? (current.find((p) => p.id === mvpId)?.name ?? '—') : t('Sin MVP')
 
   return (
     <>
-      <FormLabel text="MVP del partido" />
+      <FormLabel text={t('MVP del partido')} />
       <TouchableOpacity
         onPress={() => setOpen(true)}
         disabled={empty}
         accessibilityRole="button"
-        accessibilityLabel="Elegir MVP del partido"
-        style={[
-          fieldStyles.inputBtn,
-          { borderColor: colors.border, borderRadius: radii.sm, opacity: empty ? 0.5 : 1 },
-        ]}
+        accessibilityLabel={t('Elegir MVP del partido')}
+        style={[fieldStyles.inputBtn, { borderColor: colors.border, borderRadius: radii.sm, opacity: empty ? 0.5 : 1 }]}
       >
         <Text style={[fieldStyles.inputBtnText, { color: colors.text }]}>
-          🏆 {empty ? 'Armá los equipos primero' : mvpName}
+          🏆 {empty ? t('Armá los equipos primero') : mvpName}
         </Text>
       </TouchableOpacity>
 
-      <BottomSheet visible={open} title="MVP del partido" closeLabel="Listo" onConfirm={() => setOpen(false)}>
+      <BottomSheet visible={open} title={t('MVP del partido')} closeLabel={t('Listo')} onConfirm={() => setOpen(false)}>
         <ScrollView style={sheetStyles.scrollTall}>
           <TouchableOpacity
             onPress={() => {
@@ -70,7 +69,7 @@ export function MvpSection({ teamA, teamB, mvpId, onChange, goalsA, goalsB, perf
               mvpId === null && { backgroundColor: colors.primarySoft },
             ]}
           >
-            <Text style={[sheetStyles.optionText, { color: colors.text }]}>Sin MVP</Text>
+            <Text style={[sheetStyles.optionText, { color: colors.text }]}>{t('Sin MVP')}</Text>
           </TouchableOpacity>
           {current.map((p) => {
             const { goals, perf } = statsFor(p.id)
@@ -90,7 +89,7 @@ export function MvpSection({ teamA, teamB, mvpId, onChange, goalsA, goalsB, perf
               >
                 <Text style={[sheetStyles.optionText, { color: colors.text }]}>
                   {p.name}
-                  {suggested ? ' · sugerido' : ''}
+                  {suggested ? ` · ${t('sugerido')}` : ''}
                 </Text>
                 <Text style={[sheetStyles.optionText, { color: colors.muted }]}>
                   ⚽ {goals} · ★ {perf}

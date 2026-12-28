@@ -5,6 +5,7 @@ import { PrimaryColors } from '@/constants/theme'
 import GradientHeader from '@/components/ui/gradient-header/gradient-header'
 
 import { styles } from './requests-header.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   pendingCount: number
@@ -12,8 +13,9 @@ type Props = {
 }
 
 export function RequestsHeader({ pendingCount, tournamentName }: Props) {
+  const { t } = useTranslation()
   const status =
-    pendingCount === 0 ? 'Estás al día' : `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`
+    pendingCount === 0 ? t('Estás al día') : `${pendingCount} ${pendingCount === 1 ? 'pendiente' : 'pendientes'}`
   const subtitle = tournamentName ? `${status} · ${tournamentName}` : status
 
   return (
@@ -23,7 +25,7 @@ export function RequestsHeader({ pendingCount, tournamentName }: Props) {
           <Feather name="inbox" size={28} color={PrimaryColors.onPrimary} />
         </View>
       }
-      title="Solicitudes"
+      title={t('Solicitudes')}
       subtitle={subtitle}
     />
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { usePlayerStore, Player } from '@/store/usePlayerStore'
 import { useMatchStore } from '@/store/useMatchStore'
 import { type PlayerInfo, type TeamResult } from '@/lib/teamUtils'
@@ -19,6 +20,7 @@ import type { DraftForm } from './draftForm'
 export type Step = 1 | 2 | 3
 
 export default function MatchClient({ players: initialPlayers }: { players: Player[] }) {
+  const { t } = useTranslation()
   const { players, hydratePlayers, resetAndReload } = usePlayerStore()
   const { initLoad: initMatchesLoad, resetAndReload: resetMatches } = useMatchStore()
   const [currentStep, setCurrentStep] = useState<Step>(1)
@@ -210,12 +212,12 @@ export default function MatchClient({ players: initialPlayers }: { players: Play
         actions={
           stepHistory.length > 0 && (
             <Button variant="secondary" onClick={goBack}>
-              Volver
+              {t('Volver')}
             </Button>
           )
         }
       >
-        Preparar partido
+        {t('Preparar partido')}
       </PageTitle>
 
       <div className="sticky top-0 z-10 bg-gray-50 sm:pt-4">

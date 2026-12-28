@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ChartBarIcon, ClockIcon, RectangleStackIcon, TrophyIcon, UserGroupIcon } from '@heroicons/react/24/outline'
+import { getServerI18n } from '@/lib/i18n/server'
 
 const LINKS = [
   { href: '/tournaments', label: 'Mis torneos', Icon: RectangleStackIcon },
@@ -9,9 +10,11 @@ const LINKS = [
   { href: '/awards', label: 'Premios', Icon: TrophyIcon },
 ]
 
-export default function QuickLinks() {
+export default async function QuickLinks() {
+  const { t } = await getServerI18n()
+
   return (
-    <nav aria-label="Accesos rápidos">
+    <nav aria-label={t('Accesos rápidos')}>
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {LINKS.map(({ href, label, Icon }) => (
           <li key={href}>
@@ -22,7 +25,7 @@ export default function QuickLinks() {
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                 <Icon aria-hidden className="h-5 w-5" />
               </span>
-              {label}
+              {t(label)}
             </Link>
           </li>
         ))}

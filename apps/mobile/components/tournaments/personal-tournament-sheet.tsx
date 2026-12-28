@@ -7,6 +7,7 @@ import { formStyles } from '@/components/profile/profile-form.styles'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { sheetFormStyles } from './sheet-form.styles'
+import { useTranslation } from 'react-i18next'
 
 const NAME_MAX_LENGTH = 50
 
@@ -16,6 +17,7 @@ type Props = {
 }
 
 export function PersonalTournamentSheet({ onSubmit, onClose }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [name, setName] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -28,29 +30,30 @@ export function PersonalTournamentSheet({ onSubmit, onClose }: Props) {
     try {
       await onSubmit(trimmedName)
     } catch {
-      setError('No se pudo crear tu historia personal. Intentá de nuevo.')
+      setError(t('No se pudo crear tu historia personal. Intentá de nuevo.'))
       setIsSubmitting(false)
     }
   }
 
   return (
-    <BottomSheet visible title="Crear mi historia personal" closeLabel="Cerrar" onConfirm={onClose}>
+    <BottomSheet visible title={t('Crear mi historia personal')} closeLabel={t('Cerrar')} onConfirm={onClose}>
       <ScrollView
         style={sheetFormStyles.scroll}
         contentContainerStyle={sheetFormStyles.content}
         keyboardShouldPersistTaps="handled"
       >
         <Text style={[sheetFormStyles.text, { color: colors.text }]}>
-          Es un torneo solo para vos: cargás tus propios partidos, goles y clips, y seguís tu objetivo de Mundial. Podés
-          tener una sola.
+          {t(
+            'Es un torneo solo para vos: cargás tus propios partidos, goles y clips, y seguís tu objetivo de Mundial. Podés tener una sola.',
+          )}
         </Text>
         <View>
-          <Text style={[formStyles.label, { color: colors.muted }]}>Tu nombre de jugador</Text>
+          <Text style={[formStyles.label, { color: colors.muted }]}>{t('Tu nombre de jugador')}</Text>
           <TextInput
             value={name}
             onChangeText={setName}
             maxLength={NAME_MAX_LENGTH}
-            accessibilityLabel="Tu nombre de jugador"
+            accessibilityLabel={t('Tu nombre de jugador')}
             placeholderTextColor={colors.muted}
             style={[
               formStyles.input,
@@ -64,9 +67,9 @@ export function PersonalTournamentSheet({ onSubmit, onClose }: Props) {
           </Text>
         )}
         <View style={sheetFormStyles.actions}>
-          <ProfileButton label="Cancelar" variant="secondary" onPress={onClose} disabled={isSubmitting} />
+          <ProfileButton label={t('Cancelar')} variant="secondary" onPress={onClose} disabled={isSubmitting} />
           <ProfileButton
-            label={isSubmitting ? 'Creando...' : 'Crear mi historia'}
+            label={isSubmitting ? t('Creando...') : t('Crear mi historia')}
             onPress={() => void handleSubmit()}
             disabled={!trimmedName || isSubmitting}
           />

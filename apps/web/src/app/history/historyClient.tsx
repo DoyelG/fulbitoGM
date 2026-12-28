@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
@@ -49,9 +50,9 @@ import { FiCheckCircle, FiEdit2, FiEye, FiTrash2, FiVideo } from 'react-icons/fi
 import Chevron from '../shared/Icons/Chevron'
 import WidgetError from '@/components/home/WidgetError'
 import CopyMatchImageButton from '@/components/tournaments/detail/CopyMatchImageButton'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { buildMatchImageData } from '@/lib/match-image-data'
 import { useTournamentStore } from '@/store/useTournamentStore'
-
 
 type RecordingPlayer = { id: string; name: string }
 
@@ -70,6 +71,8 @@ const MATCH_DELETE_CLASS = `${MATCH_ACTION_SHAPE} bg-secondary/10 text-orange-70
 
 export default function HistoryClient() {
   const router = useRouter()
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const { user } = useFirebaseAuth()
   const canManage = useCanManageTournament()
   const { addMatch, updateMatch, deleteMatch, matches: storeMatches, matchesInit } = useMatchStore()
@@ -115,12 +118,12 @@ export default function HistoryClient() {
   const viewPlaybackClip = viewPlaybackClipId ? (viewClips.find((c) => c.id === viewPlaybackClipId) ?? null) : null
 
   const handleViewDelete = async (clipId: string) => {
-    if (!window.confirm('¿Eliminar este clip?')) return
+    if (!window.confirm(t('¿Eliminar este clip?'))) return
     setViewDeleteError(null)
     try {
       await deleteVideoClip(clipId)
     } catch (err) {
-      setViewDeleteError(err instanceof Error ? err.message : 'No se pudo eliminar el clip.')
+      setViewDeleteError(err instanceof Error ? err.message : t('No se pudo eliminar el clip.'))
     }
   }
 
@@ -135,7 +138,7 @@ export default function HistoryClient() {
       await addVideoClip(data, file)
       setVideoUploadMatch(null)
     } catch (err) {
-      setVideoUploadError(err instanceof Error ? err.message : 'No se pudo subir el clip.')
+      setVideoUploadError(err instanceof Error ? err.message : t('No se pudo subir el clip.'))
       throw err
     }
   }
@@ -182,7 +185,7 @@ export default function HistoryClient() {
     try {
       await deleteMatch(selectedMatchId as string)
     } catch {
-      alert('Error al eliminar el partido')
+      alert(t('Error al eliminar el partido'))
     } finally {
       setShowModal(false)
     }
@@ -191,10 +194,10 @@ export default function HistoryClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-between items-center mb-5">
-        <h1 className="text-3xl font-bold">Historial de partidos</h1>
+        <h1 className="text-3xl font-bold">{t('Historial de partidos')}</h1>
         {canManage && (
           <Button type="button" onClick={() => setOpen({ mode: 'create' })}>
-            Cargar partido
+            {t('Cargar partido')}
           </Button>
         )}
       </div>
@@ -202,8 +205,8 @@ export default function HistoryClient() {
         <SearchInput
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Buscar por título o jugador..."
-          ariaLabel="Buscar partido por título o jugador"
+          placeholder={t('Buscar por título o jugador...')}
+          ariaLabel={t('Buscar partido por título o jugador')}
           className="flex-1"
         />
         <div className="flex flex-wrap gap-3">
@@ -211,7 +214,7 @@ export default function HistoryClient() {
             htmlFor="history-from"
             className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 md:flex-none"
           >
-            <span className="text-sm text-gray-500">Desde</span>
+            <span className="text-sm text-gray-500">{t('Desde')}</span>
             <input
               id="history-from"
               type="date"
@@ -224,7 +227,7 @@ export default function HistoryClient() {
             htmlFor="history-to"
             className="flex min-w-48 flex-1 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 md:flex-none"
           >
-            <span className="text-sm text-gray-500">Hasta</span>
+            <span className="text-sm text-gray-500">{t('Hasta')}</span>
             <input
               id="history-to"
               type="date"
@@ -241,16 +244,16 @@ export default function HistoryClient() {
                 setToDate('')
               }}
             >
-              Limpiar filtros
+              {t('Limpiar filtros')}
             </Button>
           )}
         </div>
       </div>
       <div className="space-y-4 mb-10">
         {isLoadingMatches ? (
-          <Spinner label="Buscando partidos…" />
+          <Spinner label={t('Buscando partidos…')} />
         ) : filteredMatches.length === 0 ? (
-          <div className="text-black">No se encontraron partidos que coincidan con la búsqueda.</div>
+          <div className="text-black">{t('No se encontraron partidos que coincidan con la búsqueda.')}</div>
         ) : (
           displayedMatches.map((match) => {
             const isDraft = match.status === 'draft'
@@ -264,7 +267,14 @@ export default function HistoryClient() {
                   <div>
                     <Link
                       href={`/history/${match.id}`}
-                      aria-label={`Ver partido${match.name ? ` ${match.name}` : ''} del ${formatMatchDate(matchDay)}`}
+                      aria-label={
+                        match.name
+                          ? t('Ver partido {{name}} del {{date}}', {
+                              name: match.name,
+                              date: formatMatchDate(matchDay),
+                            })
+                          : t('Ver partido del {{date}}', { date: formatMatchDate(matchDay) })
+                      }
                       className="rounded after:absolute after:inset-0 after:rounded-lg after:content-[''] focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary"
                     >
                       {match.name && (
@@ -282,12 +292,12 @@ export default function HistoryClient() {
                     </span>
                     {isDraft && (
                       <span className="ml-2 inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-2 py-0.5 rounded">
-                        Borrador
+                        {t('Borrador')}
                       </span>
                     )}
                     {match.isFriendly && (
                       <span className="ml-2 inline-block bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded">
-                        Amistoso
+                        {t('Amistoso')}
                       </span>
                     )}
                   </div>
@@ -297,10 +307,10 @@ export default function HistoryClient() {
                         type="button"
                         className={`${MATCH_COMPLETE_CLASS} relative z-10 shrink-0`}
                         onClick={() => setOpen({ mode: 'edit', match })}
-                        aria-label="Completar resultado"
+                        aria-label={t('Completar resultado')}
                       >
                         <FiCheckCircle className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
-                        <span className="hidden sm:inline">Completar resultado</span>
+                        <span className="hidden sm:inline">{t('Completar resultado')}</span>
                       </button>
                     )
                   ) : (
@@ -321,7 +331,7 @@ export default function HistoryClient() {
                             : 'bg-gray-50'
                     } rounded p-2`}
                   >
-                    <h4 className="text-center font-semibold mb-2 text-sm">Equipo A</h4>
+                    <h4 className="text-center font-semibold mb-2 text-sm">{t('Equipo A')}</h4>
                     {match.teamA.map((player: Match['teamA'][number]) => (
                       <div
                         key={player.id}
@@ -330,7 +340,7 @@ export default function HistoryClient() {
                         <span className="text-sm truncate">{player.name}</span>
                         <span className="flex items-center gap-1.5 text-xs text-gray-500 shrink-0">
                           {match.goalkeeperIds?.includes(player.id) && (
-                            <span aria-label="Arquero" role="img">
+                            <span aria-label={t('Arquero')} role="img">
                               🧤
                             </span>
                           )}
@@ -360,7 +370,7 @@ export default function HistoryClient() {
                     } rounded p-2`}
                   >
                     <h4 className="text-center font-semibold mb-2 text-sm">
-                      {getOpponentLabel(match) ?? 'Equipo B'}
+                      {getOpponentLabel(match) ?? t('Equipo B')}
                     </h4>
                     {match.teamB.map((player: Match['teamB'][number]) => (
                       <div
@@ -370,7 +380,7 @@ export default function HistoryClient() {
                         <span className="text-sm truncate">{player.name}</span>
                         <span className="flex items-center gap-1.5 text-xs text-gray-500 shrink-0">
                           {match.goalkeeperIds?.includes(player.id) && (
-                            <span aria-label="Arquero" role="img">
+                            <span aria-label={t('Arquero')} role="img">
                               🧤
                             </span>
                           )}
@@ -395,13 +405,13 @@ export default function HistoryClient() {
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-1 text-sm">
                       {match.location?.name && (
                         <div className="min-w-0">
-                          <span className="text-gray-700">Ubicación:</span>{' '}
+                          <span className="text-gray-700">{t('Ubicación:')}</span>{' '}
                           <MatchLocationLink location={match.location} />
                         </div>
                       )}
                       {match.shirtsResponsibleId && (
                         <div className="flex min-w-0 items-center gap-1">
-                          <span className="text-gray-700">Lava:</span>
+                          <span className="text-gray-700">{t('Lava:')}</span>
                           <span className="truncate font-medium">
                             {storePlayers.find((player) => player.id === match.shirtsResponsibleId)?.name ?? '—'}
                           </span>
@@ -412,19 +422,27 @@ export default function HistoryClient() {
                       <Link
                         href={`/history/${match.id}`}
                         className={MATCH_ACTION_CLASS}
-                        aria-label={`Ver detalle del partido${match.name ? `: ${match.name}` : ''}`}
+                        aria-label={
+                          match.name
+                            ? t('Ver detalle del partido: {{name}}', { name: match.name })
+                            : t('Ver detalle del partido')
+                        }
                       >
                         <FiEye className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
-                        <span className="hidden sm:inline">Ver detalle</span>
+                        <span className="hidden sm:inline">{t('Ver detalle')}</span>
                       </Link>
                       <button
                         type="button"
                         className={MATCH_ACTION_CLASS}
                         onClick={() => setViewClipsMatch(match)}
-                        aria-label={`Ver clips del partido${match.name ? `: ${match.name}` : ''}`}
+                        aria-label={
+                          match.name
+                            ? t('Ver clips del partido: {{name}}', { name: match.name })
+                            : t('Ver clips del partido')
+                        }
                       >
                         <FiVideo className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
-                        <span className="hidden sm:inline">Clips</span>
+                        <span className="hidden sm:inline">{t('Clips')}</span>
                         {videoClips.filter((clip) => clip.matchId === match.id).length > 0 && (
                           <span className="absolute -right-1 -top-1 rounded-full bg-primary-dark px-1.5 text-xs text-white sm:static">
                             {videoClips.filter((clip) => clip.matchId === match.id).length}
@@ -435,7 +453,7 @@ export default function HistoryClient() {
                         <CopyMatchImageButton
                           variant="action"
                           className={MATCH_ACTION_CLASS}
-                          data={buildMatchImageData(match, playerById, tournamentPhotoUrl)}
+                          data={buildMatchImageData(match, playerById, tournamentPhotoUrl, t, dateLocale)}
                         />
                       )}
                       {canManage && (
@@ -444,19 +462,19 @@ export default function HistoryClient() {
                             type="button"
                             className={MATCH_ACTION_CLASS}
                             onClick={() => setOpen({ mode: 'edit', match })}
-                            aria-label="Editar partido"
+                            aria-label={t('Editar partido')}
                           >
                             <FiEdit2 className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
-                            <span className="hidden sm:inline">Editar</span>
+                            <span className="hidden sm:inline">{t('Editar')}</span>
                           </button>
                           <button
                             type="button"
                             className={MATCH_DELETE_CLASS}
                             onClick={() => handleDelete(match.id)}
-                            aria-label="Eliminar partido"
+                            aria-label={t('Eliminar partido')}
                           >
                             <FiTrash2 className="h-[18px] w-[18px] sm:h-4 sm:w-4" aria-hidden="true" />
-                            <span className="hidden sm:inline">Eliminar</span>
+                            <span className="hidden sm:inline">{t('Eliminar')}</span>
                           </button>
                         </>
                       )}
@@ -468,36 +486,45 @@ export default function HistoryClient() {
           })
         )}
       </div>
-      {hasMore && <InfiniteScrollSentinel sentinelRef={sentinelRef} label="Cargando más partidos…" className="mb-4" />}
+      {hasMore && (
+        <InfiniteScrollSentinel sentinelRef={sentinelRef} label={t('Cargando más partidos…')} className="mb-4" />
+      )}
       {showPagination && !isLoadingMatches && (
         <Pagination
           page={page}
           totalPages={totalPages}
           onPageChange={setPage}
-          label="Paginación del historial"
+          label={t('Paginación del historial')}
           className="mb-10"
         />
       )}
 
       <ConfirmModal
-        title="Confirmar eliminación"
+        title={t('Confirmar eliminación')}
         open={showModal}
         onClose={() => setShowModal(false)}
         onConfirm={handleConfirmDelete}
         icon={FiTrash2}
         tone="danger"
-        confirmLabel="Eliminar"
+        confirmLabel={t('Eliminar')}
       >
         <p>
-          ¿Estás seguro de que querés eliminar al partido:{' '}
-          <span className="font-medium text-gray-900">{selectedMatch?.name}</span>?
+          <Trans
+            i18nKey="¿Estás seguro de que querés eliminar al partido: <strong>{{name}}</strong>?"
+            values={{ name: selectedMatch?.name ?? '' }}
+            components={{ strong: <span className="font-medium text-gray-900" /> }}
+          />
         </p>
       </ConfirmModal>
 
       <Modal
         open={open !== false}
         onClose={() => setOpen(false)}
-        title={open !== false && open.mode === 'edit' ? 'Editar Resultado del Partido' : 'Registrar Resultado del Partido'}
+        title={
+          open !== false && open.mode === 'edit'
+            ? t('Editar Resultado del Partido')
+            : t('Registrar Resultado del Partido')
+        }
         size="large"
       >
         {open !== false && (
@@ -523,7 +550,7 @@ export default function HistoryClient() {
           setVideoUploadMatch(null)
           setVideoUploadError(null)
         }}
-        title="Subir clip"
+        title={t('Subir clip')}
       >
         {videoUploadMatch && (
           <VideoClipUploadForm
@@ -545,13 +572,13 @@ export default function HistoryClient() {
           setViewClipsMatch(null)
           setViewDeleteError(null)
         }}
-        title={`Clips${viewClipsMatch?.name ? `: ${viewClipsMatch.name}` : ''}`}
+        title={viewClipsMatch?.name ? t('Clips: {{name}}', { name: viewClipsMatch.name }) : t('Clips')}
         size="large"
       >
         {canManage && viewClipsMatch && viewClips.length > 0 && (
           <div className="flex justify-end mb-4">
             <button type="button" className={UPLOAD_CLIP_CLASS} onClick={() => openClipUpload(viewClipsMatch)}>
-              + Subir clip
+              {t('+ Subir clip')}
             </button>
           </div>
         )}
@@ -565,29 +592,29 @@ export default function HistoryClient() {
               type="button"
               onClick={() => setViewDeleteError(null)}
               className="ml-3 text-orange-800 hover:text-orange-950 focus:outline-none focus:ring-2 focus:ring-orange-400 rounded"
-              aria-label="Descartar error"
+              aria-label={t('Descartar error')}
             >
               ✕
             </button>
           </div>
         )}
         {videoClipsInit === 'error' ? (
-          <WidgetError message="No se pudieron cargar los clips." onRetry={() => void initVideoClipsLoad()} />
+          <WidgetError message={t('No se pudieron cargar los clips.')} onRetry={() => void initVideoClipsLoad()} />
         ) : viewClips.length === 0 ? (
           videoClipsInit === 'loading' ? (
             <div className="text-gray-800" aria-live="polite">
-              Cargando clips...
+              {t('Cargando clips...')}
             </div>
           ) : (
             <div className="flex flex-col items-center px-4 py-8 text-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <FiVideo className="h-7 w-7" aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-lg font-semibold text-gray-900">Todavía no hay clips</h3>
+              <h3 className="mt-4 text-lg font-semibold text-gray-900">{t('Todavía no hay clips')}</h3>
               <p className="mt-1 max-w-sm text-sm text-gray-700">
                 {canManage
-                  ? 'Subí el primero y que todos vean las mejores jugadas del partido.'
-                  : 'Cuando alguien suba un clip de este partido, lo vas a ver acá.'}
+                  ? t('Subí el primero y que todos vean las mejores jugadas del partido.')
+                  : t('Cuando alguien suba un clip de este partido, lo vas a ver acá.')}
               </p>
               {canManage && viewClipsMatch && (
                 <button
@@ -595,7 +622,7 @@ export default function HistoryClient() {
                   className={`mt-5 ${UPLOAD_CLIP_CLASS}`}
                   onClick={() => openClipUpload(viewClipsMatch)}
                 >
-                  + Subir el primer clip
+                  {t('+ Subir el primer clip')}
                 </button>
               )}
             </div>
@@ -614,12 +641,12 @@ export default function HistoryClient() {
       <Modal
         open={viewPlaybackClip !== null}
         onClose={() => setViewPlaybackClipId(null)}
-        title={viewPlaybackClip?.title || 'Clip'}
+        title={viewPlaybackClip?.title || t('Clip')}
         size="large"
       >
         {viewPlaybackClip && (
           <video controls autoPlay className="w-full max-h-[75vh] rounded" src={viewPlaybackClip.url}>
-            Tu navegador no soporta la reproducción de video.
+            {t('Tu navegador no soporta la reproducción de video.')}
           </video>
         )}
       </Modal>
@@ -638,6 +665,7 @@ export function RecordModal({
   onClose: () => void
   onSave: (match: MatchInput) => void
 }) {
+  const { t } = useTranslation()
   const { players } = usePlayerStore()
   const { matches: allMatches } = useMatchStore()
   const finalMatches = useMemo(() => onlyFinalMatches(allMatches), [allMatches])
@@ -755,7 +783,9 @@ export function RecordModal({
       label={player.name}
       isGoalkeeper={goalkeeperIds.includes(player.id)}
       onClick={() => {
-        const choice = prompt(`Move ${player.name} to:\n1. Unassigned\n2. Team A\n3. Team B\n\nEnter 1, 2, or 3:`)
+        const choice = prompt(
+          t('Move {{name}} to:\n1. Unassigned\n2. Team A\n3. Team B\n\nEnter 1, 2, or 3:', { name: player.name }),
+        )
         if (choice === '1') move(player, 'unassigned')
         if (choice === '2') move(player, 'a')
         if (choice === '3') move(player, 'b')
@@ -814,10 +844,10 @@ export function RecordModal({
     try {
       await onSave(buildPayload(targetStatus))
 
-      alert(targetStatus === 'final' ? 'Partido guardado correctamente!' : 'Borrador actualizado!')
+      alert(targetStatus === 'final' ? t('Partido guardado correctamente!') : t('Borrador actualizado!'))
       onClose()
     } catch {
-      alert('Error al guardar el partido')
+      alert(t('Error al guardar el partido'))
     } finally {
       setIsLoading(false)
     }
@@ -825,384 +855,386 @@ export function RecordModal({
 
   return (
     <div>
-        <div className="grid sm:grid-cols-[auto_auto_auto_1fr_auto] gap-3 mb-3">
-          <TimeField id="match-hour" value={matchHour} onChange={setMatchHour} />
-          <div>
-            <label htmlFor="match-date" className="block text-sm font-medium mb-1">
-              Fecha
-            </label>
-            <input
-              id="match-date"
-              type="date"
-              value={matchDate}
-              onChange={(event) => setMatchDate(event.target.value)}
-              className={fieldClassName}
-            />
+      <div className="grid sm:grid-cols-[auto_auto_auto_1fr_auto] gap-3 mb-3">
+        <TimeField id="match-hour" value={matchHour} onChange={setMatchHour} />
+        <div>
+          <label htmlFor="match-date" className="block text-sm font-medium mb-1">
+            {t('Fecha')}
+          </label>
+          <input
+            id="match-date"
+            type="date"
+            value={matchDate}
+            onChange={(event) => setMatchDate(event.target.value)}
+            className={fieldClassName}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">{t('Modo de partido')}</label>
+          <div className="relative">
+            <select
+              value={matchType}
+              onChange={(event) => {
+                setTeamA([])
+                setTeamB([])
+                setMatchType(event.target.value as MatchType)
+              }}
+              className={selectClassName}
+            >
+              {MATCH_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+            <Chevron select />
           </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Modo de Partido</label>
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">{t('Ubicación')}</label>
+          <AddressPicker value={matchLocation} onChange={setMatchLocation} />
+        </div>
+        <MatchTypeSwitch
+          isFriendly={isFriendly}
+          onToggle={() => setIsFriendly((current) => !current)}
+          labelClassName="block text-sm font-medium mb-1"
+        />
+        <div className="sm:col-span-5">
+          <label className="block text-lg font-medium mb-1">{t('Nombre del Partido')}</label>
+          <input
+            type="text"
+            value={matchName}
+            onChange={(event) => setMatchName(event.target.value)}
+            className={fieldClassName}
+          />
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-3 gap-3 mb-4">
+        <DropColumn
+          title={t('Jugadores Disponibles')}
+          target="unassigned"
+          playersCount={unassigned.length}
+          onDrop={(event) => onDrop(event, 'unassigned')}
+        >
+          {unassigned.map((player) => (
+            <Draggable key={player.id} player={player} />
+          ))}
+        </DropColumn>
+        <DropColumn
+          title={t('Equipo A')}
+          target="a"
+          playersCount={teamA.length}
+          limit={playersPerTeam}
+          listClassName="max-h-96 overflow-y-auto"
+          onDrop={(event) => onDrop(event, 'a')}
+        >
+          {teamA.map((player) => (
+            <Draggable key={player.id} player={player} />
+          ))}
+        </DropColumn>
+        <DropColumn
+          title={t('Equipo B')}
+          target="b"
+          playersCount={teamB.length}
+          limit={playersPerTeam}
+          listClassName="max-h-96 overflow-y-auto"
+          onDrop={(event) => onDrop(event, 'b')}
+        >
+          {teamB.map((player) => (
+            <Draggable key={player.id} player={player} />
+          ))}
+        </DropColumn>
+      </div>
+
+      <div className="mb-4">
+        <label htmlFor="match-description-history" className="block text-sm font-medium mb-1">
+          {t('Crónica')}
+        </label>
+        <textarea
+          id="match-description-history"
+          value={matchDescription}
+          onChange={(event) => setMatchDescription(event.target.value)}
+          placeholder={t('Escribí la crónica del partido')}
+          className={textareaClassName}
+        />
+      </div>
+
+      <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
+        <div className="bg-gray-50 rounded p-3">
+          <h4 className="text-center font-semibold mb-2">{t('Equipo A')}</h4>
+          <input
+            type="number"
+            min={0}
+            placeholder={t('Goles del Equipo A')}
+            value={teamAScore}
+            onChange={(event) => setTeamAScore(event.target.value === '' ? '' : Number(event.target.value))}
+            className={`${compactFieldClassName} w-24 text-center mb-2`}
+          />
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {teamA.map((player) => (
+              <div
+                key={player.id}
+                className="flex items-center justify-between bg-white border border-gray-300 rounded px-3 py-2"
+              >
+                <span className="font-medium">{player.name}</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={goalsA[player.id] ?? 0}
+                    onChange={(event) =>
+                      setGoalsA((prev) => ({
+                        ...prev,
+                        [player.id]: Number(event.target.value || 0),
+                      }))
+                    }
+                    className={`${compactFieldClassName} w-16 text-center`}
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    step={0.1}
+                    value={perfA[player.id] ?? 5}
+                    onChange={(event) =>
+                      setPerfA((prev) => ({
+                        ...prev,
+                        [player.id]: Number(event.target.value || 5),
+                      }))
+                    }
+                    className={`${compactFieldClassName} w-16 text-center`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div
+            className={`mt-2 text-center font-semibold rounded px-2 py-1 ${
+              teamAScore === totalGoalsA ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'
+            }`}
+          >
+            {t('Total: {{count}} goles', { count: totalGoalsA })}
+          </div>
+        </div>
+
+        <div className="text-center font-bold text-black">VS</div>
+
+        <div className="bg-gray-50 rounded p-3">
+          <h4 className="text-center font-semibold mb-2">{t('Equipo B')}</h4>
+          <input
+            type="number"
+            min={0}
+            placeholder={t('Goles del Equipo B')}
+            value={teamBScore}
+            onChange={(event) => setTeamBScore(event.target.value === '' ? '' : Number(event.target.value))}
+            className={`${compactFieldClassName} w-24 text-center mb-2`}
+          />
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {teamB.map((player) => (
+              <div
+                key={player.id}
+                className="flex items-center justify-between bg-white border border-gray-300 rounded px-3 py-2"
+              >
+                <span className="font-medium">{player.name}</span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={goalsB[player.id] ?? 0}
+                    onChange={(event) =>
+                      setGoalsB((prev) => ({
+                        ...prev,
+                        [player.id]: Number(event.target.value || 0),
+                      }))
+                    }
+                    className={`${compactFieldClassName} w-16 text-center`}
+                  />
+                  <input
+                    type="number"
+                    min={1}
+                    max={10}
+                    step={0.1}
+                    value={perfB[player.id] ?? 5}
+                    onChange={(event) =>
+                      setPerfB((prev) => ({
+                        ...prev,
+                        [player.id]: Number(event.target.value || 5),
+                      }))
+                    }
+                    className={`${compactFieldClassName} w-16 text-center`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <div
+            className={`mt-2 text-center font-semibold rounded px-2 py-1 ${
+              teamBScore === totalGoalsB ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'
+            }`}
+          >
+            {t('Total: {{count}} goles', { count: totalGoalsB })}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 bg-gray-50 rounded p-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-sm">
+            <div className="font-semibold">{t('Encargado de camisetas')}</div>
+            <div className="text-gray-800">
+              {(() => {
+                const name = shirtsResponsibleId
+                  ? (players.find((player) => player.id === shirtsResponsibleId)?.name ?? '—')
+                  : t('Seleccione un jugador')
+                return name
+              })()}
+            </div>
+          </div>
+          <div className="flex-1">
             <div className="relative">
               <select
-                value={matchType}
-                onChange={(event) => {
-                  setTeamA([])
-                  setTeamB([])
-                  setMatchType(event.target.value as MatchType)
-                }}
                 className={selectClassName}
+                value={shirtsResponsibleId ?? ''}
+                onChange={(event) => setShirtsResponsibleId(event.target.value || null)}
               >
-                {MATCH_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
+                <option disabled={!!shirtsResponsibleId} value="">
+                  {t('Seleccione un jugador')}
+                </option>
+                {(() => {
+                  const current = [...teamA, ...teamB]
+                  const eligibleExists = current.some((pp) => playedBefore.has(pp.id))
+                  return current.map((player) => (
+                    <option key={player.id} value={player.id} disabled={eligibleExists && !playedBefore.has(player.id)}>
+                      {player.name} (#{dutiesById.get(player.id) ?? 0})
+                      {eligibleExists && !playedBefore.has(player.id) ? ` ${t('— nuevo')}` : ''}
+                    </option>
+                  ))
+                })()}
               </select>
               <Chevron select />
             </div>
           </div>
-          <div>
-            <label className="block text-sm font-medium mb-1">Ubicación</label>
-            <AddressPicker value={matchLocation} onChange={setMatchLocation} />
-          </div>
-          <MatchTypeSwitch
-            isFriendly={isFriendly}
-            onToggle={() => setIsFriendly((current) => !current)}
-            labelClassName="block text-sm font-medium mb-1"
-          />
-          <div className="sm:col-span-5">
-            <label className="block text-lg font-medium mb-1">Nombre del Partido</label>
-            <input
-              type="text"
-              value={matchName}
-              onChange={(event) => setMatchName(event.target.value)}
-              className={fieldClassName}
-            />
-          </div>
         </div>
+      </div>
 
-        <div className="grid md:grid-cols-3 gap-3 mb-4">
-          <DropColumn
-            title="Jugadores Disponibles"
-            target="unassigned"
-            playersCount={unassigned.length}
-            onDrop={(event) => onDrop(event, 'unassigned')}
-          >
-            {unassigned.map((player) => (
-              <Draggable key={player.id} player={player} />
-            ))}
-          </DropColumn>
-          <DropColumn
-            title="Equipo A"
-            target="a"
-            playersCount={teamA.length}
-            limit={playersPerTeam}
-            listClassName="max-h-96 overflow-y-auto"
-            onDrop={(event) => onDrop(event, 'a')}
-          >
-            {teamA.map((player) => (
-              <Draggable key={player.id} player={player} />
-            ))}
-          </DropColumn>
-          <DropColumn
-            title="Equipo B"
-            target="b"
-            playersCount={teamB.length}
-            limit={playersPerTeam}
-            listClassName="max-h-96 overflow-y-auto"
-            onDrop={(event) => onDrop(event, 'b')}
-          >
-            {teamB.map((player) => (
-              <Draggable key={player.id} player={player} />
-            ))}
-          </DropColumn>
-        </div>
-
-        <div className="mb-4">
-          <label htmlFor="match-description-history" className="block text-sm font-medium mb-1">
-            Crónica
-          </label>
-          <textarea
-            id="match-description-history"
-            value={matchDescription}
-            onChange={(event) => setMatchDescription(event.target.value)}
-            placeholder="Escribí la crónica del partido"
-            className={textareaClassName}
-          />
-        </div>
-
-        <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3">
-          <div className="bg-gray-50 rounded p-3">
-            <h4 className="text-center font-semibold mb-2">Equipo A</h4>
-            <input
-              type="number"
-              min={0}
-              placeholder="Goles del Equipo A"
-              value={teamAScore}
-              onChange={(event) => setTeamAScore(event.target.value === '' ? '' : Number(event.target.value))}
-              className={`${compactFieldClassName} w-24 text-center mb-2`}
-            />
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {teamA.map((player) => (
-                <div key={player.id} className="flex items-center justify-between bg-white border border-gray-300 rounded px-3 py-2">
-                  <span className="font-medium">{player.name}</span>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      value={goalsA[player.id] ?? 0}
-                      onChange={(event) =>
-                        setGoalsA((prev) => ({
-                          ...prev,
-                          [player.id]: Number(event.target.value || 0),
-                        }))
-                      }
-                      className={`${compactFieldClassName} w-16 text-center`}
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={10}
-                      step={0.1}
-                      value={perfA[player.id] ?? 5}
-                      onChange={(event) =>
-                        setPerfA((prev) => ({
-                          ...prev,
-                          [player.id]: Number(event.target.value || 5),
-                        }))
-                      }
-                      className={`${compactFieldClassName} w-16 text-center`}
-                    />
-                  </div>
-                </div>
-              ))}
+      <div className="mt-3 bg-amber-50 border border-amber-200 rounded p-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-sm">
+            <div className="font-semibold flex items-center gap-1.5">
+              <span aria-hidden="true">🏆</span>
+              {t('MVP del partido')}
             </div>
-            <div
-              className={`mt-2 text-center font-semibold rounded px-2 py-1 ${
-                teamAScore === totalGoalsA ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'
-              }`}
-            >
-              Total: {totalGoalsA} goles
+            <div className="text-gray-800">
+              {mvpId
+                ? (players.find((player) => player.id === mvpId)?.name ?? '—')
+                : t('Opcional — elegí al jugador del partido')}
             </div>
           </div>
-
-          <div className="text-center font-bold text-black">VS</div>
-
-          <div className="bg-gray-50 rounded p-3">
-            <h4 className="text-center font-semibold mb-2">Equipo B</h4>
-            <input
-              type="number"
-              min={0}
-              placeholder="Goles del Equipo B"
-              value={teamBScore}
-              onChange={(event) => setTeamBScore(event.target.value === '' ? '' : Number(event.target.value))}
-              className={`${compactFieldClassName} w-24 text-center mb-2`}
-            />
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {teamB.map((player) => (
-                <div key={player.id} className="flex items-center justify-between bg-white border border-gray-300 rounded px-3 py-2">
-                  <span className="font-medium">{player.name}</span>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min={0}
-                      max={20}
-                      value={goalsB[player.id] ?? 0}
-                      onChange={(event) =>
-                        setGoalsB((prev) => ({
-                          ...prev,
-                          [player.id]: Number(event.target.value || 0),
-                        }))
-                      }
-                      className={`${compactFieldClassName} w-16 text-center`}
-                    />
-                    <input
-                      type="number"
-                      min={1}
-                      max={10}
-                      step={0.1}
-                      value={perfB[player.id] ?? 5}
-                      onChange={(event) =>
-                        setPerfB((prev) => ({
-                          ...prev,
-                          [player.id]: Number(event.target.value || 5),
-                        }))
-                      }
-                      className={`${compactFieldClassName} w-16 text-center`}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div
-              className={`mt-2 text-center font-semibold rounded px-2 py-1 ${
-                teamBScore === totalGoalsB ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800'
-              }`}
-            >
-              Total: {totalGoalsB} goles
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 bg-gray-50 rounded p-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-sm">
-              <div className="font-semibold">Encargado de camisetas</div>
-              <div className="text-gray-800">
+          <div className="flex-1">
+            <div className="relative">
+              <select
+                className={selectClassName}
+                value={mvpId ?? ''}
+                onChange={(event) => setMvpId(event.target.value || null)}
+              >
+                <option value="">{t('Sin MVP')}</option>
                 {(() => {
-                  const name = shirtsResponsibleId
-                    ? (players.find((player) => player.id === shirtsResponsibleId)?.name ?? '—')
-                    : 'Seleccione un jugador'
-                  return name
-                })()}
-              </div>
-            </div>
-            <div className="flex-1">
-              <div className="relative">
-                <select
-                  className={selectClassName}
-                  value={shirtsResponsibleId ?? ''}
-                  onChange={(event) => setShirtsResponsibleId(event.target.value || null)}
-                >
-                  <option disabled={!!shirtsResponsibleId} value="">
-                    Seleccione un Jugador
-                  </option>
-                  {(() => {
-                    const current = [...teamA, ...teamB]
-                    const eligibleExists = current.some((pp) => playedBefore.has(pp.id))
-                    return current.map((player) => (
-                      <option
-                        key={player.id}
-                        value={player.id}
-                        disabled={eligibleExists && !playedBefore.has(player.id)}
-                      >
-                        {player.name} (#{dutiesById.get(player.id) ?? 0})
-                        {eligibleExists && !playedBefore.has(player.id) ? ' — nuevo' : ''}
+                  const current = [...teamA, ...teamB]
+                  const topPerfId = (() => {
+                    const all = [
+                      ...current.map((player) => ({
+                        id: player.id,
+                        perf: perfA[player.id] ?? perfB[player.id] ?? 0,
+                      })),
+                    ]
+                    return all.sort((statA, statB) => statB.perf - statA.perf)[0]?.id
+                  })()
+                  return current.map((player) => {
+                    const perf = perfA[player.id] ?? perfB[player.id] ?? 0
+                    const goals = goalsA[player.id] ?? goalsB[player.id] ?? 0
+                    const isSuggested = player.id === topPerfId && perf > 0
+                    return (
+                      <option key={player.id} value={player.id}>
+                        {player.name} — ⚽ {goals} · ★ {perf}
+                        {isSuggested ? t(' · sugerido') : ''}
                       </option>
-                    ))
-                  })()}
-                </select>
-                <Chevron select />
-              </div>
+                    )
+                  })
+                })()}
+              </select>
+              <Chevron select />
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="mt-3 bg-amber-50 border border-amber-200 rounded p-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-sm">
-              <div className="font-semibold flex items-center gap-1.5">
-                <span aria-hidden="true">🏆</span>
-                MVP del partido
-              </div>
-              <div className="text-gray-800">
-                {mvpId
-                  ? (players.find((player) => player.id === mvpId)?.name ?? '—')
-                  : 'Opcional — elegí al jugador del partido'}
-              </div>
+      <div className="mt-3 bg-primary/5 border border-primary/20 rounded p-3">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <div className="text-sm">
+            <div className="font-semibold flex items-center gap-1.5">
+              <span aria-hidden="true">🧤</span>
+              {t('Arqueros')}
             </div>
-            <div className="flex-1">
-              <div className="relative">
-                <select
-                  className={selectClassName}
-                  value={mvpId ?? ''}
-                  onChange={(event) => setMvpId(event.target.value || null)}
+            <div className="text-gray-800">{t('Marcá quién atajó (máximo {{max}})', { max: MAX_GOALKEEPERS })}</div>
+          </div>
+          <span className="text-sm px-2 py-0.5 rounded bg-primary/10 text-primary shrink-0">
+            {goalkeeperIds.length} / {MAX_GOALKEEPERS}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {[...teamA, ...teamB].length === 0 ? (
+            <span className="text-sm text-gray-600">{t('Asigná jugadores a los equipos para elegir arqueros.')}</span>
+          ) : (
+            [...teamA, ...teamB].map((player) => {
+              const active = goalkeeperIds.includes(player.id)
+              const disabled = !active && goalkeeperIds.length >= MAX_GOALKEEPERS
+              return (
+                <button
+                  key={player.id}
+                  type="button"
+                  onClick={() => toggleGoalkeeper(player.id)}
+                  disabled={disabled}
+                  aria-pressed={active}
+                  className={`text-sm px-3 py-1 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
+                    active
+                      ? 'bg-primary text-white border-primary'
+                      : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
+                  }`}
                 >
-                  <option value="">Sin MVP</option>
-                  {(() => {
-                    const current = [...teamA, ...teamB]
-                    const topPerfId = (() => {
-                      const all = [
-                        ...current.map((player) => ({
-                          id: player.id,
-                          perf: perfA[player.id] ?? perfB[player.id] ?? 0,
-                        })),
-                      ]
-                      return all.sort((statA, statB) => statB.perf - statA.perf)[0]?.id
-                    })()
-                    return current.map((player) => {
-                      const perf = perfA[player.id] ?? perfB[player.id] ?? 0
-                      const goals = goalsA[player.id] ?? goalsB[player.id] ?? 0
-                      const isSuggested = player.id === topPerfId && perf > 0
-                      return (
-                        <option key={player.id} value={player.id}>
-                          {player.name} — ⚽ {goals} · ★ {perf}
-                          {isSuggested ? ' · sugerido' : ''}
-                        </option>
-                      )
-                    })
-                  })()}
-                </select>
-                <Chevron select />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-3 bg-primary/5 border border-primary/20 rounded p-3">
-          <div className="flex items-center justify-between gap-3 mb-2">
-            <div className="text-sm">
-              <div className="font-semibold flex items-center gap-1.5">
-                <span aria-hidden="true">🧤</span>
-                Arqueros
-              </div>
-              <div className="text-gray-800">Marcá quién atajó (máximo {MAX_GOALKEEPERS})</div>
-            </div>
-            <span className="text-sm px-2 py-0.5 rounded bg-primary/10 text-primary shrink-0">
-              {goalkeeperIds.length} / {MAX_GOALKEEPERS}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {[...teamA, ...teamB].length === 0 ? (
-              <span className="text-sm text-gray-600">Asigná jugadores a los equipos para elegir arqueros.</span>
-            ) : (
-              [...teamA, ...teamB].map((player) => {
-                const active = goalkeeperIds.includes(player.id)
-                const disabled = !active && goalkeeperIds.length >= MAX_GOALKEEPERS
-                return (
-                  <button
-                    key={player.id}
-                    type="button"
-                    onClick={() => toggleGoalkeeper(player.id)}
-                    disabled={disabled}
-                    aria-pressed={active}
-                    className={`text-sm px-3 py-1 rounded-full border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                      active
-                        ? 'bg-primary text-white border-primary'
-                        : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-100'
-                    }`}
-                  >
-                    🧤 {player.name}
-                  </button>
-                )
-              })
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-3 mt-6">
-          <Button variant="secondary" onClick={onClose} disabled={isLoading}>
-            Cancelar
-          </Button>
-          {isDraft && (
-            <Button variant="secondary" disabled={!canUpdateDraft || isLoading} onClick={() => handleSave('draft')}>
-              {isLoading ? 'Actualizando...' : 'Actualizar borrador'}
-            </Button>
+                  🧤 {player.name}
+                </button>
+              )
+            })
           )}
-          <Button disabled={!canConfirm || isLoading} onClick={() => handleSave('final')}>
-            {isLoading
-              ? isDraft
-                ? 'Confirmando...'
-                : mode === 'edit'
-                  ? 'Actualizando...'
-                  : 'Guardando...'
-              : isDraft
-                ? 'Confirmar partido'
-                : mode === 'edit'
-                  ? 'Actualizar Partido'
-                  : 'Guardar Partido'}
-          </Button>
         </div>
+      </div>
+
+      <div className="flex justify-end gap-3 mt-6">
+        <Button variant="secondary" onClick={onClose} disabled={isLoading}>
+          {t('Cancelar')}
+        </Button>
+        {isDraft && (
+          <Button variant="secondary" disabled={!canUpdateDraft || isLoading} onClick={() => handleSave('draft')}>
+            {isLoading ? t('Actualizando...') : t('Actualizar borrador')}
+          </Button>
+        )}
+        <Button disabled={!canConfirm || isLoading} onClick={() => handleSave('final')}>
+          {isLoading
+            ? isDraft
+              ? t('Confirmando...')
+              : mode === 'edit'
+                ? t('Actualizando...')
+                : t('Guardando...')
+            : isDraft
+              ? t('Confirmar partido')
+              : mode === 'edit'
+                ? t('Actualizar Partido')
+                : t('Guardar Partido')}
+        </Button>
+      </div>
     </div>
   )
 }

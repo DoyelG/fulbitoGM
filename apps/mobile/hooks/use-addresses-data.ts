@@ -4,6 +4,7 @@ import { getAddresses, deleteAddress } from '@fulbito/firebase'
 
 import { useActiveTournamentId } from '@/contexts/TournamentContext'
 import { useTournamentResource } from '@/hooks/use-tournament-resource'
+import { useTranslation } from 'react-i18next'
 
 export type AddressesDataState = {
   addresses: Address[]
@@ -15,12 +16,13 @@ export type AddressesDataState = {
 const EMPTY_ADDRESSES: Address[] = []
 
 export function useAddressesData(): AddressesDataState {
+  const { t } = useTranslation()
   const tournamentId = useActiveTournamentId()
   const {
     data: addresses,
     error,
     reload,
-  } = useTournamentResource(tournamentId, getAddresses, EMPTY_ADDRESSES, 'Error al cargar las canchas')
+  } = useTournamentResource(tournamentId, getAddresses, EMPTY_ADDRESSES, t('Error al cargar las canchas'))
 
   const handleDeleteAddress = useCallback(
     async (id: string) => {

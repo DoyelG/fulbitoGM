@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import { FiCheck, FiLoader, FiSave, FiX } from 'react-icons/fi'
 
 type Props = {
@@ -15,6 +18,7 @@ const SHOWN = 'scale-100 opacity-100'
 const HIDDEN = 'pointer-events-none scale-75 opacity-0'
 
 export default function PitchSaveActions({ isDirty, isSaving, isSaved, showsTick, onDiscard, onSave }: Props) {
+  const { t } = useTranslation()
   const canSave = isDirty && !isSaving
   const isVisible = isDirty || isSaved
   return (
@@ -24,8 +28,8 @@ export default function PitchSaveActions({ isDirty, isSaving, isSaved, showsTick
         onClick={onDiscard}
         disabled={!canSave}
         aria-hidden={!canSave}
-        aria-label="Descartar cambios"
-        title={canSave ? 'Descartar cambios' : undefined}
+        aria-label={t('Descartar cambios')}
+        title={canSave ? t('Descartar cambios') : undefined}
         className={`${ROUND_ACTION} ${canSave ? SHOWN : HIDDEN}`}
       >
         <FiX aria-hidden className="h-5 w-5" />
@@ -36,8 +40,8 @@ export default function PitchSaveActions({ isDirty, isSaving, isSaved, showsTick
         disabled={!isDirty}
         aria-disabled={isSaving}
         aria-hidden={!isVisible}
-        aria-label="Guardar posiciones"
-        title={canSave ? 'Guardar posiciones' : undefined}
+        aria-label={t('Guardar posiciones')}
+        title={canSave ? t('Guardar posiciones') : undefined}
         aria-busy={isSaving}
         className={`${ROUND_ACTION} ${isVisible ? SHOWN : HIDDEN}`}
       >

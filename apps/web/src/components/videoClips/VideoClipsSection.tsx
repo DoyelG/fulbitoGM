@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Match, VideoClip, VideoClipCategory } from '@fulbito/types'
 import { VIDEO_CLIP_CATEGORIES } from '@fulbito/types'
 import { canDeleteVideoClip } from '@fulbito/utils'
@@ -21,6 +22,7 @@ type Props = {
 } & ({ playerId: string; matchId?: never } | { matchId: string; playerId?: never })
 
 export default function VideoClipsSection({ playerId, matchId, matches, canUpload, extraClips, extraMatches }: Props) {
+  const { t } = useTranslation()
   const { user } = useFirebaseAuth()
   const canManage = useCanManageTournament()
   const videoClips = useVideoClipStore((s) => s.videoClips)
@@ -71,25 +73,25 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
       await addVideoClip(data, file)
       setUploadOpen(false)
     } catch (error) {
-      setUploadError(error instanceof Error ? error.message : 'No se pudo subir el clip.')
+      setUploadError(error instanceof Error ? t(error.message) : t('No se pudo subir el clip.'))
       throw error
     }
   }
 
   const handleDelete = async (id: string) => {
-    if (!window.confirm('¿Eliminar este clip?')) return
+    if (!window.confirm(t('¿Eliminar este clip?'))) return
     setDeleteError(null)
     try {
       await deleteVideoClip(id)
     } catch (error) {
-      setDeleteError(error instanceof Error ? error.message : 'No se pudo eliminar el clip.')
+      setDeleteError(error instanceof Error ? t(error.message) : t('No se pudo eliminar el clip.'))
     }
   }
 
   return (
     <div className="bg-white rounded-lg shadow">
       <div className="px-4 py-3 border-b flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Clips</h2>
+        <h2 className="text-lg font-semibold">{t('Clips')}</h2>
         {canUpload && (
           <Button
             type="button"
@@ -99,7 +101,7 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
               setUploadOpen(true)
             }}
           >
-            + Subir clip
+            + {t('Subir clip')}
           </Button>
         )}
       </div>
@@ -114,13 +116,13 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
               type="button"
               onClick={() => setDeleteError(null)}
               className="ml-3 text-orange-800 hover:text-orange-950 focus:outline-none focus:ring-2 focus:ring-orange-400 rounded"
-              aria-label="Descartar error"
+              aria-label={t('Descartar error')}
             >
               ✕
             </button>
           </div>
         )}
-        <div className="flex gap-2 mb-4 flex-wrap" role="tablist" aria-label="Filtrar por categoría">
+        <div className="flex gap-2 mb-4 flex-wrap" role="tablist" aria-label={t('Filtrar por categoría')}>
           <button
             type="button"
             role="tab"
@@ -130,7 +132,7 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
               filter === 'all' ? 'bg-primary text-white border-primary' : 'hover:bg-gray-50'
             }`}
           >
-            Todos
+            {t('Todos')}
           </button>
           {VIDEO_CLIP_CATEGORIES.map((clipCategory) => (
             <button
@@ -143,18 +145,20 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
                 filter === clipCategory.value ? 'bg-primary text-white border-primary' : 'hover:bg-gray-50'
               }`}
             >
-              {clipCategory.icon} {clipCategory.label}
+              {clipCategory.icon} {t(clipCategory.label)}
             </button>
           ))}
         </div>
 
         {videoClipsInit === 'error' ? (
-          <WidgetError message="No se pudieron cargar los clips." onRetry={() => void initLoad()} />
+          <WidgetError message={t('No se pudieron cargar los clips.')} onRetry={() => void initLoad()} />
         ) : filteredClips.length === 0 ? (
           <div className="text-gray-800">
             {videoClipsInit === 'loading'
-              ? 'Cargando clips...'
-              : `No hay clips para este ${matchId ? 'partido' : 'jugador'} todavía.`}
+              ? t('Cargando clips...')
+              : matchId
+                ? t('No hay clips para este partido todavía.')
+                : t('No hay clips para este jugador todavía.')}
           </div>
         ) : (
           <VideoClipCarousel
@@ -173,7 +177,7 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
           setUploadOpen(false)
           setUploadError(null)
         }}
-        title="Subir clip"
+        title={t('Subir clip')}
       >
         <VideoClipUploadForm
           matches={uploadMatches}
@@ -191,12 +195,12 @@ export default function VideoClipsSection({ playerId, matchId, matches, canUploa
       <Modal
         open={playbackClip !== null}
         onClose={() => setPlaybackClipId(null)}
-        title={playbackClip?.title || 'Clip'}
+        title={playbackClip?.title || t('Clip')}
         size="large"
       >
         {playbackClip && (
           <video controls autoPlay className="w-full max-h-[75vh] rounded" src={playbackClip.url}>
-            Tu navegador no soporta la reproducción de video.
+            {t('Tu navegador no soporta la reproducción de video.')}
           </video>
         )}
       </Modal>

@@ -10,8 +10,10 @@ import { useTournaments } from '@/contexts/TournamentContext'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './notice.styles'
+import { useTranslation } from 'react-i18next'
 
 export function PendingInvitations({ user }: { user: AppUser }) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { reload, activeTournament, setActiveTournament } = useTournaments()
   const [invitations, setInvitations] = useState<Invitation[]>([])
@@ -22,9 +24,9 @@ export function PendingInvitations({ user }: { user: AppUser }) {
     try {
       setInvitations(await getMyInvitations(user.email))
     } catch {
-      setErrorMessage('No se pudieron cargar tus invitaciones.')
+      setErrorMessage(t('No se pudieron cargar tus invitaciones.'))
     }
-  }, [user.email])
+  }, [user.email, t])
 
   useEffect(() => {
     void loadInvitations()
@@ -44,7 +46,9 @@ export function PendingInvitations({ user }: { user: AppUser }) {
       await loadInvitations()
     } catch (error) {
       setErrorMessage(
-        error instanceof InvitationError ? error.message : 'No se pudo responder la invitación. Intentá de nuevo.',
+        error instanceof InvitationError
+          ? t(error.message)
+          : t('No se pudo responder la invitación. Intentá de nuevo.'),
       )
     } finally {
       setRespondingId(null)
@@ -58,7 +62,7 @@ export function PendingInvitations({ user }: { user: AppUser }) {
       <View style={styles.titleRow}>
         <Feather name="mail" size={18} color={colors.primaryText} accessible={false} />
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-          Invitaciones pendientes
+          {t('Invitaciones pendientes')}
         </Text>
       </View>
       {invitations.map((invitation) => (
@@ -70,17 +74,19 @@ export function PendingInvitations({ user }: { user: AppUser }) {
             {invitation.tournamentName}
           </Text>
           <Text style={[styles.text, { color: colors.muted }]}>
-            Te invitaron como {TOURNAMENT_ROLE_LABELS[invitation.role].toLowerCase()}
+            {t('Te invitaron como {{roleLabel}}', {
+              roleLabel: t(TOURNAMENT_ROLE_LABELS[invitation.role]).toLowerCase(),
+            })}
           </Text>
           <View style={styles.actions}>
             <ProfileButton
-              label="Rechazar"
+              label={t('Rechazar')}
               variant="secondary"
               onPress={() => void respond(invitation, 'reject')}
               disabled={respondingId !== null}
             />
             <ProfileButton
-              label={respondingId === invitation.id ? 'Aceptando...' : 'Aceptar'}
+              label={respondingId === invitation.id ? t('Aceptando...') : t('Aceptar')}
               onPress={() => void respond(invitation, 'accept')}
               disabled={respondingId !== null}
             />

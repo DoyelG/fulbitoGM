@@ -1,4 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { VIDEO_CLIP_CATEGORIES, type VideoClipCategory } from '@fulbito/types'
+
+import { VIDEO_CATEGORY_LABELS } from '@/lib/video-clip-labels'
 
 export type VideoFilter = VideoClipCategory | 'all'
 
@@ -10,18 +13,23 @@ export type VideoFiltersProps = {
 }
 
 export default function VideoFilters({ active, counts, total, onChange }: VideoFiltersProps) {
+  const { t } = useTranslation()
   const options = [
-    { value: 'all' as const, icon: '', label: 'Todos', count: total },
+    { value: 'all' as const, icon: '', label: t('Todos'), count: total },
     ...VIDEO_CLIP_CATEGORIES.filter((c) => (counts[c.value] ?? 0) > 0).map((c) => ({
       value: c.value,
       icon: c.icon,
-      label: c.label,
+      label: t(VIDEO_CATEGORY_LABELS[c.value]),
       count: counts[c.value] ?? 0,
     })),
   ]
 
   return (
-    <div role="group" aria-label="Filtrar videos por categoría" className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1">
+    <div
+      role="group"
+      aria-label={t('Filtrar videos por categoría')}
+      className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1"
+    >
       {options.map((o) => {
         const selected = o.value === active
         return (

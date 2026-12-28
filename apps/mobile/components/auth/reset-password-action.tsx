@@ -1,9 +1,11 @@
 import { checkResetCode, confirmNewPassword } from '@fulbito/firebase'
-import { authErrorMessage, MIN_PASSWORD_LENGTH } from '@fulbito/utils'
+import { MIN_PASSWORD_LENGTH } from '@fulbito/utils'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Text, View } from 'react-native'
 
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './auth-action.styles'
@@ -20,6 +22,8 @@ type Phase =
   | { kind: 'done' }
 
 export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
+  const { t } = useTranslation()
+  const authErrorMessage = useAuthErrorMessage()
   const { colors } = useAppTheme()
   const router = useRouter()
   const [phase, setPhase] = useState<Phase>({ kind: 'checking' })
@@ -36,7 +40,7 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
     return () => {
       cancelled = true
     }
-  }, [oobCode])
+  }, [oobCode, authErrorMessage])
 
   const passwordsMismatch = confirmation.length > 0 && password !== confirmation
   const canSave = password.length >= MIN_PASSWORD_LENGTH && password === confirmation && !saving
@@ -57,10 +61,10 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
 
   if (phase.kind === 'checking') {
     return (
-      <AuthCard eyebrow="Seguridad" title="Restablecé tu contraseña">
+      <AuthCard eyebrow={t('Seguridad')} title={t('Restablecé tu contraseña')}>
         <View style={styles.loadingRow} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.primaryText} />
-          <Text style={[styles.text, { color: colors.text }]}>Verificando el enlace…</Text>
+          <Text style={[styles.text, { color: colors.text }]}>{t('Verificando el enlace…')}</Text>
         </View>
       </AuthCard>
     )
@@ -70,35 +74,35 @@ export default function ResetPasswordAction({ oobCode }: { oobCode: string }) {
 
   if (phase.kind === 'done') {
     return (
-      <AuthCard eyebrow="Seguridad" title="¡Contraseña actualizada!" showHomeButton={false}>
+      <AuthCard eyebrow={t('Seguridad')} title={t('¡Contraseña actualizada!')} showHomeButton={false}>
         <Text style={[styles.text, { color: colors.text }]} accessibilityLiveRegion="polite">
-          Ya podés iniciar sesión con tu nueva contraseña.
+          {t('Ya podés iniciar sesión con tu nueva contraseña.')}
         </Text>
-        <AuthButton label="Iniciar sesión" onPress={() => router.replace('/login')} />
+        <AuthButton label={t('Iniciar sesión')} onPress={() => router.replace('/login')} />
       </AuthCard>
     )
   }
 
   return (
-    <AuthCard eyebrow="Seguridad" title="Restablecé tu contraseña">
+    <AuthCard eyebrow={t('Seguridad')} title={t('Restablecé tu contraseña')}>
       <Text style={[styles.text, { color: colors.text }]}>
-        Elegí una contraseña nueva para <Text style={styles.strong}>{phase.email}</Text>
+        {t('Elegí una contraseña nueva para')} <Text style={styles.strong}>{phase.email}</Text>
       </Text>
       <AuthPasswordField
-        label="Nueva contraseña"
+        label={t('Nueva contraseña')}
         value={password}
         onChangeText={setPassword}
-        hint={`Mínimo ${MIN_PASSWORD_LENGTH} caracteres.`}
+        hint={t('Mínimo {{MIN_PASSWORD_LENGTH}} caracteres.', { MIN_PASSWORD_LENGTH })}
       />
       <AuthPasswordField
-        label="Repetí la contraseña"
+        label={t('Repetí la contraseña')}
         value={confirmation}
         onChangeText={setConfirmation}
         invalid={passwordsMismatch}
-        hint={passwordsMismatch ? 'Las contraseñas no coinciden.' : undefined}
+        hint={passwordsMismatch ? t('Las contraseñas no coinciden.') : undefined}
       />
       {error ? <AuthError message={error} /> : null}
-      <AuthButton label="Guardar contraseña" loading={saving} disabled={!canSave} onPress={() => void onSave()} />
+      <AuthButton label={t('Guardar contraseña')} loading={saving} disabled={!canSave} onPress={() => void onSave()} />
     </AuthCard>
   )
 }

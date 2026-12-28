@@ -42,6 +42,7 @@ Abajo, **cómo llega cada parte a producción**: qué es, cómo se publica y dó
 | Una herramienta para Claude                 | `apps/mcp/src/tools`                           |
 | Una notificación push del servidor          | `apps/functions/src`                           |
 | El login o los correos de la cuenta         | [docs/auth](./auth/README.md)                  |
+| Un texto visible o su traducción            | [Idiomas](#idiomas)                            |
 | El CI o el despliegue                       | `.github/workflows/main.yml`                   |
 
 ### Paquetes compartidos
@@ -73,6 +74,31 @@ Colecciones que protegen las reglas de `firestore.rules`. Los datos del juego ll
 **Historia personal.** Cada usuario puede tener un torneo individual (`kind: 'individual'`) con id fijo `personal_{uid}`, así que solo existe uno. Tiene un único jugador (el del dueño), no admite invitaciones ni solicitudes de vínculo y se borra solo desde la base. Sus partidos se guardan como marcador contra un rival: `teamA` con el jugador, `teamB` vacío y `opponentName` opcional. La experiencia es una versión simplificada: sin miembros, invitaciones, comentarios, rankings ni secciones de jugadores, estadísticas o premios (las rutas se redirigen a `/my-history` en web y a `/home` en mobile), y una sola vista que cubre los partidos de todos tus torneos (filtrable por año) con objetivo de Mundial, tu jugador (carta, habilidades y edición de nombre, posición, foto y habilidades), estadísticas personales (`computePersonalSummary`), últimos partidos (de a 10, con "ver más") y clips. El objetivo de Mundial (`worldCupGoal`) lo edita solo el dueño, y la racha se calcula con `calculateUnbeatenRun` (`@fulbito/utils`) sobre los partidos finales de todos los torneos donde el usuario tiene jugador vinculado: los empates no cortan la racha y los amistosos no cuentan.
 
 Storage guarda, por torneo, fotos de jugadores (`players/{torneo}/`), clips de video (`videoClips/{torneo}/`, hasta 200 MB) y el logo del torneo (`tournaments/{torneo}/`).
+
+## Idiomas
+
+La app se puede usar en **español o inglés**. Cada persona elige el idioma: en la web desde la barra o el menú de usuario, y en mobile desde el login o el menú lateral. Si no eligió, se usa el del navegador o el del celular. La elección queda guardada (cookie `NEXT_LOCALE` en la web, AsyncStorage en mobile).
+
+**Qué está traducido:** las pantallas de web y mobile. Los correos de la cuenta siguen en español, igual que algunos errores técnicos.
+
+**Cómo funciona:** cada texto de pantalla se escribe en español dentro de `t('...')`, y la traducción está en un archivo por idioma:
+
+- Web: `apps/web/src/locales/`
+- Mobile: `apps/mobile/locales/`
+
+Mobile usa `expo-localization`, que tiene código nativo: después de instalar las dependencias hay que volver a compilar la app.
+
+**Si agregás o cambiás un texto:**
+
+1. Escribilo como `t('Mi texto')`.
+2. Agregalo en el archivo `es` y en el `en` de esa app.
+3. Corré el chequeo desde la raíz.
+
+```bash
+pnpm i18n:check
+```
+
+Si falla, te dice qué falta: una traducción o un texto sin `t()`. Si marca algo que no se traduce (una marca, un emoji), se agrega a las excepciones con `pnpm --filter @fulbito/web exec i18next-cli lint --update-baseline` (o `@fulbito/mobile`). No detecta todo (por ejemplo, textos que vienen de `packages/`, como premios, posiciones o errores), así que conviene mirar la pantalla en inglés.
 
 ## Levantar el proyecto
 

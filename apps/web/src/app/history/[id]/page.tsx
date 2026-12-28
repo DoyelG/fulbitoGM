@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
+import { useTranslation } from 'react-i18next'
 import { ArrowLeftIcon, UserGroupIcon } from '@heroicons/react/24/outline'
 import { FiCheckCircle, FiEdit2 } from 'react-icons/fi'
 import { isPersonalTournament, teamSkillAverages, teamTotals, winProbabilityA } from '@fulbito/utils'
@@ -10,6 +11,7 @@ import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
 import { useMatchStore } from '@/store/useMatchStore'
 import { usePlayerStore } from '@/store/usePlayerStore'
 import { selectActiveTournament, selectMyPlayerId, useTournamentStore } from '@/store/useTournamentStore'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { buildMatchImageData } from '@/lib/match-image-data'
 import CopyMatchImageButton from '@/components/tournaments/detail/CopyMatchImageButton'
 import DetailSection from '@/components/tournaments/detail/DetailSection'
@@ -34,6 +36,8 @@ function teamResult(own: number, rival: number): TeamResult {
 
 export default function MatchDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const canManage = useCanManageTournament()
   const myPlayerId = useTournamentStore(selectMyPlayerId)
   const activeTournament = useTournamentStore(selectActiveTournament)
@@ -54,7 +58,7 @@ export default function MatchDetailPage() {
   if (matchesInit !== 'loaded' && matchesInit !== 'error') {
     return (
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8" aria-busy="true" aria-live="polite">
-        <span className="sr-only">Cargando partido…</span>
+        <span className="sr-only">{t('Cargando partido…')}</span>
         <div aria-hidden className="h-56 animate-pulse rounded-3xl bg-gray-200" />
       </div>
     )
@@ -65,7 +69,7 @@ export default function MatchDetailPage() {
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         <BackLink personal={isPersonal} />
         <p role="alert" className="rounded-xl border border-gray-200 bg-white p-6 text-gray-800">
-          {matchesInit === 'error' ? 'No se pudo cargar el partido.' : 'No encontramos este partido.'}
+          {matchesInit === 'error' ? t('No se pudo cargar el partido.') : t('No encontramos este partido.')}
         </p>
       </div>
     )
@@ -88,7 +92,7 @@ export default function MatchDetailPage() {
             <CopyMatchImageButton
               variant="action"
               className={`${ACTION_CLASS} bg-secondary text-night shadow-md shadow-secondary/30 hover:brightness-110`}
-              data={buildMatchImageData(match, playerById, tournamentPhotoUrl)}
+              data={buildMatchImageData(match, playerById, tournamentPhotoUrl, t, dateLocale)}
             />
           )}
           {canManage && (
@@ -102,7 +106,7 @@ export default function MatchDetailPage() {
               ) : (
                 <FiEdit2 className="h-4 w-4" aria-hidden />
               )}
-              {isDraft ? 'Completar resultado' : 'Editar partido'}
+              {isDraft ? t('Completar resultado') : t('Editar partido')}
             </button>
           )}
         </div>
@@ -123,14 +127,14 @@ export default function MatchDetailPage() {
           )}
           <DetailSection
             id="match-teams-title"
-            title="Equipos"
+            title={t('Equipos')}
             icon={UserGroupIcon}
             className={`order-3 ${isPersonal ? '' : 'max-sm:hidden'}`}
           >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <MatchTeamCard
                 {...shared}
-                title="Equipo A"
+                title={t('Equipo A')}
                 players={match.teamA}
                 result={isDraft ? null : teamResult(match.teamAScore, match.teamBScore)}
                 totals={totalsA}
@@ -140,7 +144,7 @@ export default function MatchDetailPage() {
               {!isPersonal && (
                 <MatchTeamCard
                   {...shared}
-                  title="Equipo B"
+                  title={t('Equipo B')}
                   players={match.teamB}
                   result={isDraft ? null : teamResult(match.teamBScore, match.teamAScore)}
                   totals={totalsB}
@@ -171,7 +175,7 @@ export default function MatchDetailPage() {
         </div>
       </div>
 
-      <Modal open={editing} onClose={() => setEditing(false)} title="Editar Resultado del Partido" size="large">
+      <Modal open={editing} onClose={() => setEditing(false)} title={t('Editar Resultado del Partido')} size="large">
         <RecordModal
           mode="edit"
           initial={match}
@@ -184,13 +188,14 @@ export default function MatchDetailPage() {
 }
 
 function BackLink({ personal }: { personal: boolean }) {
+  const { t } = useTranslation()
   return (
     <Link
       href={personal ? '/my-history' : '/history'}
       className="inline-flex items-center gap-1.5 rounded text-sm font-medium text-gray-700 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <ArrowLeftIcon className="h-4 w-4" aria-hidden />
-      {personal ? 'Mi historia' : 'Historial'}
+      {personal ? t('Mi historia') : t('Historial')}
     </Link>
   )
 }

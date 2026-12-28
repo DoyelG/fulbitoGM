@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { TournamentPlayerRequestStatus } from '@fulbito/types'
 import Button from '@/components/Button'
 
@@ -25,6 +26,7 @@ export default function RequestRow({
   onRequest,
   onCancel,
 }: RequestRowProps) {
+  const { t } = useTranslation()
   const badge = status && statusBadges[status]
 
   return (
@@ -34,18 +36,18 @@ export default function RequestRow({
         <p className="text-sm text-gray-700">{description}</p>
         {badge && (
           <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>
-            {badge.label}
+            {t(badge.label)}
           </span>
         )}
         {detail && <p className="mt-1 text-sm text-gray-700">{detail}</p>}
       </div>
       {status === 'pending' ? (
         <Button type="button" variant="dangerousSecondary" disabled={isSending} onClick={onCancel}>
-          Cancelar solicitud
+          {t('Cancelar solicitud')}
         </Button>
       ) : (
         <Button type="button" disabled={isSending} onClick={onRequest}>
-          {status === 'rejected' ? 'Solicitar de nuevo' : 'Solicitar'}
+          {status === 'rejected' ? t('Solicitar de nuevo') : t('Solicitar')}
         </Button>
       )}
     </div>

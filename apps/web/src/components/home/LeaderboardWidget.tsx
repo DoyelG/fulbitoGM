@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { computeSeasonStatRows, onlyFinalMatches, rankStatRows } from '@fulbito/utils'
 import { useMatchStore } from '@/store/useMatchStore'
 import { usePlayerStore } from '@/store/usePlayerStore'
@@ -19,8 +20,6 @@ const ID = 'leaderboard'
 const STATS = {
   goals: {
     label: 'Goleadores',
-    singular: 'gol',
-    plural: 'goles',
     pillClass: 'bg-orange-100 text-orange-800',
     featuredClass: 'from-orange-50 to-orange-100',
     valueClass: 'text-orange-700',
@@ -29,8 +28,6 @@ const STATS = {
   },
   mvps: {
     label: 'MVPs',
-    singular: 'MVP',
-    plural: 'MVPs',
     pillClass: 'bg-primary/10 text-primary',
     featuredClass: 'from-primary/5 to-primary/10',
     valueClass: 'text-primary',
@@ -39,9 +36,10 @@ const STATS = {
   },
 }
 
-const TABS = (Object.keys(STATS) as Stat[]).map((key) => ({ key, label: STATS[key].label }))
+const STAT_KEYS = Object.keys(STATS) as Stat[]
 
 export default function LeaderboardWidget() {
+  const { t } = useTranslation()
   const players = usePlayerStore((s) => s.players)
   const matches = useMatchStore((s) => s.matches)
   const { status, retry } = useHomeStatus()
@@ -53,15 +51,17 @@ export default function LeaderboardWidget() {
   )
   const entries = useMemo(() => rankStatRows(rows, active, LIMIT), [rows, active])
   const config = STATS[active]
+  const tabs = STAT_KEYS.map((key) => ({ key, label: t(STATS[key].label) }))
+  const unit = (value: number) => (active === 'goals' ? t('gol', { count: value }) : t('MVP', { count: value }))
 
   return (
     <WidgetCard
       id={ID}
       emoji="⚽"
       tone="secondary"
-      title="Goleadores y MVPs"
+      title={t('Goleadores y MVPs')}
       href="/statistics"
-      linkLabel="Ver estadísticas"
+      linkLabel={t('Ver estadísticas')}
       busy={status === 'loading'}
     >
       {status === 'loading' && <WidgetSkeleton rows={5} />}
@@ -69,8 +69,10 @@ export default function LeaderboardWidget() {
       {status === 'ready' && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <LeaderboardTabs idPrefix={ID} tabs={TABS} active={active} onChange={setActive} />
-            <p className="text-xs font-semibold tracking-wider text-gray-500 uppercase">Temporada {season}</p>
+            <LeaderboardTabs idPrefix={ID} tabs={tabs} active={active} onChange={setActive} />
+            <p className="text-xs font-semibold tracking-wider text-gray-500 uppercase">
+              {t('Temporada {{season}}', { season })}
+            </p>
           </div>
           <div
             role="tabpanel"
@@ -81,13 +83,12 @@ export default function LeaderboardWidget() {
           >
             <LeaderboardList
               entries={entries}
-              singular={config.singular}
-              plural={config.plural}
+              unit={unit}
               pillClass={config.pillClass}
               featuredClass={config.featuredClass}
               valueClass={config.valueClass}
-              featuredLabel={config.featuredLabel}
-              emptyText={config.emptyText}
+              featuredLabel={t(config.featuredLabel)}
+              emptyText={t(config.emptyText)}
             />
           </div>
         </div>

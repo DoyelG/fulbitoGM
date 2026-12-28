@@ -1,8 +1,13 @@
+'use client'
+
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import type { MyTournament } from '@fulbito/types'
 import { isTournamentAdminRole } from '@fulbito/utils'
 import { CheckCircleIcon, PencilSquareIcon, TrophyIcon } from '@heroicons/react/24/outline'
 import Button from '@/components/Button'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { ROLE_LABELS, ROLE_STYLES } from '@/components/tournaments/tournament-roles'
 
 type Props = {
@@ -12,9 +17,13 @@ type Props = {
   onEdit: () => void
 }
 
-const createdAtFormatter = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' })
-
 export default function TournamentHero({ item, active, onActivate, onEdit }: Props) {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
+  const createdAtFormatter = useMemo(
+    () => new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric' }),
+    [dateLocale],
+  )
   const { tournament, membership } = item
   const canEdit = isTournamentAdminRole(membership.role)
 
@@ -34,28 +43,30 @@ export default function TournamentHero({ item, active, onActivate, onEdit }: Pro
             <span
               className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_STYLES[membership.role]}`}
             >
-              {ROLE_LABELS[membership.role]}
+              {t(ROLE_LABELS[membership.role])}
             </span>
           </div>
           {tournament.description && <p className="mt-2 text-sm text-gray-700 sm:mt-1">{tournament.description}</p>}
-          <p className="mt-1 text-xs text-gray-700">Creado en {createdAtFormatter.format(tournament.createdAt)}</p>
+          <p className="mt-1 text-xs text-gray-700">
+            {t('Creado en {{date}}', { date: createdAtFormatter.format(tournament.createdAt) })}
+          </p>
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-40">
           {active ? (
             <span className="inline-flex items-center justify-center gap-1.5 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary">
               <CheckCircleIcon className="h-5 w-5" aria-hidden />
-              Torneo activo
+              {t('Torneo activo')}
             </span>
           ) : (
             <Button type="button" onClick={onActivate} className="items-center gap-1.5">
               <CheckCircleIcon className="h-5 w-5" aria-hidden />
-              Activar
+              {t('Activar')}
             </Button>
           )}
           {canEdit && (
             <Button type="button" variant="secondary" onClick={onEdit} className="items-center gap-1.5">
               <PencilSquareIcon className="h-5 w-5" aria-hidden />
-              Editar
+              {t('Editar')}
             </Button>
           )}
         </div>

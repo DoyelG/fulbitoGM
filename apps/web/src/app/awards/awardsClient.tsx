@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { Fragment } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Match, Player } from '@fulbito/types'
 import type { AwardAccent } from '@fulbito/utils'
 import { AwardCard } from '@/components/AwardCard'
@@ -40,8 +41,17 @@ const ACCENT_WASH: Record<AwardAccent, string> = {
 }
 
 export function AwardsClient({ players, matches }: Props) {
-  const { selection, isHallOfFame, availableYears, onSelectSeason, podiums, seasonChampions, hallOfFame, championship } =
-    useAnnualAwards(players, matches)
+  const { t } = useTranslation()
+  const {
+    selection,
+    isHallOfFame,
+    availableYears,
+    onSelectSeason,
+    podiums,
+    seasonChampions,
+    hallOfFame,
+    championship,
+  } = useAnnualAwards(players, matches)
 
   return (
     <MotionConfig reducedMotion="user">
@@ -54,11 +64,11 @@ export function AwardsClient({ players, matches }: Props) {
       <div className="sticky top-[var(--site-header-offset,0px)] z-20 border-b transition-[top] duration-300 ease-out motion-reduce:transition-none border-gray-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <PageTitle variant="display" spacing={0}>
-            {isHallOfFame ? 'Hall of Fame' : 'Premios del Año'}
+            {isHallOfFame ? t('Hall of Fame') : t('Premios del Año')}
           </PageTitle>
           <div className="flex items-center gap-2">
             <label htmlFor="award-season" className="text-sm font-medium">
-              Temporada
+              {t('Temporada')}
             </label>
             <div className="relative w-fit">
               <select
@@ -74,7 +84,7 @@ export function AwardsClient({ players, matches }: Props) {
                     {year}
                   </option>
                 ))}
-                <option value={HALL_OF_FAME}>🏆 Hall of Fame</option>
+                <option value={HALL_OF_FAME}>{t('🏆 Hall of Fame')}</option>
               </select>
               <Chevron select />
             </div>
@@ -95,7 +105,7 @@ export function AwardsClient({ players, matches }: Props) {
           ) : podiums.length === 0 ? (
             <div className="mx-auto max-w-4xl px-6 py-16">
               <p className="rounded-xl border border-gray-200 bg-white p-8 text-center text-gray-600">
-                Todavía no hay premios este año.
+                {t('Todavía no hay premios este año.')}
               </p>
             </div>
           ) : (
@@ -115,10 +125,12 @@ export function AwardsClient({ players, matches }: Props) {
                       }`}
                     >
                       <div className="flex-1 text-center sm:text-left">
-                        <span className={`mb-3 inline-block h-1.5 w-10 rounded-full ${ACCENT_BAR[podium.def.accent]}`} />
-                        <h2 className="text-2xl font-black italic tracking-tight">{podium.def.title}</h2>
-                        <p className="mt-2 text-gray-700">{podium.def.subtitle}</p>
-                        <AwardRunnersUp entries={podium.runnersUp} unitLabel={podium.def.unitLabel} />
+                        <span
+                          className={`mb-3 inline-block h-1.5 w-10 rounded-full ${ACCENT_BAR[podium.def.accent]}`}
+                        />
+                        <h2 className="text-2xl font-black italic tracking-tight">{t(podium.def.title)}</h2>
+                        <p className="mt-2 text-gray-700">{t(podium.def.subtitle, podium.def.subtitleValues ?? {})}</p>
+                        <AwardRunnersUp entries={podium.runnersUp} unitLabel={t(podium.def.unitLabel)} />
                       </div>
                       <div className="w-full max-w-[220px] shrink-0">
                         <AwardCard
@@ -127,7 +139,7 @@ export function AwardsClient({ players, matches }: Props) {
                           winnerName={podium.winner.row.name}
                           winnerPhotoUrl={podium.winner.row.photoUrl}
                           value={podium.winner.value}
-                          unitLabel={podium.def.unitLabel}
+                          unitLabel={t(podium.def.unitLabel)}
                           href={`/players/${podium.winner.row.id}`}
                         />
                       </div>

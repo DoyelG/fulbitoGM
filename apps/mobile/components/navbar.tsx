@@ -9,7 +9,7 @@ import { PrimaryColors, Spacing } from '@/constants/theme'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useTournaments } from '@/contexts/TournamentContext'
 import { useUnreadComments } from '@/contexts/UnreadCommentsContext'
-import { isPersonalTournament, unreadCommentsLabel } from '@fulbito/utils'
+import { isPersonalTournament } from '@fulbito/utils'
 import { useCanManageTournamentMembers } from '@/hooks/use-can-manage-tournament'
 import { useLinkedPlayer } from '@/hooks/use-linked-player'
 import { usePendingPlayerRequests } from '@/hooks/use-pending-player-requests'
@@ -18,6 +18,7 @@ import { Image } from 'expo-image'
 import { router, usePathname, type Href } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Alert, Pressable, Text, View } from 'react-native'
 import { Easing, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -27,6 +28,7 @@ const CLOSE = { duration: 300, easing: Easing.in(Easing.cubic) }
 const LOGO = require('@/assets/images/logo-ball.png')
 
 export function Navbar() {
+  const { t } = useTranslation()
   const { user: authUser, signOut, deleteUser } = useFirebaseAuth()
 
   const { activeTournament } = useTournaments()
@@ -50,15 +52,15 @@ export function Navbar() {
 
   const onLogout = useCallback(() => {
     Alert.alert(
-      'Cerrar sesión',
-      'Vas a volver a la pantalla de inicio. Tus datos quedan guardados.',
+      t('Cerrar sesión'),
+      t('Vas a volver a la pantalla de inicio. Tus datos quedan guardados.'),
       [
         {
-          text: 'Cancelar',
+          text: t('Cancelar'),
           style: 'cancel',
         },
         {
-          text: 'Cerrar sesión',
+          text: t('Cerrar sesión'),
           isPreferred: true,
           onPress: async () => {
             await signOut()
@@ -68,19 +70,19 @@ export function Navbar() {
       ],
       { cancelable: true },
     )
-  }, [signOut])
+  }, [signOut, t])
 
   const onDeleteUser = useCallback(async () => {
     Alert.alert(
-      '¿Eliminar tu cuenta?',
-      'Se borra tu perfil y salís de todos tus torneos. Esta acción no se puede deshacer.',
+      t('¿Eliminar tu cuenta?'),
+      t('Se borra tu perfil y salís de todos tus torneos. Esta acción no se puede deshacer.'),
       [
         {
-          text: 'Cancelar',
+          text: t('Cancelar'),
           style: 'cancel',
         },
         {
-          text: 'Eliminar cuenta',
+          text: t('Eliminar cuenta'),
           style: 'destructive',
           onPress: async () => {
             try {
@@ -88,10 +90,10 @@ export function Navbar() {
               router.replace('/login')
             } catch (error) {
               Alert.alert(
-                'Error',
+                t('Error'),
                 error instanceof AccountDeletionError
-                  ? error.message
-                  : 'No se pudo eliminar la cuenta. Intenta nuevamente.',
+                  ? t(error.message)
+                  : t('No se pudo eliminar la cuenta. Intenta nuevamente.'),
               )
             }
           },
@@ -99,7 +101,7 @@ export function Navbar() {
       ],
       { cancelable: true },
     )
-  }, [deleteUser])
+  }, [deleteUser, t])
 
   const [isOpen, setIsOpen] = useState(false)
   const progress = useSharedValue(0)
@@ -152,7 +154,7 @@ export function Navbar() {
           onPress={() => router.navigate(activeTournament ? '/home' : '/tournaments')}
           style={styles.brand}
           accessibilityRole="link"
-          accessibilityLabel="FulbitoApp, ir al inicio"
+          accessibilityLabel={t('FulbitoApp, ir al inicio')}
         >
           <Image source={LOGO} style={styles.brandLogo} contentFit="contain" accessible={false} />
           <Text style={styles.primaryText}>FulbitoApp</Text>
@@ -171,9 +173,11 @@ export function Navbar() {
                 ]}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  activeTournament ? `Torneo activo: ${activeTournament.tournament.name}` : 'Mis torneos'
+                  activeTournament
+                    ? t('Torneo activo: {{name}}', { name: activeTournament.tournament.name })
+                    : t('Mis torneos')
                 }
-                accessibilityHint={isOnTournaments ? 'Vuelve a la pantalla anterior' : 'Abre Mis torneos'}
+                accessibilityHint={isOnTournaments ? t('Vuelve a la pantalla anterior') : t('Abre Mis torneos')}
                 accessibilityState={{ selected: isOnTournaments }}
               >
                 {activeTournament?.tournament.photoUrl ? (
@@ -203,8 +207,12 @@ export function Navbar() {
                     pressed && styles.tournamentChipPressed,
                   ]}
                   accessibilityRole="button"
-                  accessibilityLabel={`Mensajes${totalUnread > 0 ? `. ${unreadCommentsLabel(totalUnread)}` : ''}`}
-                  accessibilityHint="Abre los mensajes de tus torneos"
+                  accessibilityLabel={
+                    totalUnread > 0
+                      ? `${t('Mensajes')}. ${t('{{count}} mensaje sin leer', { count: totalUnread })}`
+                      : t('Mensajes')
+                  }
+                  accessibilityHint={t('Abre los mensajes de tus torneos')}
                   accessibilityState={{ selected: isOnMessages }}
                 >
                   <Ionicons name="chatbubbles-outline" size={18} color={PrimaryColors.onPrimary} />
@@ -221,7 +229,7 @@ export function Navbar() {
               onPress={toggle}
               hitSlop={12}
               accessibilityRole="button"
-              accessibilityLabel="Abrir menú de usuario"
+              accessibilityLabel={t('Abrir menú de usuario')}
               accessibilityState={{ expanded: isOpen }}
             >
               <UserAvatar imageUrl={user.image} size={34} ringColor={PrimaryColors.avatarRing} />
@@ -234,7 +242,7 @@ export function Navbar() {
           </View>
         ) : (
           <Pressable onPress={() => router.push('/login')} style={styles.enterBtn}>
-            <Text style={styles.enterText}>ENTRAR</Text>
+            <Text style={styles.enterText}>{t('Entrar').toUpperCase()}</Text>
           </Pressable>
         )}
       </View>

@@ -4,18 +4,22 @@ import { StyleSheet, View } from 'react-native'
 import { ThemedText } from '@/components/themed-text'
 import { Fonts, Spacing } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 export type SkillKey = 'physical' | 'technical' | 'tactical' | 'psychological' | 'goalkeeping'
 
 export type SkillValues = Record<SkillKey, number>
 
-export const SKILLS: { key: SkillKey; label: string }[] = [
-  { key: 'physical', label: 'Físico' },
-  { key: 'technical', label: 'Técnico' },
-  { key: 'tactical', label: 'Táctico' },
-  { key: 'psychological', label: 'Mental' },
-  { key: 'goalkeeping', label: 'Arquero' },
-]
+function getSkills(t: TFunction): { key: SkillKey; label: string }[] {
+  return [
+    { key: 'physical', label: t('Físico') },
+    { key: 'technical', label: t('Técnico') },
+    { key: 'tactical', label: t('Táctico') },
+    { key: 'psychological', label: t('Mental') },
+    { key: 'goalkeeping', label: t('Arquero') },
+  ]
+}
 
 const LOW_SKILL_MAX = 5
 
@@ -25,12 +29,13 @@ type Props = {
 }
 
 export function SkillsSection({ values, onChange }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, shadows, isDark } = useAppTheme()
   const trackBg = colors.track
 
   return (
     <>
-      {SKILLS.map((s) => {
+      {getSkills(t).map((s) => {
         const tone = values[s.key] <= LOW_SKILL_MAX ? colors.secondary : colors.primary
         return (
           <View
@@ -39,7 +44,8 @@ export function SkillsSection({ values, onChange }: Props) {
               styles.card,
               { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg },
               shadows.card(isDark),
-            ]}>
+            ]}
+          >
             <View style={styles.header}>
               <ThemedText style={[styles.label, { color: colors.text }]}>{s.label}</ThemedText>
               <ThemedText style={[styles.value, { color: tone }]}>{values[s.key]}</ThemedText>

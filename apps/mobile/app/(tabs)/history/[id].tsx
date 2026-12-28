@@ -40,6 +40,7 @@ import { useMatchesData } from '@/hooks/use-matches-data'
 import { useAppTheme } from '@/hooks/use-theme'
 import { useTournamentComments } from '@/hooks/use-tournament-comments'
 import { useTournamentMembers } from '@/hooks/use-tournament-members'
+import { useTranslation } from 'react-i18next'
 
 function teamResult(own: number, rival: number): TeamResult {
   if (own === rival) return 'draw'
@@ -56,6 +57,7 @@ function SectionTitle({ title }: { title: string }) {
 }
 
 export default function MatchDetailScreen() {
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const { colors } = useAppTheme()
@@ -91,11 +93,11 @@ export default function MatchDetailScreen() {
     return (
       <SafeAreaView style={[styles.safe, styles.centered, { backgroundColor: colors.background }]} edges={[]}>
         {loading ? (
-          <ActivityIndicator color={colors.primaryText} accessibilityLabel="Cargando partido" />
+          <ActivityIndicator color={colors.primaryText} accessibilityLabel={t('Cargando partido')} />
         ) : (
           <>
             <Text style={[styles.message, { color: colors.text }]}>
-              {error ? 'No se pudo cargar el partido.' : 'No encontramos este partido.'}
+              {error ? t('No se pudo cargar el partido.') : t('No encontramos este partido.')}
             </Text>
             <Pressable
               onPress={error ? () => void reload() : goBack}
@@ -103,7 +105,7 @@ export default function MatchDetailScreen() {
               accessibilityRole="button"
             >
               <PrimaryGradient />
-              <Text style={styles.retryText}>{error ? 'Reintentar' : 'Volver'}</Text>
+              <Text style={styles.retryText}>{error ? t('Reintentar') : t('Volver')}</Text>
             </Pressable>
           </>
         )}
@@ -139,7 +141,7 @@ export default function MatchDetailScreen() {
               onPress={goBack}
               style={[styles.iconBtn, { backgroundColor: colors.primarySoft }]}
               accessibilityRole="button"
-              accessibilityLabel="Volver al historial"
+              accessibilityLabel={t('Volver al historial')}
             >
               <MaterialIcons name="arrow-back" size={20} color={colors.primaryText} />
             </Pressable>
@@ -148,18 +150,18 @@ export default function MatchDetailScreen() {
                 onPress={() => router.push({ pathname: '/(tabs)/history/edit/[id]', params: { id: match.id } })}
                 style={[styles.actionBtn, isDraft ? null : styles.iconBtn]}
                 accessibilityRole="button"
-                accessibilityLabel={isDraft ? 'Completar resultado' : 'Editar partido'}
+                accessibilityLabel={isDraft ? t('Completar resultado') : t('Editar partido')}
               >
                 <PrimaryGradient />
                 <MaterialIcons name={isDraft ? 'check-circle-outline' : 'edit'} size={20} color={colors.onPrimary} />
-                {isDraft && <Text style={styles.actionText}>Completar resultado</Text>}
+                {isDraft && <Text style={styles.actionText}>{t('Completar resultado')}</Text>}
               </Pressable>
             )}
           </View>
 
           <MatchHero match={match} />
 
-          <SectionTitle title="Datos del partido" />
+          <SectionTitle title={t('Datos del partido')} />
           <MatchInfoCard match={match} playerById={playerById} />
 
           {!isPersonal && (
@@ -175,7 +177,7 @@ export default function MatchDetailScreen() {
 
           {!isPersonal && (
             <>
-              <SectionTitle title="Estadísticas" />
+              <SectionTitle title={t('Estadísticas')} />
               <MatchStatsCard
                 teamA={{ skills: teamSkillAverages(match.teamA, playerById), winProbability: probabilityA }}
                 teamB={{ skills: teamSkillAverages(match.teamB, playerById), winProbability: 100 - probabilityA }}
@@ -185,11 +187,11 @@ export default function MatchDetailScreen() {
 
           {isPersonal && (
             <>
-              <SectionTitle title="Equipos" />
+              <SectionTitle title={t('Equipos')} />
               <View style={styles.teams}>
                 <MatchTeamCard
                   {...shared}
-                  title="Equipo A"
+                  title={t('Equipo A')}
                   players={match.teamA}
                   result={isDraft ? null : teamResult(match.teamAScore, match.teamBScore)}
                   totals={totalsA}
@@ -200,19 +202,19 @@ export default function MatchDetailScreen() {
             </>
           )}
 
-          <SectionTitle title="Clips" />
+          <SectionTitle title={t('Clips')} />
           <PlayerClipsSection matchId={match.id} matches={matches} canUpload={canManage || isParticipant} />
 
           {!isDraft && (
             <>
-              <SectionTitle title="Destacados" />
+              <SectionTitle title={t('Destacados')} />
               <MatchHighlightsCard match={match} />
             </>
           )}
 
           {user && !isPersonal && (
             <>
-              <SectionTitle title="Comentarios" />
+              <SectionTitle title={t('Comentarios')} />
               <TournamentCommentsCard
                 state={comments}
                 photoByUid={photoByUid}

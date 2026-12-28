@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { FiCamera, FiChevronRight } from 'react-icons/fi'
@@ -23,6 +24,7 @@ type PlayerSectionProps = {
 }
 
 function PlayerPhotoButton({ player }: { player: Player }) {
+  const { t } = useTranslation()
   const updatePlayer = usePlayerStore((state) => state.updatePlayer)
   const [preview, setPreview] = useState<string | null>(null)
   const [isUploading, setIsUploading] = useState(false)
@@ -41,7 +43,7 @@ function PlayerPhotoButton({ player }: { player: Player }) {
       await updatePlayer(player.id, { photoUrl })
     } catch {
       setPreview(null)
-      setErrorMessage('No se pudo cambiar la foto. Probá de nuevo.')
+      setErrorMessage(t('No se pudo cambiar la foto. Probá de nuevo.'))
     } finally {
       setIsUploading(false)
     }
@@ -53,7 +55,7 @@ function PlayerPhotoButton({ player }: { player: Player }) {
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={isUploading}
-        aria-label={`Cambiar foto de ${player.name}`}
+        aria-label={t('Cambiar foto de {{name}}', { name: player.name })}
         aria-describedby={errorMessage ? 'player-photo-error' : undefined}
         aria-busy={isUploading}
         className="group relative h-20 w-20 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait"
@@ -90,7 +92,7 @@ function PlayerPhotoButton({ player }: { player: Player }) {
         className="hidden"
       />
       <span role="status" className="sr-only">
-        {isUploading ? 'Subiendo foto…' : ''}
+        {isUploading ? t('Subiendo foto') : ''}
       </span>
       {errorMessage && (
         <p id="player-photo-error" role="alert" className="max-w-32 text-center text-xs text-orange-700">
@@ -102,26 +104,32 @@ function PlayerPhotoButton({ player }: { player: Player }) {
 }
 
 export default function PlayerSection({ player, matches, entries, isPersonal = false, index }: PlayerSectionProps) {
+  const { t } = useTranslation()
   const personal = useMemo(() => (entries ? computePersonalSummary(entries) : null), [entries])
   const matchSummary = useMemo(() => getPlayerMatchSummary(matches, player.id), [matches, player.id])
   const matchStreak = useMemo(() => calculateCurrentStreakForPlayer(matches, player.id), [matches, player.id])
   const summary = personal ?? matchSummary
   const streak = personal?.streak ?? matchStreak
-  const streakValue = streak.kind && streak.count > 0 ? `${streak.kind === 'win' ? 'W' : 'L'}${streak.count}` : '—'
+  const streakValue =
+    streak.kind && streak.count > 0
+      ? t(streak.kind === 'win' ? 'G{{count}}' : 'P{{count}}', { count: streak.count })
+      : '—'
   const streakDescription =
     streak.kind && streak.count > 0
-      ? `${streak.count} ${streak.kind === 'win' ? 'ganados' : 'perdidos'} seguidos`
-      : 'Sin racha'
+      ? t(streak.kind === 'win' ? '{{count}} ganados seguidos' : '{{count}} perdidos seguidos', {
+          count: streak.count,
+        })
+      : t('Sin racha')
   const stats = [
-    { label: 'Partidos', value: summary.matches },
-    { label: 'Goles', value: summary.goals },
-    { label: 'Victorias', value: `${summary.winRate}%` },
-    { label: 'Racha', value: streakValue, description: streakDescription },
+    { label: t('Partidos'), value: summary.matches },
+    { label: t('Goles'), value: summary.goals },
+    { label: t('Victorias'), value: `${summary.winRate}%` },
+    { label: t('Racha'), value: streakValue, description: streakDescription },
   ]
 
   return (
     <div style={{ animationDelay: `${index * 80}ms` }} className="animate-fade-up">
-      <section aria-label="Mi jugador" className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <section aria-label={t('Mi jugador')} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
           <PlayerPhotoButton player={player} />
           <Link
@@ -131,10 +139,10 @@ export default function PlayerSection({ player, matches, entries, isPersonal = f
             <span className="flex items-center justify-between gap-2">
               <span className="min-w-0">
                 <span className="block truncate text-lg font-bold text-gray-900">{player.name}</span>
-                <span className="block text-sm text-gray-700">{getPositionLabel(player.position)}</span>
+                <span className="block text-sm text-gray-700">{t(getPositionLabel(player.position))}</span>
               </span>
               <span className="flex shrink-0 items-center text-sm font-semibold text-primary">
-                <span className="max-sm:sr-only">{isPersonal ? 'Ver historia' : 'Ver perfil'}</span>
+                <span className="max-sm:sr-only">{isPersonal ? t('Ver historia') : t('Ver perfil')}</span>
                 <FiChevronRight aria-hidden className="h-5 w-5 transition group-hover:translate-x-0.5" />
               </span>
             </span>

@@ -7,9 +7,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { ThemedText } from '@/components/themed-text'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './video-clip-upload-modal.styles'
 import { PrimaryGradient } from '@/components/primary-gradient'
+import { useTranslation } from 'react-i18next'
 
 type UploadData = {
   matchId: string
@@ -27,14 +29,9 @@ type Props = {
   onClose: () => void
 }
 
-export function VideoClipUploadModal({
-  visible,
-  matches,
-  currentPlayerId,
-  lockedMatchId,
-  onSubmit,
-  onClose,
-}: Props) {
+export function VideoClipUploadModal({ visible, matches, currentPlayerId, lockedMatchId, onSubmit, onClose }: Props) {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const { colors } = useAppTheme()
   const [matchId, setMatchId] = useState(lockedMatchId ?? '')
   const [playerIds, setPlayerIds] = useState<string[]>([])
@@ -43,7 +40,7 @@ export function VideoClipUploadModal({
   const [videoUri, setVideoUri] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const selectedMatch = useMemo(() => matches.find(m => m.id === matchId), [matches, matchId])
+  const selectedMatch = useMemo(() => matches.find((m) => m.id === matchId), [matches, matchId])
   const suggestedPlayers = useMemo(
     () => (selectedMatch ? [...selectedMatch.teamA, ...selectedMatch.teamB] : []),
     [selectedMatch],
@@ -55,13 +52,13 @@ export function VideoClipUploadModal({
   }
 
   const togglePlayer = (id: string) => {
-    setPlayerIds(prev => (prev.includes(id) ? prev.filter(p => p !== id) : [...prev, id]))
+    setPlayerIds((prev) => (prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]))
   }
 
   const pickVideo = async () => {
     const { granted } = await ImagePicker.requestMediaLibraryPermissionsAsync()
     if (!granted) {
-      Alert.alert('Permiso necesario', 'Necesitamos acceso a tus videos para elegir un archivo.')
+      Alert.alert(t('Permiso necesario'), t('Necesitamos acceso a tus videos para elegir un archivo.'))
       return
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['videos'] })
@@ -87,7 +84,7 @@ export function VideoClipUploadModal({
       await onSubmit({ matchId, playerIds, category, title: title.trim() || undefined }, videoUri)
       reset()
     } catch (e) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'No se pudo subir el clip.')
+      Alert.alert(t('Error'), e instanceof Error ? e.message : t('No se pudo subir el clip.'))
     } finally {
       setSubmitting(false)
     }
@@ -103,40 +100,42 @@ export function VideoClipUploadModal({
       <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.header}>
-            <ThemedText style={[styles.title, { color: colors.text }]}>Subir clip</ThemedText>
+            <ThemedText style={[styles.title, { color: colors.text }]}>{t('Subir clip')}</ThemedText>
             <Pressable
               onPress={handleClose}
               style={styles.closeBtn}
               accessibilityRole="button"
-              accessibilityLabel="Cerrar">
+              accessibilityLabel={t('Cerrar')}
+            >
               <MaterialIcons name="close" size={24} color={colors.text} />
             </Pressable>
           </View>
 
           <View>
-            <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>Partido</ThemedText>
+            <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>{t('Partido')}</ThemedText>
             {lockedMatchId ? (
               <View style={[styles.optionRow, { borderColor: colors.border }]}>
                 <ThemedText style={[styles.optionText, { color: colors.text }]}>
                   {selectedMatch
-                    ? `${new Date(selectedMatch.date).toLocaleDateString()} · ${selectedMatch.type}`
+                    ? `${new Date(selectedMatch.date).toLocaleDateString(dateLocale)} · ${selectedMatch.type}`
                     : '—'}
                 </ThemedText>
               </View>
             ) : (
-              matches.map(m => (
+              matches.map((m) => (
                 <Pressable
                   key={m.id}
                   onPress={() => selectMatch(m.id)}
-                  style={[
-                    styles.optionRow,
-                    { borderColor: matchId === m.id ? colors.primaryText : colors.border },
-                  ]}
+                  style={[styles.optionRow, { borderColor: matchId === m.id ? colors.primaryText : colors.border }]}
                   accessibilityRole="button"
-                  accessibilityLabel={`Partido ${new Date(m.date).toLocaleDateString()} ${m.type}`}
-                  accessibilityState={{ selected: matchId === m.id }}>
+                  accessibilityLabel={t('Partido {{date}} {{matchType}}', {
+                    date: new Date(m.date).toLocaleDateString(dateLocale),
+                    matchType: m.type,
+                  })}
+                  accessibilityState={{ selected: matchId === m.id }}
+                >
                   <ThemedText style={[styles.optionText, { color: colors.text }]}>
-                    {new Date(m.date).toLocaleDateString()} · {m.type}
+                    {new Date(m.date).toLocaleDateString(dateLocale)} · {m.type}
                   </ThemedText>
                   {matchId === m.id && <MaterialIcons name="check" size={18} color={colors.primaryText} />}
                 </Pressable>
@@ -146,15 +145,16 @@ export function VideoClipUploadModal({
 
           {selectedMatch && (
             <View>
-              <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>Jugadores en el clip</ThemedText>
-              {suggestedPlayers.map(p => (
+              <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>{t('Jugadores en el clip')}</ThemedText>
+              {suggestedPlayers.map((p) => (
                 <Pressable
                   key={p.id}
                   onPress={() => togglePlayer(p.id)}
                   style={styles.playerRow}
                   accessibilityRole="checkbox"
                   accessibilityLabel={p.name}
-                  accessibilityState={{ checked: playerIds.includes(p.id) }}>
+                  accessibilityState={{ checked: playerIds.includes(p.id) }}
+                >
                   <MaterialIcons
                     name={playerIds.includes(p.id) ? 'check-box' : 'check-box-outline-blank'}
                     size={22}
@@ -167,9 +167,9 @@ export function VideoClipUploadModal({
           )}
 
           <View>
-            <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>Categoría</ThemedText>
+            <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>{t('Categoría')}</ThemedText>
             <View style={styles.categoryRow}>
-              {VIDEO_CLIP_CATEGORIES.map(c => (
+              {VIDEO_CLIP_CATEGORIES.map((c) => (
                 <Pressable
                   key={c.value}
                   onPress={() => setCategory(c.value)}
@@ -179,7 +179,8 @@ export function VideoClipUploadModal({
                   ]}
                   accessibilityRole="button"
                   accessibilityLabel={c.label}
-                  accessibilityState={{ selected: category === c.value }}>
+                  accessibilityState={{ selected: category === c.value }}
+                >
                   <ThemedText>{c.icon}</ThemedText>
                   <ThemedText>{c.label}</ThemedText>
                 </Pressable>
@@ -188,7 +189,7 @@ export function VideoClipUploadModal({
           </View>
 
           <View>
-            <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>Título (opcional)</ThemedText>
+            <ThemedText style={[styles.fieldLabel, { color: colors.text }]}>{t('Título (opcional)')}</ThemedText>
             <TextInput
               value={title}
               onChangeText={setTitle}
@@ -201,10 +202,9 @@ export function VideoClipUploadModal({
             onPress={pickVideo}
             style={[styles.pickBtn, { borderColor: colors.border }]}
             accessibilityRole="button"
-            accessibilityLabel={videoUri ? 'Video seleccionado, elegir otro' : 'Elegir video'}>
-            <ThemedText>
-              {videoUri ? 'Video seleccionado ✓ (tocá para cambiar)' : 'Elegir video'}
-            </ThemedText>
+            accessibilityLabel={videoUri ? t('Video seleccionado, elegir otro') : t('Elegir video')}
+          >
+            <ThemedText>{videoUri ? t('Video seleccionado ✓ (tocá para cambiar)') : t('Elegir video')}</ThemedText>
           </Pressable>
 
           <Pressable
@@ -212,10 +212,11 @@ export function VideoClipUploadModal({
             disabled={!canSubmit}
             style={[styles.submitBtn, { opacity: canSubmit ? 1 : 0.5 }]}
             accessibilityRole="button"
-            accessibilityLabel="Subir clip"
-            accessibilityState={{ disabled: !canSubmit, busy: submitting }}>
+            accessibilityLabel={t('Subir clip')}
+            accessibilityState={{ disabled: !canSubmit, busy: submitting }}
+          >
             <PrimaryGradient />
-            <ThemedText style={styles.submitText}>{submitting ? 'Subiendo...' : 'Subir clip'}</ThemedText>
+            <ThemedText style={styles.submitText}>{submitting ? t('Subiendo...') : t('Subir clip')}</ThemedText>
           </Pressable>
         </ScrollView>
       </SafeAreaView>

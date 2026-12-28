@@ -1,11 +1,12 @@
 import Feather from '@expo/vector-icons/Feather'
 import { resendVerificationEmail } from '@fulbito/firebase'
-import { authErrorMessage } from '@fulbito/utils'
 import { useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
 import { ProfileButton } from '@/components/profile/profile-button'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
+import { useAuthErrorMessage } from '@/hooks/use-auth-error-message'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './notice.styles'
@@ -13,6 +14,8 @@ import { styles } from './notice.styles'
 type Status = { tone: 'info' | 'error'; text: string }
 
 export function VerifyEmailNotice({ email }: { email: string }) {
+  const { t } = useTranslation()
+  const authErrorMessage = useAuthErrorMessage()
   const { colors } = useAppTheme()
   const { refreshUser } = useFirebaseAuth()
   const [isBusy, setIsBusy] = useState(false)
@@ -33,13 +36,13 @@ export function VerifyEmailNotice({ email }: { email: string }) {
   const resend = () =>
     run(async () => {
       await resendVerificationEmail()
-      return { tone: 'info', text: `Te mandamos un email a ${email}.` }
+      return { tone: 'info', text: t('Te mandamos un email a {{email}}.', { email }) }
     })
 
   const checkVerified = () =>
     run(async () => {
       await refreshUser()
-      return { tone: 'info', text: 'Todavía no está verificado. Abrí el link del email y probá de nuevo.' }
+      return { tone: 'info', text: t('Todavía no está verificado. Abrí el link del email y probá de nuevo.') }
     })
 
   return (
@@ -47,16 +50,24 @@ export function VerifyEmailNotice({ email }: { email: string }) {
       <View style={styles.titleRow}>
         <Feather name="mail" size={18} color={colors.warning} accessible={false} />
         <Text style={[styles.cardTitle, { color: colors.text }]} accessibilityRole="header">
-          Verificá tu email para ver tus torneos
+          {t('Verificá tu email para ver tus torneos')}
         </Text>
       </View>
       <Text style={[styles.text, { color: colors.muted }]}>
-        Te mandamos un link a <Text style={[styles.strong, { color: colors.text }]}>{email}</Text>. Para crear torneos y
-        ver tus torneos e invitaciones necesitás tener el email verificado.
+        <Trans
+          i18nKey="Te mandamos un link a <link>{{email}}</link>. Para crear torneos y ver tus torneos e invitaciones necesitás tener el email verificado."
+          values={{ email }}
+          components={{ link: <Text style={[styles.strong, { color: colors.text }]} /> }}
+        />
       </Text>
       <View style={[styles.actions, styles.actionsCentered]}>
-        <ProfileButton label="Reenviar email" variant="secondary" onPress={() => void resend()} disabled={isBusy} />
-        <ProfileButton label="Ya lo verifiqué" onPress={() => void checkVerified()} disabled={isBusy} />
+        <ProfileButton
+          label={t('Reenviar email')}
+          variant="secondary"
+          onPress={() => void resend()}
+          disabled={isBusy}
+        />
+        <ProfileButton label={t('Ya lo verifiqué')} onPress={() => void checkVerified()} disabled={isBusy} />
       </View>
       {status && (
         <Text

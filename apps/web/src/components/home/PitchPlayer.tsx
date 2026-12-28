@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import type { PitchPosition } from '@fulbito/types'
 import type { PitchDragHandlers } from '@/hooks/use-pitch-drag'
@@ -62,6 +63,7 @@ export default function PitchPlayer({
   onTap,
   drag,
 }: Props) {
+  const { t } = useTranslation()
   const pressRef = useRef<Press | null>(null)
   const suppressClickRef = useRef(false)
   const style = { '--pitch-x': `${spot.x}%`, '--pitch-y': `${spot.y}%` } as CSSProperties
@@ -115,7 +117,7 @@ export default function PitchPlayer({
       {drag ? (
         <button
           type="button"
-          aria-label={`Mover a ${name}`}
+          aria-label={t('Mover a {{name}}', { name })}
           aria-describedby={`${drag.describedBy} ${tooltipId}`}
           onPointerDown={drag.onPointerDown}
           onPointerMove={drag.onPointerMove}

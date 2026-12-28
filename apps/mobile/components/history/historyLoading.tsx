@@ -1,13 +1,15 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export function HistoryLoading() {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   return (
     <View style={styles.container}>
       <ActivityIndicator size="large" color={colors.primaryText} />
-      <Text style={[styles.text, { color: colors.muted }]}>Cargando historial…</Text>
+      <Text style={[styles.text, { color: colors.muted }]}>{t('Cargando historial…')}</Text>
     </View>
   )
 }

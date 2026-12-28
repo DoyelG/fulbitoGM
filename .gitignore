@@ -69,3 +69,6 @@ functions/.env
 
 # Local spell checker config
 cspell.json
+
+# pnpm
+.pnpm-store/

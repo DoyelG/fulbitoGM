@@ -11,6 +11,8 @@ import { styles } from './styles/stat-filters.styles'
 import { styles as buttonStyles } from './styles/stat-status-filter.styles'
 import { StatMatchTypeFilter } from './stat-match-type-filter'
 import { StatSelectFilter, type StatFilterOption } from './stat-select-filter'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 type Props = {
   playerStatus: PlayerStatusFilter
@@ -21,19 +23,24 @@ type Props = {
   onClear: () => void
 }
 
-const STATUS_OPTIONS: StatFilterOption<PlayerStatusFilter>[] = [
-  { value: 'all', label: 'Todos los jugadores' },
-  { value: 'active', label: 'Solo los activos' },
-  { value: 'inactive', label: 'Solo los inactivos' },
-]
+function getStatusOptions(t: TFunction): StatFilterOption<PlayerStatusFilter>[] {
+  return [
+    { value: 'all', label: t('Todos los jugadores') },
+    { value: 'active', label: t('Solo los activos') },
+    { value: 'inactive', label: t('Solo los inactivos') },
+  ]
+}
 
-const KIND_OPTIONS: StatFilterOption<MatchKindFilter>[] = [
-  { value: 'all', label: 'Todos los partidos' },
-  { value: 'competitive', label: 'Competitivos' },
-  { value: 'friendly', label: 'Amistosos' },
-]
+function getKindOptions(t: TFunction): StatFilterOption<MatchKindFilter>[] {
+  return [
+    { value: 'all', label: t('Todos los partidos') },
+    { value: 'competitive', label: t('Competitivos') },
+    { value: 'friendly', label: t('Amistosos') },
+  ]
+}
 
 export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFiltersChange, years, onClear }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, spacing, isDark } = useAppTheme()
   const [open, setOpen] = useState(false)
 
@@ -45,10 +52,10 @@ export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFil
   ].filter(Boolean).length
   const hasActiveFilters = activeCount > 0
   const textColor = hasActiveFilters ? colors.primaryText : isDark ? colors.text : colors.muted
-  const buttonLabel = activeCount > 0 ? `Filtros (${activeCount})` : 'Filtros'
+  const buttonLabel = activeCount > 0 ? t('Filtros ({{activeCount}})', { activeCount }) : t('Filtros')
 
   const yearOptions: StatFilterOption<string>[] = [
-    { value: 'all', label: 'Todos los años' },
+    { value: 'all', label: t('Todos los años') },
     ...years.map((year) => ({ value: String(year), label: String(year) })),
   ]
 
@@ -59,7 +66,7 @@ export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFil
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel={buttonLabel}
-        accessibilityHint="Abre los filtros de estadísticas"
+        accessibilityHint={t('Abre los filtros de estadísticas')}
         style={[
           buttonStyles.select,
           {
@@ -74,7 +81,7 @@ export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFil
         <ThemedText style={[buttonStyles.selectText, { color: textColor }]}>{buttonLabel}</ThemedText>
       </TouchableOpacity>
 
-      <BottomSheet visible={open} title="Filtros" onConfirm={() => setOpen(false)}>
+      <BottomSheet visible={open} title={t('Filtros')} onConfirm={() => setOpen(false)}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
           <View style={[styles.card, { backgroundColor: colors.chipBg }]}>
             <StatMatchTypeFilter
@@ -83,16 +90,16 @@ export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFil
               divider
             />
             <StatSelectFilter
-              label="Tipo de partido"
+              label={t('Tipo de partido')}
               value={filters.kind}
-              options={KIND_OPTIONS}
+              options={getKindOptions(t)}
               onChange={(kind) => onFiltersChange({ ...filters, kind })}
             />
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.chipBg }]}>
             <StatSelectFilter
-              label="Año"
+              label={t('Año')}
               value={String(filters.year)}
               options={yearOptions}
               onChange={(year) => onFiltersChange({ ...filters, year: year === 'all' ? 'all' : Number(year) })}
@@ -101,9 +108,9 @@ export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFil
 
           <View style={[styles.card, { backgroundColor: colors.chipBg }]}>
             <StatSelectFilter
-              label="Estado del jugador"
+              label={t('Estado del jugador')}
               value={playerStatus}
-              options={STATUS_OPTIONS}
+              options={getStatusOptions(t)}
               onChange={onPlayerStatusChange}
             />
           </View>
@@ -114,12 +121,12 @@ export function StatFilters({ playerStatus, onPlayerStatusChange, filters, onFil
             onPress={onClear}
             disabled={activeCount === 0}
             accessibilityRole="button"
-            accessibilityLabel="Limpiar todos los filtros"
+            accessibilityLabel={t('Limpiar todos los filtros')}
             accessibilityState={{ disabled: activeCount === 0 }}
             style={[styles.footerButton, { borderColor: colors.border, opacity: activeCount === 0 ? 0.4 : 1 }]}
           >
             <ThemedText style={styles.footerButtonText}>
-              {activeCount > 0 ? `Limpiar filtros (${activeCount})` : 'Limpiar filtros'}
+              {activeCount > 0 ? t('Limpiar filtros ({{activeCount}})', { activeCount }) : t('Limpiar filtros')}
             </ThemedText>
           </Pressable>
         </View>

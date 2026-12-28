@@ -4,11 +4,14 @@ import NextMatchHero from '@/components/home/NextMatchHero'
 import QuickLinks from '@/components/home/QuickLinks'
 import ScoreboardHero from '@/components/home/ScoreboardHero'
 import VideosSection from '@/components/home/VideosSection'
+import { getServerI18n } from '@/lib/i18n/server'
 
-export default function Home() {
+export default async function Home() {
+  const { t } = await getServerI18n()
+
   return (
     <div className="mx-auto grid max-w-7xl gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:px-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-      <h1 className="sr-only">Inicio</h1>
+      <h1 className="sr-only">{t('Inicio')}</h1>
       <div className="min-w-0 md:col-span-2 lg:col-span-3 lg:row-start-1">
         <NextMatchHero />
       </div>

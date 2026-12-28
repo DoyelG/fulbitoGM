@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MATCH_TYPES, type MatchType } from '@fulbito/types'
 import Chevron from '../shared/Icons/Chevron'
 
@@ -9,16 +10,16 @@ type Props = {
   onChange: (types: MatchType[]) => void
 }
 
-const summaryOf = (value: MatchType[]) => {
-  if (value.length === 0) return 'Todos los modos'
-  if (value.length <= 2) return value.join(', ')
-  return `${value.length} modos`
-}
-
 const itemStyles = 'flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50'
 
 export default function MatchTypeFilter({ value, onChange }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const summaryOf = (selected: MatchType[]) => {
+    if (selected.length === 0) return t('Todos los modos')
+    if (selected.length <= 2) return selected.join(', ')
+    return t('{{modeCount}} modos', { modeCount: selected.length })
+  }
   const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
@@ -52,7 +53,7 @@ export default function MatchTypeFilter({ value, onChange }: Props) {
   return (
     <div ref={containerRef} className="relative flex flex-col gap-1">
       <span id="match-type-filter-label" className="text-sm font-medium text-gray-700">
-        Modo de partido
+        {t('Modo de partido')}
       </span>
       <button
         ref={buttonRef}
@@ -75,7 +76,7 @@ export default function MatchTypeFilter({ value, onChange }: Props) {
           id="match-type-filter-panel"
           className="absolute left-0 top-full z-20 mt-1 w-full min-w-44 rounded-md border border-gray-200 bg-white p-1 shadow-lg"
         >
-          <legend className="sr-only">Modo de partido</legend>
+          <legend className="sr-only">{t('Modo de partido')}</legend>
           <label className={itemStyles}>
             <input
               type="checkbox"
@@ -83,7 +84,7 @@ export default function MatchTypeFilter({ value, onChange }: Props) {
               onChange={() => onChange([])}
               className="size-4 accent-primary"
             />
-            <span className="font-medium">Todos</span>
+            <span className="font-medium">{t('Todos')}</span>
           </label>
           <hr className="my-1 border-gray-100" />
           {MATCH_TYPES.map((matchType) => (

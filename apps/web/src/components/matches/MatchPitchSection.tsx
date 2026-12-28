@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
 import { MapIcon } from '@heroicons/react/24/outline'
 import type { Match } from '@fulbito/types'
 import { FiAlertTriangle } from 'react-icons/fi'
@@ -20,6 +21,7 @@ const STATUS_TEXT: Record<PitchSaveStatus, string> = {
 }
 
 export default function MatchPitchSection({ match, editable, className = '' }: Props) {
+  const { t } = useTranslation()
   const pitch = usePitchEdits(match)
   const isSaving = pitch.status === 'saving'
   const guard = useUnsavedChangesGuard(pitch.isDirty)
@@ -37,12 +39,14 @@ export default function MatchPitchSection({ match, editable, className = '' }: P
   return (
     <DetailSection
       id="match-pitch-title"
-      title="Cancha"
+      title={t('Cancha')}
       icon={MapIcon}
       headerClassName="max-sm:hidden"
       className={`max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0 max-sm:shadow-none ${className}`}
       description={
-        editable ? 'Arrastrá las fichas, o enfocalas y usá las flechas, para reflejar dónde jugó cada uno' : undefined
+        editable
+          ? t('Arrastrá las fichas, o enfocalas y usá las flechas, para reflejar dónde jugó cada uno')
+          : undefined
       }
     >
       <PitchCanvas
@@ -72,7 +76,7 @@ export default function MatchPitchSection({ match, editable, className = '' }: P
               aria-live="polite"
               className={pitch.status === 'error' ? 'text-right text-sm text-orange-700' : 'sr-only'}
             >
-              {STATUS_TEXT[pitch.status]}
+              {STATUS_TEXT[pitch.status] ? t(STATUS_TEXT[pitch.status]) : ''}
             </p>
           )
         }
@@ -83,13 +87,13 @@ export default function MatchPitchSection({ match, editable, className = '' }: P
         onConfirm={() => void saveAndLeave()}
         onCancel={discardAndLeave}
         busy={isSaving}
-        title="Cambios sin guardar"
+        title={t('Cambios sin guardar')}
         icon={FiAlertTriangle}
         iconSize="large"
-        confirmLabel={isSaving ? 'Guardando…' : 'Guardar cambios'}
-        cancelLabel="Descartar cambios"
+        confirmLabel={isSaving ? t('Guardando…') : t('Guardar cambios')}
+        cancelLabel={t('Descartar cambios')}
       >
-        Moviste fichas en la cancha y no guardaste las posiciones.
+        {t('Moviste fichas en la cancha y no guardaste las posiciones.')}
       </ConfirmModal>
     </DetailSection>
   )

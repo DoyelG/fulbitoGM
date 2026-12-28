@@ -9,6 +9,7 @@ import { FormLabel } from './formLabel'
 import { fieldStyles, sheetStyles } from './sharedStyles'
 import type { RecordingPlayer } from './types'
 import { PrimaryGradient } from '@/components/primary-gradient'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   players: Player[]
@@ -27,22 +28,25 @@ export function ShirtsSection({
   playedBefore,
   dutiesById,
 }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [open, setOpen] = useState(false)
 
   const responsibleName = shirtsResponsibleId
-    ? (players.find((p) => p.id === shirtsResponsibleId)?.name ?? 'Seleccionar')
-    : 'Seleccionar jugador'
+    ? (players.find((p) => p.id === shirtsResponsibleId)?.name ?? t('Seleccionar'))
+    : t('Seleccionar jugador')
 
   const eligible = teamPlayers.some((p) => playedBefore.has(p.id))
   const options = [
-    { id: '', name: 'Sin seleccionar', disabled: false, duties: 0 },
+    { id: '', name: t('Sin seleccionar'), disabled: false, duties: 0 },
     ...teamPlayers.map((p) => {
       const duties = dutiesById.get(p.id) ?? 0
       const isNew = eligible && !playedBefore.has(p.id)
       return {
         id: p.id,
-        name: `${p.name} (#${duties})${isNew ? ' — nuevo' : ''}`,
+        name: isNew
+          ? t('{{playerName}} (#{{duties}}) — nuevo', { playerName: p.name, duties })
+          : `${p.name} (#${duties})`,
         disabled: isNew,
         duties,
       }
@@ -60,7 +64,7 @@ export function ShirtsSection({
 
   return (
     <>
-      <FormLabel text="Encargado de camisetas" />
+      <FormLabel text={t('Encargado de camisetas')} />
       <View style={fieldStyles.row}>
         <TouchableOpacity
           onPress={() => setOpen(true)}
@@ -68,10 +72,7 @@ export function ShirtsSection({
         >
           <Text style={[fieldStyles.inputBtnText, { color: colors.text }]}>{responsibleName}</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={pickRandom}
-          style={[fieldStyles.randomBtn, { borderRadius: radii.sm }]}
-        >
+        <TouchableOpacity onPress={pickRandom} style={[fieldStyles.randomBtn, { borderRadius: radii.sm }]}>
           <PrimaryGradient />
           <Text style={fieldStyles.randomIcon}>✦</Text>
         </TouchableOpacity>
@@ -79,8 +80,8 @@ export function ShirtsSection({
 
       <BottomSheet
         visible={open}
-        title="Encargado de camisetas"
-        closeLabel="Cerrar"
+        title={t('Encargado de camisetas')}
+        closeLabel={t('Cerrar')}
         onConfirm={() => setOpen(false)}
       >
         <ScrollView style={sheetStyles.scroll}>
@@ -98,12 +99,7 @@ export function ShirtsSection({
                 shirtsResponsibleId === opt.id && { backgroundColor: colors.primarySoft },
               ]}
             >
-              <Text
-                style={[
-                  sheetStyles.optionText,
-                  { color: opt.disabled ? colors.muted : colors.text },
-                ]}
-              >
+              <Text style={[sheetStyles.optionText, { color: opt.disabled ? colors.muted : colors.text }]}>
                 {opt.name}
               </Text>
             </TouchableOpacity>

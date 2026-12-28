@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, TouchableOpacity } from 'reac
 import { ThemedText } from '@/components/themed-text'
 import { ContrastColors, Fonts, Spacing } from '@/constants/theme'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   canSave: boolean
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export function FormActions({ canSave, saving, onSave, onCancel }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, shadows } = useAppTheme()
   return (
     <>
@@ -22,13 +24,18 @@ export function FormActions({ canSave, saving, onSave, onCancel }: Props) {
         accessibilityState={{ disabled: !canSave, busy: saving }}
         style={[
           styles.saveBtn,
-          { backgroundColor: canSave ? colors.secondary : colors.muted, borderRadius: radii.md, opacity: canSave ? 1 : 0.5},
+          {
+            backgroundColor: canSave ? colors.secondary : colors.muted,
+            borderRadius: radii.md,
+            opacity: canSave ? 1 : 0.5,
+          },
           canSave && shadows.cta(colors.secondary),
-        ]}>
+        ]}
+      >
         {saving ? (
           <ActivityIndicator color={ContrastColors.onColor} />
         ) : (
-          <ThemedText style={styles.saveText}>Guardar Jugador</ThemedText>
+          <ThemedText style={styles.saveText}>{t('Guardar Jugador')}</ThemedText>
         )}
       </Pressable>
 
@@ -36,8 +43,9 @@ export function FormActions({ canSave, saving, onSave, onCancel }: Props) {
         onPress={onCancel}
         style={styles.cancelBtn}
         accessibilityRole="button"
-        accessibilityLabel="Cancelar">
-        <ThemedText style={[styles.cancelText, { color:colors.danger }]}>Cancelar</ThemedText>
+        accessibilityLabel={t('Cancelar')}
+      >
+        <ThemedText style={[styles.cancelText, { color: colors.danger }]}>{t('Cancelar')}</ThemedText>
       </TouchableOpacity>
     </>
   )

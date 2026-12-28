@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { UserIcon } from '@heroicons/react/24/outline'
 import { FiTrash2 } from 'react-icons/fi'
 import { buildPersonalHistory } from '@fulbito/utils'
@@ -10,7 +11,7 @@ import { useTournamentStore, selectPersonalTournament } from '@/store/useTournam
 import { useMyMatchEntries } from '@/hooks/use-my-match-entries'
 import { useMyVideoClips } from '@/hooks/use-my-video-clips'
 import { selectClassName } from '@/lib/field-styles'
-import { buttonClasses } from '@/components/Button'
+import { buttonClasses } from '@/components/button-classes'
 import ConfirmModal from '@/components/ConfirmModal'
 import EmptyState from '@/components/EmptyState'
 import PageTitle from '@/components/PageTitle'
@@ -22,6 +23,7 @@ import PersonalStatsGrid from '@/components/personal/PersonalStatsGrid'
 import VideoClipsSection from '@/components/videoClips/VideoClipsSection'
 
 export default function MyHistoryClient() {
+  const { t } = useTranslation()
   const myTournaments = useTournamentStore((state) => state.myTournaments)
   const init = useTournamentStore((state) => state.myTournamentsInit)
   const setActiveTournament = useTournamentStore((state) => state.setActiveTournament)
@@ -65,7 +67,7 @@ export default function MyHistoryClient() {
   if (init !== 'loaded') {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8" aria-busy="true" aria-live="polite">
-        <PageTitle>Mi historia</PageTitle>
+        <PageTitle>{t('Mi historia')}</PageTitle>
         <div className="h-40 rounded-2xl bg-gray-200 animate-pulse" aria-hidden />
       </div>
     )
@@ -74,12 +76,14 @@ export default function MyHistoryClient() {
   if (!personal) {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <PageTitle>Mi historia</PageTitle>
+        <PageTitle>{t('Mi historia')}</PageTitle>
         <EmptyState
           icon={UserIcon}
-          title="Todavía no tenés una historia personal"
-          description="Creá tu torneo personal para registrar tus propios partidos, goles y clips, y fijar tu objetivo de Mundial."
-          action={{ label: 'Crear mi historia', href: '/tournaments' }}
+          title={t('Todavía no tenés una historia personal')}
+          description={t(
+            'Creá tu torneo personal para registrar tus propios partidos, goles y clips, y fijar tu objetivo de Mundial.',
+          )}
+          action={{ label: t('Crear mi historia'), href: '/tournaments' }}
         />
       </div>
     )
@@ -87,14 +91,14 @@ export default function MyHistoryClient() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <PageTitle>Mi historia</PageTitle>
+      <PageTitle>{t('Mi historia')}</PageTitle>
 
       {entriesState.status === 'loading' && (
         <div className="mb-6 h-40 rounded-2xl bg-gray-200 animate-pulse" aria-busy="true" aria-hidden />
       )}
       {entriesState.status === 'error' && (
         <p role="alert" className="mb-6 rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">
-          No se pudo calcular tu racha. Intentá de nuevo más tarde.
+          {t('No se pudo calcular tu racha. Intentá de nuevo más tarde.')}
         </p>
       )}
       {playerId && isPersonalActive && <MyPlayerSection playerId={playerId} />}
@@ -103,14 +107,14 @@ export default function MyHistoryClient() {
 
       <div className="mb-6 flex flex-wrap gap-3">
         <Link href="/match" className={buttonClasses()}>
-          Registrar partido
+          {t('Registrar partido')}
         </Link>
       </div>
 
       {entriesState.status === 'ready' && years.length > 0 && (
         <div className="mb-4 flex items-center gap-3">
           <label htmlFor="my-history-year" className="text-sm font-medium">
-            Año
+            {t('Año')}
           </label>
           <select
             id="my-history-year"
@@ -121,7 +125,7 @@ export default function MyHistoryClient() {
             }}
             className={`${selectClassName} max-w-40`}
           >
-            <option value="all">Todos</option>
+            <option value="all">{t('Todos')}</option>
             {years.map((value) => (
               <option key={value} value={value}>
                 {value}
@@ -131,11 +135,11 @@ export default function MyHistoryClient() {
         </div>
       )}
 
-      <section aria-label="Mis estadísticas" aria-busy={entriesState.status === 'loading'} className="mb-6">
-        <h2 className="mb-3 text-xl font-bold">Mis estadísticas</h2>
+      <section aria-label={t('Mis estadísticas')} aria-busy={entriesState.status === 'loading'} className="mb-6">
+        <h2 className="mb-3 text-xl font-bold">{t('Mis estadísticas')}</h2>
         {entriesState.status === 'error' && (
           <p role="alert" className="text-sm text-orange-800">
-            No se pudieron cargar tus partidos.
+            {t('No se pudieron cargar tus partidos.')}
           </p>
         )}
         {entriesState.status === 'loading' && <div className="h-24 rounded-xl bg-gray-200 animate-pulse" aria-hidden />}
@@ -144,7 +148,7 @@ export default function MyHistoryClient() {
 
       {entriesState.status === 'ready' && (
         <Card padding={6} as="section" className="mb-6">
-          <h2 className="mb-2 text-xl font-bold">Últimos partidos</h2>
+          <h2 className="mb-2 text-xl font-bold">{t('Últimos partidos')}</h2>
           <PersonalRecentMatches
             entries={sortedEntries}
             visibleCount={visibleCount}
@@ -163,7 +167,7 @@ export default function MyHistoryClient() {
       )}
 
       {playerId && isPersonalActive && (
-        <section aria-label="Mis clips">
+        <section aria-label={t('Mis clips')}>
           <VideoClipsSection
             playerId={playerId}
             matches={matches}
@@ -183,18 +187,18 @@ export default function MyHistoryClient() {
             await deleteMatch(pendingDelete)
             removeMatch(pendingDelete)
           } catch {
-            setDeleteError('No se pudo eliminar el partido. Intentá de nuevo.')
+            setDeleteError(t('No se pudo eliminar el partido. Intentá de nuevo.'))
           } finally {
             setPendingDelete(null)
           }
         }}
-        title="Eliminar partido"
+        title={t('Eliminar partido')}
         icon={FiTrash2}
         tone="danger"
         confirmVariant="danger"
-        confirmLabel="Eliminar"
+        confirmLabel={t('Eliminar')}
       >
-        Vas a eliminar este partido de tu historia. Esta acción no se puede deshacer.
+        {t('Vas a eliminar este partido de tu historia. Esta acción no se puede deshacer.')}
       </ConfirmModal>
     </div>
   )

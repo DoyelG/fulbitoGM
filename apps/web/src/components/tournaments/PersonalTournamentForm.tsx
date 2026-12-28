@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import Button from '@/components/Button'
 import { fieldClassName } from '@/lib/field-styles'
 
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export default function PersonalTournamentForm({ onCancel, onSubmit }: Props) {
+  const { t } = useTranslation()
   const [name, setName] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -19,7 +21,7 @@ export default function PersonalTournamentForm({ onCancel, onSubmit }: Props) {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!name.trim()) {
-      setError('Tu nombre de jugador es obligatorio')
+      setError(t('Tu nombre de jugador es obligatorio'))
       return
     }
     setSubmitting(true)
@@ -27,7 +29,7 @@ export default function PersonalTournamentForm({ onCancel, onSubmit }: Props) {
     try {
       await onSubmit(name.trim())
     } catch {
-      setError('No se pudo crear tu historia personal. Intentá de nuevo.')
+      setError(t('No se pudo crear tu historia personal. Intentá de nuevo.'))
       setSubmitting(false)
     }
   }
@@ -35,11 +37,12 @@ export default function PersonalTournamentForm({ onCancel, onSubmit }: Props) {
   return (
     <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <p className="mb-4 text-sm text-gray-700">
-        Tu historia personal es un torneo solo para vos: cargás tus propios partidos, goles y clips, y seguís tu
-        objetivo de Mundial. Podés tener una sola.
+        {t(
+          'Es un torneo solo para vos: cargás tus propios partidos, goles y clips, y seguís tu objetivo de Mundial. Podés tener una sola.',
+        )}
       </p>
       <label htmlFor="personal-player-name" className="block text-sm font-medium mb-1">
-        Tu nombre de jugador
+        {t('Tu nombre de jugador')}
       </label>
       <input
         id="personal-player-name"
@@ -57,10 +60,10 @@ export default function PersonalTournamentForm({ onCancel, onSubmit }: Props) {
       )}
       <div className="mt-6 flex justify-end gap-3">
         <Button variant="secondary" onClick={onCancel} disabled={submitting}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="submit" disabled={submitting}>
-          {submitting ? 'Creando...' : 'Crear mi historia'}
+          {submitting ? t('Creando...') : t('Crear mi historia')}
         </Button>
       </div>
     </form>

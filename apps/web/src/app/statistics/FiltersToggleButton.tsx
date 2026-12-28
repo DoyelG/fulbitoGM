@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import { AdjustmentsHorizontalIcon, ChevronDownIcon } from '@heroicons/react/20/solid'
 import Button from '@/components/Button'
 
@@ -9,13 +12,14 @@ type Props = {
 }
 
 export default function FiltersToggleButton({ open, activeCount, controlsId, onClick }: Props) {
+  const { t } = useTranslation()
   return (
     <Button variant="secondary" aria-expanded={open} aria-controls={controlsId} onClick={onClick}>
       <AdjustmentsHorizontalIcon className="size-4 text-gray-500" aria-hidden="true" />
-      Filtros
+      {t('Filtros')}
       {activeCount > 0 && (
         <span className="inline-flex min-w-5 justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-white">
-          <span className="sr-only">activos: </span>
+          <span className="sr-only">{t('activos:')} </span>
           {activeCount}
         </span>
       )}

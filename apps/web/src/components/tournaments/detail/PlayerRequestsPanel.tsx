@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { UserPlusIcon } from '@heroicons/react/24/outline'
 import type { TournamentPlayerRequest } from '@fulbito/types'
 import { TournamentPlayerRequestError } from '@fulbito/firebase'
@@ -17,6 +18,7 @@ type Props = {
 }
 
 export default function PlayerRequestsPanel({ requests, loadFailed, playerNameById, onResolve, onRetry }: Props) {
+  const { t } = useTranslation()
   const [resolvingUid, setResolvingUid] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -30,8 +32,8 @@ export default function PlayerRequestsPanel({ requests, loadFailed, playerNameBy
     } catch (error) {
       setErrorMessage(
         error instanceof TournamentPlayerRequestError
-          ? error.message
-          : 'No se pudo resolver la solicitud. Probá de nuevo más tarde.',
+          ? t(error.message)
+          : t('No se pudo resolver la solicitud. Probá de nuevo más tarde.'),
       )
     } finally {
       setResolvingUid(null)
@@ -39,13 +41,15 @@ export default function PlayerRequestsPanel({ requests, loadFailed, playerNameBy
   }
 
   return (
-    <DetailSection id="player-requests-title" title="Solicitudes de jugador" icon={UserPlusIcon}>
-      {loadFailed && <WidgetError message="No se pudieron cargar las solicitudes." onRetry={() => void onRetry()} />}
+    <DetailSection id="player-requests-title" title={t('Solicitudes de jugador')} icon={UserPlusIcon}>
+      {loadFailed && (
+        <WidgetError message={t('No se pudieron cargar las solicitudes.')} onRetry={() => void onRetry()} />
+      )}
       <ul className="space-y-4">
         {requests.map((request) => {
           const playerLabel = request.playerId
-            ? (playerNameById.get(request.playerId) ?? 'Jugador desconocido')
-            : `Jugador nuevo: ${request.newPlayerName}`
+            ? (playerNameById.get(request.playerId) ?? t('Jugador desconocido'))
+            : t('Jugador nuevo: {{name}}', { name: request.newPlayerName })
           const isResolving = resolvingUid === request.uid
           return (
             <li key={request.uid} className="space-y-2">
@@ -60,9 +64,9 @@ export default function PlayerRequestsPanel({ requests, loadFailed, playerNameBy
                   block
                   disabled={resolvingUid !== null}
                   onClick={() => resolve(request.uid, 'rejected')}
-                  aria-label={`Rechazar la solicitud de ${request.email}`}
+                  aria-label={t('Rechazar la solicitud de {{email}}', { email: request.email })}
                 >
-                  Rechazar
+                  {t('Rechazar')}
                 </Button>
                 <Button
                   type="button"
@@ -70,9 +74,9 @@ export default function PlayerRequestsPanel({ requests, loadFailed, playerNameBy
                   disabled={resolvingUid !== null}
                   aria-busy={isResolving}
                   onClick={() => resolve(request.uid, 'accepted')}
-                  aria-label={`Aceptar la solicitud de ${request.email}`}
+                  aria-label={t('Aceptar la solicitud de {{email}}', { email: request.email })}
                 >
-                  Aceptar
+                  {t('Aceptar')}
                 </Button>
               </div>
             </li>

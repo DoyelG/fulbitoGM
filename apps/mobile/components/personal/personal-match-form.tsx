@@ -15,6 +15,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 import { useMatchesData } from '@/hooks/use-matches-data'
 
 import { styles } from './personal-match-form.styles'
+import { useTranslation } from 'react-i18next'
 
 const MAX_SCORE = 99
 const MAX_OPPONENT_LENGTH = 60
@@ -44,6 +45,7 @@ function NumberField({ label, value, onChange }: NumberFieldProps) {
 }
 
 export function PersonalMatchForm() {
+  const { t } = useTranslation()
   const router = useRouter()
   const { colors } = useAppTheme()
   const { activeTournament } = useTournaments()
@@ -62,7 +64,7 @@ export function PersonalMatchForm() {
 
   const handleSave = async () => {
     if (!playerId) {
-      setError('Tu jugador personal todavía no está listo. Volvé a abrir la app.')
+      setError(t('Tu jugador personal todavía no está listo. Volvé a abrir la app.'))
       return
     }
     setSaving(true)
@@ -89,7 +91,7 @@ export function PersonalMatchForm() {
       const matchId = await addMatch(match)
       router.navigate({ pathname: '/(tabs)/history/[id]', params: { id: matchId } })
     } catch {
-      setError('No se pudo guardar el partido. Intentá de nuevo.')
+      setError(t('No se pudo guardar el partido. Intentá de nuevo.'))
     } finally {
       setSaving(false)
     }
@@ -100,7 +102,7 @@ export function PersonalMatchForm() {
       <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-            REGISTRAR PARTIDO
+            {t('REGISTRAR PARTIDO')}
           </Text>
           <View>
             <DateField value={date} onChange={setDate} />
@@ -109,16 +111,16 @@ export function PersonalMatchForm() {
             <TypeSelector value={type} onChange={setType} />
           </View>
           <View style={styles.row}>
-            <NumberField label="Goles de mi equipo" value={myScore} onChange={setMyScore} />
-            <NumberField label="Goles del rival" value={opponentScore} onChange={setOpponentScore} />
+            <NumberField label={t('Goles de mi equipo')} value={myScore} onChange={setMyScore} />
+            <NumberField label={t('Goles del rival')} value={opponentScore} onChange={setOpponentScore} />
           </View>
           <View>
-            <FormLabel text="Rival (opcional)" />
+            <FormLabel text={t('Rival (opcional)')} />
             <TextInput
               value={opponentName}
               onChangeText={setOpponentName}
               maxLength={MAX_OPPONENT_LENGTH}
-              accessibilityLabel="Nombre del rival"
+              accessibilityLabel={t('Nombre del rival')}
               style={[
                 formStyles.input,
                 { backgroundColor: colors.chipBg, borderColor: colors.border, color: colors.text },
@@ -126,16 +128,16 @@ export function PersonalMatchForm() {
             />
           </View>
           <View style={styles.row}>
-            <NumberField label="Mis goles" value={goals} onChange={setGoals} />
-            <NumberField label="Mi rendimiento (1 a 10)" value={performance} onChange={setPerformance} />
+            <NumberField label={t('Mis goles')} value={goals} onChange={setGoals} />
+            <NumberField label={t('Mi rendimiento (1 a 10)')} value={performance} onChange={setPerformance} />
           </View>
           <View style={[styles.friendlyRow, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-            <Text style={[styles.friendlyLabel, { color: colors.text }]}>Partido amistoso</Text>
+            <Text style={[styles.friendlyLabel, { color: colors.text }]}>{t('Partido amistoso')}</Text>
             <Switch
               value={isFriendly}
               onValueChange={setIsFriendly}
               style={styles.friendlySwitch}
-              accessibilityLabel="Partido amistoso"
+              accessibilityLabel={t('Partido amistoso')}
               trackColor={{ true: colors.primary }}
             />
           </View>
@@ -145,7 +147,7 @@ export function PersonalMatchForm() {
             </Text>
           )}
           <ProfileButton
-            label={saving ? 'Guardando...' : 'Guardar partido'}
+            label={saving ? t('Guardando...') : t('Guardar partido')}
             onPress={() => void handleSave()}
             disabled={saving || !playerId}
           />

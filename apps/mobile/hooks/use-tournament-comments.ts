@@ -7,6 +7,7 @@ import {
 } from '@fulbito/firebase'
 import type { TournamentComment } from '@fulbito/types'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 type Status = 'loading' | 'loaded' | 'error'
 
@@ -24,6 +25,7 @@ export type TournamentCommentsState = {
 }
 
 export function useTournamentComments(tournamentId: string | null): TournamentCommentsState {
+  const { t } = useTranslation()
   const [comments, setComments] = useState<TournamentComment[]>([])
   const [status, setStatus] = useState<Status>('loading')
   const [cursor, setCursor] = useState<TournamentCommentsCursor | null>(null)
@@ -88,7 +90,7 @@ export function useTournamentComments(tournamentId: string | null): TournamentCo
 
   const addComment = useCallback(
     async (text: string, author: { uid: string; name: string }) => {
-      if (!tournamentId) throw new Error('No hay torneo activo')
+      if (!tournamentId) throw new Error(t('No hay torneo activo'))
       const comment = await addTournamentComment({ tournamentId, authorUid: author.uid, authorName: author.name, text })
       if (activeId.current === tournamentId) {
         setComments((current) =>
@@ -96,7 +98,7 @@ export function useTournamentComments(tournamentId: string | null): TournamentCo
         )
       }
     },
-    [tournamentId],
+    [tournamentId, t],
   )
 
   const removeComment = useCallback(

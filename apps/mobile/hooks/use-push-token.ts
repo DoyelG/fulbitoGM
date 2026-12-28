@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { registerPushToken, requestPushPermission, type PushRegistrationStatus } from '@/lib/notifications/push-token'
+import { useTranslation } from 'react-i18next'
 
 export type PushTokenState = {
   status: PushRegistrationStatus
@@ -9,6 +10,7 @@ export type PushTokenState = {
 }
 
 export function usePushToken(): PushTokenState {
+  const { t } = useTranslation()
   const { user } = useFirebaseAuth()
 
   const userId = user?.uid
@@ -38,7 +40,7 @@ export function usePushToken(): PushTokenState {
       if (!cancelled) {
         setState({
           status: 'error',
-          error: caught instanceof Error ? caught.message : 'Error al registrar las notificaciones push',
+          error: caught instanceof Error ? caught.message : t('Error al registrar las notificaciones push'),
         })
       }
     })
@@ -47,7 +49,7 @@ export function usePushToken(): PushTokenState {
       cancelled = true
       stopListening?.()
     }
-  }, [userId])
+  }, [userId, t])
 
   return state
 }

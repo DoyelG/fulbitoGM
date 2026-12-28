@@ -3,6 +3,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import { useAppTheme } from '@/hooks/use-theme'
 import { PrimaryGradient } from '@/components/primary-gradient'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   message: string
@@ -10,18 +11,16 @@ type Props = {
 }
 
 export function HistoryError({ message, onRetry }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   return (
     <View style={styles.container}>
       <Text style={styles.icon}>⚠️</Text>
-      <Text style={[styles.title, { color: colors.danger }]}>Error al cargar</Text>
+      <Text style={[styles.title, { color: colors.danger }]}>{t('Error al cargar')}</Text>
       <Text style={[styles.message, { color: colors.muted }]}>{message}</Text>
-      <TouchableOpacity
-        onPress={onRetry}
-        style={[styles.btn, { borderRadius: radii.sm }]}
-      >
+      <TouchableOpacity onPress={onRetry} style={[styles.btn, { borderRadius: radii.sm }]}>
         <PrimaryGradient />
-        <Text style={styles.btnText}>Reintentar</Text>
+        <Text style={styles.btnText}>{t('Reintentar')}</Text>
       </TouchableOpacity>
     </View>
   )

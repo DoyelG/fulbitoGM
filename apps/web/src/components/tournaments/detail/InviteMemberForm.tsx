@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { InvitationError } from '@fulbito/firebase'
 import type { InvitationInput, InvitationRole, Player } from '@fulbito/types'
 import Button from '@/components/Button'
@@ -16,6 +17,7 @@ const fieldClassName = 'h-10 border rounded px-3 w-full bg-white focus:outline-n
 const invitationRoles: InvitationRole[] = ['MEMBER', 'ADMIN']
 
 export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel }: Props) {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<InvitationRole>('MEMBER')
   const [playerId, setPlayerId] = useState('')
@@ -31,8 +33,8 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
     } catch (submitError) {
       setError(
         submitError instanceof InvitationError
-          ? submitError.message
-          : 'No se pudo enviar la invitación. Intentá de nuevo.',
+          ? t(submitError.message)
+          : t('No se pudo enviar la invitación. Intentá de nuevo.'),
       )
       setSubmitting(false)
     }
@@ -41,7 +43,7 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
   return (
     <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <label htmlFor="invite-email" className="block text-sm font-medium mb-1">
-        Email
+        {t('Email')}
       </label>
       <input
         id="invite-email"
@@ -55,7 +57,7 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
       />
 
       <label htmlFor="invite-role" className="block text-sm font-medium mb-1 mt-3">
-        Rol
+        {t('Rol')}
       </label>
       <select
         id="invite-role"
@@ -65,13 +67,13 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
       >
         {invitationRoles.map((option) => (
           <option key={option} value={option}>
-            {ROLE_LABELS[option]}
+            {t(ROLE_LABELS[option])}
           </option>
         ))}
       </select>
 
       <label htmlFor="invite-player" className="block text-sm font-medium mb-1 mt-3">
-        Jugador <span className="font-normal text-gray-700">(opcional)</span>
+        {t('Jugador')} <span className="font-normal text-gray-700">{t('(opcional)')}</span>
       </label>
       <select
         id="invite-player"
@@ -80,7 +82,7 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
         aria-describedby="invite-player-hint"
         className={fieldClassName}
       >
-        <option value="">Sin jugador</option>
+        <option value="">{t('Sin jugador')}</option>
         {availablePlayers.map((player) => (
           <option key={player.id} value={player.id}>
             {player.name}
@@ -88,7 +90,7 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
         ))}
       </select>
       <p id="invite-player-hint" className="mt-1 text-xs text-gray-700">
-        Si no le asignás uno, va a poder pedirlo cuando entre al torneo.
+        {t('Si no le asignás uno, va a poder pedirlo cuando entre al torneo.')}
       </p>
 
       {error && (
@@ -99,10 +101,10 @@ export default function InviteMemberForm({ availablePlayers, onSubmit, onCancel 
 
       <div className="mt-5 flex justify-end gap-3">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="submit" disabled={submitting || !email.trim()}>
-          {submitting ? 'Enviando...' : 'Invitar'}
+          {submitting ? t('Enviando...') : t('Invitar')}
         </Button>
       </div>
     </form>

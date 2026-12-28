@@ -34,6 +34,7 @@ import { useTeams } from './matchForm/useTeams'
 import { usePitchPositions } from './matchForm/use-pitch-positions'
 import { PitchEditorSection } from './matchForm/pitchEditorSection'
 import { LocationField } from './matchForm/locationField'
+import { useTranslation } from 'react-i18next'
 
 export type MatchFormProps = {
   mode: 'create' | 'edit'
@@ -56,6 +57,7 @@ export function MatchForm({
   onCancel,
   onTitleChange,
 }: MatchFormProps) {
+  const { t } = useTranslation()
   const { colors, spacing } = useAppTheme()
   const canManage = useCanManageTournament()
 
@@ -190,7 +192,7 @@ export function MatchForm({
           })
       await onSave(payload)
     } catch (e) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'Error al guardar')
+      Alert.alert(t('Error'), e instanceof Error ? e.message : t('Error al guardar'))
     }
   }
 
@@ -275,7 +277,7 @@ export function MatchForm({
           <View style={styles.scoresRow}>
             <TeamScoreSection
               side="a"
-              label="Equipo A"
+              label={t('Equipo A')}
               players={teams.teamA}
               score={scores.teamAScore}
               total={scores.totalGoalsA}
@@ -287,7 +289,7 @@ export function MatchForm({
             />
             <TeamScoreSection
               side="b"
-              label="Equipo B"
+              label={t('Equipo B')}
               players={teams.teamB}
               score={scores.teamBScore}
               total={scores.totalGoalsB}

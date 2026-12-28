@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronDownIcon, ChevronUpDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid'
@@ -92,18 +93,19 @@ function SortButton({
   sortDir: SortDir
   onToggleSort: (key: StatSortKey) => void
 }) {
+  const { t } = useTranslation()
   const active = column.key === sortKey
   return (
     <button
       type="button"
       onClick={() => onToggleSort(column.key)}
-      aria-label={`Ordenar por ${column.title}`}
-      title={column.title}
+      aria-label={t('Ordenar por {{title}}', { title: t(column.title) })}
+      title={t(column.title)}
       className={`group inline-flex items-center gap-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${
         active ? 'text-primary' : 'hover:text-gray-900'
       }`}
     >
-      {column.label}
+      {t(column.label)}
       <SortIcon active={active} dir={sortDir} />
     </button>
   )
@@ -124,6 +126,7 @@ export default function StatisticsTable({
   inactiveIds = new Set<string>(),
   photoUrlById = new Map<string, string>(),
 }: Props) {
+  const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [isOverflowing, setIsOverflowing] = useState(false)
   const isEmpty = stats.length === 0
@@ -145,7 +148,7 @@ export default function StatisticsTable({
       <EmptyState
         icon={ChartBarIcon}
         title={emptyMessage}
-        action={onClearFilters ? { label: 'Limpiar filtros', onClick: onClearFilters } : null}
+        action={onClearFilters ? { label: t('Limpiar filtros'), onClick: onClearFilters } : null}
       />
     )
   }
@@ -158,7 +161,7 @@ export default function StatisticsTable({
   return (
     <div ref={containerRef} className="overflow-x-auto">
       <table className="min-w-full text-sm">
-        <caption className="sr-only">Estadísticas por jugador</caption>
+        <caption className="sr-only">{t('Estadísticas por jugador')}</caption>
         <thead>
           <tr className="border-b border-gray-200 text-xs font-medium text-gray-500">
             <th
@@ -222,7 +225,7 @@ export default function StatisticsTable({
                       {stat.name}
                     </Link>
                     {isInactive && (
-                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">Inactivo</span>
+                      <span className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-500">{t('Inactivo')}</span>
                     )}
                   </div>
                 </td>
@@ -232,7 +235,11 @@ export default function StatisticsTable({
                 <td className={numberCell('totalPerformance')}>{stat.totalPerformance.toFixed(2)}</td>
                 <td className={numberCell('wins', '', 'text-center', 'px-8')}>
                   <span className="sr-only">
-                    {stat.wins} victorias, {stat.draws} empates, {stat.losses} derrotas
+                    {t('{{wins}} victorias, {{draws}} empates, {{losses}} derrotas', {
+                      wins: stat.wins,
+                      draws: stat.draws,
+                      losses: stat.losses,
+                    })}
                   </span>
                   <span aria-hidden="true" className="inline-flex items-center justify-center">
                     <span className={`w-7 text-right ${isInactive ? '' : 'font-medium text-green-700'}`}>

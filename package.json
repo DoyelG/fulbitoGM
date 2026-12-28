@@ -6,6 +6,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",
+    "i18n:check": "pnpm -r --if-present i18n:check",
     "emulators": "node scripts/emulators.mjs"
   },
   "devDependencies": {

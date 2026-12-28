@@ -13,6 +13,7 @@ import {
 } from '@fulbito/utils'
 import type { Match, Player } from '@fulbito/types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import SearchInput from '@/components/SearchInput'
 import StatisticsTable, { type StatRow, type StatSortKey, type SortDir } from './StatisticsTable'
 import { Card } from '@/components/Card'
@@ -27,6 +28,7 @@ export default function StatisticsClient({
   players: Player[]
   matches: Match[]
 }) {
+  const { t } = useTranslation()
   const { hydrateMatches, matches, matchesInit, resetAndReload: resetMatches } = useMatchStore()
   const { hydratePlayers, players: storePlayers, playersInit, resetAndReload: resetPlayers } = usePlayerStore()
 
@@ -126,24 +128,24 @@ export default function StatisticsClient({
   const emptyMessage =
     stats.length === 0
       ? hasMatchFilters
-        ? 'No hay partidos que coincidan con los filtros.'
-        : 'No hay estadísticas disponibles.'
+        ? t('No hay partidos que coincidan con los filtros.')
+        : t('No hay estadísticas disponibles.')
       : normalizedQuery && statusFiltered.length > 0
-        ? 'No se encontraron jugadores que coincidan con la búsqueda.'
+        ? t('No se encontraron jugadores que coincidan con la búsqueda.')
         : playerStatusFilter === 'inactive'
-          ? 'No hay estadísticas de jugadores inactivos.'
-          : 'No hay estadísticas de jugadores activos.'
+          ? t('No hay estadísticas de jugadores inactivos.')
+          : t('No hay estadísticas de jugadores activos.')
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <PageTitle spacing={8}>Estadísticas</PageTitle>
+      <PageTitle spacing={8}>{t('Estadísticas')}</PageTitle>
 
       <div className="mb-6">
         <SearchInput
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Buscar por nombre..."
-          ariaLabel="Buscar jugador por nombre"
+          placeholder={t('Buscar por nombre...')}
+          ariaLabel={t('Buscar jugador por nombre')}
           className="w-full"
         />
       </div>

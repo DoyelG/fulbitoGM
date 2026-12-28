@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Link from 'next/link'
 import { ArrowLeftIcon, TrophyIcon, UserCircleIcon } from '@heroicons/react/24/outline'
 import {
@@ -50,6 +51,7 @@ function DetailSkeleton() {
 }
 
 export default function TournamentDetailClient({ tournamentId }: { tournamentId: string }) {
+  const { t } = useTranslation()
   const { user, loading: authLoading } = useFirebaseAuth()
   const { myTournaments, myTournamentsInit, myTournamentsUid, activeTournamentId, loadMyTournaments } =
     useTournamentStore()
@@ -127,8 +129,8 @@ export default function TournamentDetailClient({ tournamentId }: { tournamentId:
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <EmptyState
           icon={UserCircleIcon}
-          title="Iniciá sesión para ver este torneo"
-          action={{ label: 'Entrar', href: '/login' }}
+          title={t('Iniciá sesión para ver este torneo')}
+          action={{ label: t('Entrar'), href: '/login' }}
         />
       </div>
     )
@@ -139,9 +141,9 @@ export default function TournamentDetailClient({ tournamentId }: { tournamentId:
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <EmptyState
           icon={TrophyIcon}
-          title="No encontramos este torneo"
-          description="Puede que lo hayan eliminado o que no seas miembro."
-          action={{ label: 'Ver mis torneos', href: '/tournaments' }}
+          title={t('No encontramos este torneo')}
+          description={t('Puede que lo hayan eliminado o que no seas miembro.')}
+          action={{ label: t('Ver mis torneos'), href: '/tournaments' }}
         />
       </div>
     )
@@ -167,7 +169,7 @@ export default function TournamentDetailClient({ tournamentId }: { tournamentId:
         className="mb-4 inline-flex items-center gap-1.5 rounded text-sm font-medium text-gray-700 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <ArrowLeftIcon className="h-4 w-4" aria-hidden />
-        Mis torneos
+        {t('Mis torneos')}
       </Link>
 
       <div className="space-y-5">
@@ -187,7 +189,7 @@ export default function TournamentDetailClient({ tournamentId }: { tournamentId:
 
         {detail.status === 'error' && detail.tournamentId === tournamentId && (
           <div role="alert" className="rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">
-            No se pudieron cargar los miembros y comentarios del torneo.
+            {t('No se pudieron cargar los miembros y comentarios del torneo.')}
           </div>
         )}
 
@@ -257,14 +259,14 @@ export default function TournamentDetailClient({ tournamentId }: { tournamentId:
         </div>
       </div>
 
-      <Modal open={editing} onClose={() => setEditing(false)} title="Editar torneo">
+      <Modal open={editing} onClose={() => setEditing(false)} title={t('Editar torneo')}>
         {editing && (
           <TournamentForm
             initial={{ name: tournament.name, description: tournament.description }}
             initialPhotoUrl={tournament.photoUrl}
-            submitLabel="Guardar cambios"
-            submittingLabel="Guardando..."
-            errorMessage="No se pudo guardar el torneo. Intentá de nuevo."
+            submitLabel={t('Guardar cambios')}
+            submittingLabel={t('Guardando...')}
+            errorMessage={t('No se pudo guardar el torneo. Intentá de nuevo.')}
             onCancel={() => setEditing(false)}
             onSubmit={handleEdit}
           />

@@ -1,7 +1,10 @@
+import { useTranslation } from 'react-i18next'
+
 export default function WidgetSkeleton({ rows }: { rows: number }) {
+  const { t } = useTranslation()
   return (
     <div>
-      <span className="sr-only">Cargando…</span>
+      <span className="sr-only">{t('Cargando…')}</span>
       <div aria-hidden className="space-y-3">
         {Array.from({ length: rows }, (_, i) => (
           <div key={i} className="flex items-center gap-3">

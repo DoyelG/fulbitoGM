@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import type { Match, MyTournament } from '@fulbito/types'
 import {
   formatMatchDate,
@@ -5,7 +8,6 @@ import {
   isPersonalTournament,
   isTournamentAdminRole,
   parseMatchDate,
-  unreadCommentsLabel,
   type PersonalCardStats,
 } from '@fulbito/utils'
 import type { ComponentType } from 'react'
@@ -82,6 +84,7 @@ export default function TournamentCard({
   unreadComments = 0,
   personalStats = null,
 }: Props) {
+  const { t } = useTranslation()
   const { tournament, membership } = item
   const isPersonal = isPersonalTournament(tournament)
   const detailHref = isPersonal ? '/my-history' : `/tournaments/${tournament.id}`
@@ -115,19 +118,22 @@ export default function TournamentCard({
           <span
             className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_STYLES[membership.role]}`}
           >
-            {ROLE_LABELS[membership.role]}
+            {t(ROLE_LABELS[membership.role])}
           </span>
           {isPersonal && (
             <span className="inline-flex items-center rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-medium text-orange-800 ring-1 ring-inset ring-secondary/40">
-              Personal
+              {t('Personal')}
             </span>
           )}
           {unreadComments > 0 && (
             <Link
               href="/profile"
-              title={unreadCommentsLabel(unreadComments)}
+              title={t('{{count}} mensaje sin leer', { count: unreadComments })}
               onClick={() => onActivate(tournament.id)}
-              aria-label={`${unreadCommentsLabel(unreadComments)}. Activar ${tournament.name} y verlos en tu perfil`}
+              aria-label={t('{{count}} mensaje sin leer. Activar {{tournamentName}} y verlos en tu perfil', {
+                count: unreadComments,
+                tournamentName: tournament.name,
+              })}
               className="relative z-10 inline-flex items-center gap-1 rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-semibold text-orange-800 ring-1 ring-inset ring-secondary/40 hover:bg-secondary/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary"
             >
               <ChatBubbleLeftRightIcon className="h-4 w-4" aria-hidden />
@@ -156,31 +162,35 @@ export default function TournamentCard({
       </div>
       <div className="col-span-2 flex items-center justify-end gap-1 border-t border-gray-100 px-2 py-1 sm:col-span-1 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:flex-col sm:gap-0.5 sm:self-center sm:border-0 sm:py-0 sm:pl-0 sm:pr-5">
         {active ? (
-          <span className={`${actionClassName} text-primary`} title="Torneo activo">
+          <span className={`${actionClassName} text-primary`} title={t('Torneo activo')}>
             <CheckCircleSolidIcon className="h-6 w-6 sm:h-5 sm:w-5" aria-hidden />
-            <span className="sr-only">Torneo activo</span>
+            <span className="sr-only">{t('Torneo activo')}</span>
           </span>
         ) : (
           <CardAction
-            label={`Activar ${tournament.name}`}
+            label={t('Activar {{tournamentName}}', { tournamentName: tournament.name })}
             icon={CheckCircleIcon}
             onClick={() => onActivate(tournament.id)}
           />
         )}
         <Link
           href={detailHref}
-          aria-label={`Ver información de ${tournament.name}`}
-          title="Ver información del torneo"
+          aria-label={t('Ver información de {{tournamentName}}', { tournamentName: tournament.name })}
+          title={t('Ver información del torneo')}
           className={`${actionClassName} text-gray-700 hover:bg-gray-100 hover:text-primary`}
         >
           <InformationCircleIcon className="h-6 w-6 sm:h-5 sm:w-5" aria-hidden />
         </Link>
         {canEdit && (
-          <CardAction label={`Editar ${tournament.name}`} icon={PencilSquareIcon} onClick={() => onEdit(item)} />
+          <CardAction
+            label={t('Editar {{tournamentName}}', { tournamentName: tournament.name })}
+            icon={PencilSquareIcon}
+            onClick={() => onEdit(item)}
+          />
         )}
         {canDelete && (
           <CardAction
-            label={`Eliminar ${tournament.name}`}
+            label={t('Eliminar {{tournamentName}}', { tournamentName: tournament.name })}
             icon={TrashIcon}
             onClick={() => onDelete(item)}
             tone="danger"
@@ -188,7 +198,7 @@ export default function TournamentCard({
         )}
         {!canDelete && !isPersonal && (
           <CardAction
-            label={`Abandonar ${tournament.name}`}
+            label={t('Abandonar {{tournamentName}}', { tournamentName: tournament.name })}
             icon={ArrowRightStartOnRectangleIcon}
             onClick={() => onLeave(item)}
             tone="danger"

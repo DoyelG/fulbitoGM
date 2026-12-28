@@ -1,12 +1,14 @@
 'use client'
 
 import { useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import type { TournamentComment } from '@fulbito/types'
 import { splitMentions, type MentionCandidate } from '@fulbito/utils'
 import { TOURNAMENT_COMMENT_MAX_LENGTH, TOURNAMENT_COMMENTS_PAGE_SIZE } from '@fulbito/firebase'
 import { ChatBubbleLeftRightIcon, TrashIcon } from '@heroicons/react/24/outline'
 import Button from '@/components/Button'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import CommentsPagination from './CommentsPagination'
 import DetailSection from './DetailSection'
 import MentionTextarea from './MentionTextarea'
@@ -24,13 +26,6 @@ type Props = {
   currentUid?: string
   className?: string
 }
-
-const timeFormatter = new Intl.DateTimeFormat('es-AR', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-})
 
 function CommentText({ text, handles }: { text: string; handles: ReadonlySet<string> }) {
   return (
@@ -79,6 +74,18 @@ export default function CommentsPanel({
   currentUid,
   className = 'lg:min-h-[22rem] lg:flex-1',
 }: Props) {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
+  const timeFormatter = useMemo(
+    () =>
+      new Intl.DateTimeFormat(dateLocale, {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    [dateLocale],
+  )
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -109,7 +116,7 @@ export default function CommentsPanel({
       await onLoadMore()
       setPage(nextPage)
     } catch {
-      setError('No se pudieron cargar más comentarios. Intentá de nuevo.')
+      setError(t('No se pudieron cargar más comentarios. Intentá de nuevo.'))
     } finally {
       setLoadingMore(false)
     }
@@ -125,7 +132,7 @@ export default function CommentsPanel({
       setText('')
       setPage(0)
     } catch {
-      setError('No se pudo publicar el comentario. Intentá de nuevo.')
+      setError(t('No se pudo publicar el comentario. Intentá de nuevo.'))
     } finally {
       setSending(false)
     }
@@ -137,7 +144,7 @@ export default function CommentsPanel({
     try {
       await onDelete(commentId)
     } catch {
-      setError('No se pudo borrar el comentario. Intentá de nuevo.')
+      setError(t('No se pudo borrar el comentario. Intentá de nuevo.'))
     } finally {
       setDeletingId(null)
     }
@@ -146,13 +153,13 @@ export default function CommentsPanel({
   return (
     <DetailSection
       id="comments-title"
-      title="Comentarios"
+      title={t('Comentarios')}
       icon={ChatBubbleLeftRightIcon}
       className={`flex flex-col ${className}`}
     >
       <form onSubmit={handleSubmit} aria-busy={sending}>
         <label htmlFor="tournament-comment" className="sr-only">
-          Escribí un comentario
+          {t('Escribí un comentario')}
         </label>
         <MentionTextarea
           id="tournament-comment"
@@ -161,7 +168,7 @@ export default function CommentsPanel({
           candidates={mentionCandidates}
           maxLength={TOURNAMENT_COMMENT_MAX_LENGTH}
           rows={3}
-          placeholder="Escribí un comentario para el grupo... Usá @ para mencionar"
+          placeholder={t('Escribí un comentario para el grupo... Usá @ para mencionar')}
           describedBy={error ? 'tournament-comment-error' : 'tournament-comment-count'}
           className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
         />
@@ -170,7 +177,7 @@ export default function CommentsPanel({
             {text.length}/{TOURNAMENT_COMMENT_MAX_LENGTH}
           </span>
           <Button type="submit" disabled={sending || !text.trim()}>
-            {sending ? 'Publicando...' : 'Comentar'}
+            {sending ? t('Publicando...') : t('Comentar')}
           </Button>
         </div>
         {error && (
@@ -181,11 +188,11 @@ export default function CommentsPanel({
       </form>
 
       {comments.length === 0 ? (
-        <p className="mt-5 text-sm italic text-gray-700">Todavía no hay comentarios. ¡Escribí el primero!</p>
+        <p className="mt-5 text-sm italic text-gray-700">{t('Todavía no hay comentarios. ¡Escribí el primero!')}</p>
       ) : (
         <div
           role="region"
-          aria-label="Lista de comentarios"
+          aria-label={t('Lista de comentarios')}
           tabIndex={0}
           aria-busy={loadingMore}
           className="-mx-1 mt-5 rounded-lg px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:[contain:size]"
@@ -202,8 +209,8 @@ export default function CommentsPanel({
                       <p className="min-w-0 text-sm">
                         <span className="flex items-center gap-1.5 font-semibold text-gray-900">
                           {isUnread && <span className="h-2 w-2 shrink-0 rounded-full bg-secondary" aria-hidden />}
-                          <span className="truncate">{comment.authorName || 'Miembro'}</span>
-                          {isUnread && <span className="sr-only">(sin leer)</span>}
+                          <span className="truncate">{comment.authorName || t('Miembro')}</span>
+                          {isUnread && <span className="sr-only">{t('(sin leer)')}</span>}
                         </span>
                         <time dateTime={comment.createdAt.toISOString()} className="block text-xs text-gray-700">
                           {timeFormatter.format(comment.createdAt)}
@@ -214,8 +221,10 @@ export default function CommentsPanel({
                           type="button"
                           onClick={() => handleDelete(comment.id)}
                           disabled={deletingId === comment.id}
-                          aria-label={`Borrar comentario de ${comment.authorName || 'miembro'}`}
-                          title="Borrar comentario"
+                          aria-label={t('Borrar comentario de {{name}}', {
+                            name: comment.authorName || t('Miembro'),
+                          })}
+                          title={t('Borrar comentario')}
                           className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-orange-50 hover:text-orange-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
                         >
                           <TrashIcon className="h-5 w-5" aria-hidden />

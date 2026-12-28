@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MatchPlayer, MatchType, PitchPosition } from '@fulbito/types'
 import { defaultTeamFormation, withPitchPositions } from '@fulbito/utils'
 import type { Player } from '@/store/usePlayerStore'
@@ -48,6 +49,7 @@ export default function DataStep({
   onDraftChange,
   onRegenerate,
 }: Props) {
+  const { t } = useTranslation()
   const combinedSkill = teamA.totalSkill + teamB.totalSkill
   const probA = combinedSkill > 0 ? Math.round((teamA.totalSkill / combinedSkill) * 100) : 50
   const probB = combinedSkill > 0 ? 100 - probA : 50
@@ -77,19 +79,19 @@ export default function DataStep({
       <div className="mb-4 flex justify-center">
         <Button variant="soft" size="sm" onClick={onRegenerate}>
           <FiRefreshCw size={16} aria-hidden="true" />
-          Regenerar equipos
+          {t('Regenerar equipos')}
         </Button>
       </div>
 
       {streakSeparated && (
         <div className="mb-4 px-3 py-2 rounded bg-orange-50 border border-orange-200 text-orange-800 text-sm">
-          🔥 Jugadores en racha de 4+ victorias fueron distribuidos en equipos distintos
+          🔥 {t('Jugadores en racha de 4+ victorias fueron distribuidos en equipos distintos')}
         </div>
       )}
 
       <div className="grid md:grid-cols-2 gap-4">
         <TeamCard
-          title="Equipo A"
+          title={t('Equipo A')}
           team={teamA}
           color="primary"
           winProbability={probA}
@@ -97,7 +99,7 @@ export default function DataStep({
           manualIds={manualIds}
         />
         <TeamCard
-          title="Equipo B"
+          title={t('Equipo B')}
           team={teamB}
           color="secondary"
           winProbability={probB}
@@ -107,7 +109,7 @@ export default function DataStep({
       </div>
 
       <div className="mt-6">
-        <h3 className="mb-1 text-lg font-semibold">Posiciones en la cancha</h3>
+        <h3 className="mb-1 text-lg font-semibold">{t('Posiciones en la cancha')}</h3>
         <PitchCanvas
           teamA={toPitchPlayers(teamA, positions)}
           teamB={toPitchPlayers(teamB, positions)}
@@ -115,7 +117,7 @@ export default function DataStep({
           editable
           onPlayerMove={(playerId, position) => setPositions((previous) => ({ ...previous, [playerId]: position }))}
           showMatchStats={false}
-          hint="Arrastrá las fichas, o enfocalas y usá las flechas, para elegir dónde arranca cada jugador"
+          hint={t('Arrastrá las fichas, o enfocalas y usá las flechas, para elegir dónde arranca cada jugador')}
         />
       </div>
 

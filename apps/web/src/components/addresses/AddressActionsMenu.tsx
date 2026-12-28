@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EllipsisVerticalIcon, ListBulletIcon, PlusIcon } from '@heroicons/react/24/outline'
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 }
 
 export default function AddressActionsMenu({ onAdd, onManage }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [openUp, setOpenUp] = useState(false)
 
@@ -21,7 +23,7 @@ export default function AddressActionsMenu({ onAdd, onManage }: Props) {
     <div className="relative h-full shrink-0">
       <button
         type="button"
-        aria-label="Opciones de canchas"
+        aria-label={t('Opciones de canchas')}
         onClick={(event) => {
           const spaceBelow = window.innerHeight - event.currentTarget.getBoundingClientRect().bottom
           setOpenUp(spaceBelow < 120)
@@ -46,7 +48,7 @@ export default function AddressActionsMenu({ onAdd, onManage }: Props) {
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-gray-100"
           >
             <PlusIcon aria-hidden="true" className="size-4 text-gray-500" />
-            Agregar cancha
+            {t('Agregar cancha')}
           </button>
           <button
             type="button"
@@ -54,7 +56,7 @@ export default function AddressActionsMenu({ onAdd, onManage }: Props) {
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-gray-100"
           >
             <ListBulletIcon aria-hidden="true" className="size-4 text-gray-500" />
-            Ver canchas
+            {t('Ver canchas')}
           </button>
         </div>
       )}

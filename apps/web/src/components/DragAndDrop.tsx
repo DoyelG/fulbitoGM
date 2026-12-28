@@ -1,6 +1,7 @@
 'use client'
 
 import type { DragEvent, ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FaGripVertical } from 'react-icons/fa'
 
 export type DropTarget = 'unassigned' | 'a' | 'b'
@@ -31,6 +32,7 @@ export function DropColumn({
   onDrop,
   children,
 }: DropColumnProps) {
+  const { t } = useTranslation()
   const isUnassigned = target === undefined || target === 'unassigned'
   const teamStyles = isUnassigned ? 'flex flex-col bg-gray-100' : `border-t-4 ${BORDER_BY_TEAM[target]} bg-white shadow`
   const hasLimit = limit !== undefined && limit > 0
@@ -75,7 +77,7 @@ export function DropColumn({
                 <span className="grid h-7 w-7 place-items-center rounded-full border border-dashed text-sm">
                   {playersCount + index + 1}
                 </span>
-                Soltar jugador
+                {t('Soltar jugador')}
               </div>
             ))}
         </div>

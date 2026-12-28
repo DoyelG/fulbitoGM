@@ -1,0 +1,80 @@
+{
+  "src/app/history/historyClient.tsx": {
+    "hardcoded: (#": 1,
+    "hardcoded: MVP": 2,
+    "hardcoded: VS": 1,
+    "hardcoded: · ★": 1,
+    "hardcoded: — ⚽": 1,
+    "hardcoded: 🏆": 3,
+    "hardcoded: 🧤": 4
+  },
+  "src/app/match/dataStep.tsx": {
+    "hardcoded: 🔥": 1
+  },
+  "src/app/match/draftForm.tsx": {
+    "hardcoded: (#": 1
+  },
+  "src/app/match/playersHeader.tsx": {
+    "hardcoded: 🧤": 1
+  },
+  "src/app/match/teamCard.tsx": {
+    "hardcoded: 🧤": 1
+  },
+  "src/app/NavBar.tsx": {
+    "hardcoded: FulbitoApp": 2
+  },
+  "src/app/players/[id]/page.tsx": {
+    "hardcoded: 🏆": 1
+  },
+  "src/components/auth/AuthCard.tsx": {
+    "hardcoded: FulbitoApp": 1
+  },
+  "src/components/ChampionsSection.tsx": {
+    "hardcoded: 🏆": 1
+  },
+  "src/components/HallOfFame.tsx": {
+    "hardcoded: Hall of Fame": 2,
+    "hardcoded: 🏆": 1
+  },
+  "src/components/home/GoalBalls.tsx": {
+    "hardcoded: ⚽×": 1
+  },
+  "src/components/home/LeaderboardList.tsx": {
+    "hardcoded: #1": 1,
+    "hardcoded: 🥇": 1
+  },
+  "src/components/home/PitchPlayer.tsx": {
+    "hardcoded: MVP": 1
+  },
+  "src/components/home/PitchTooltip.tsx": {
+    "hardcoded: MVP": 1,
+    "hardcoded: · ⭐": 1
+  },
+  "src/components/home/ScoreboardResult.tsx": {
+    "hardcoded: 👕": 1
+  },
+  "src/components/matches/MatchHighlightsPanel.tsx": {
+    "hardcoded: MVP": 1
+  },
+  "src/components/matches/MatchTeamCard.tsx": {
+    "hardcoded: MVP": 2,
+    "hardcoded: 🏆": 1,
+    "hardcoded: 🧤": 1
+  },
+  "src/components/PlayerRow.tsx": {
+    "hardcoded: 🧤": 1
+  },
+  "src/components/tournaments/detail/NextMatchPanel.tsx": {
+    "hardcoded: 🧤": 1
+  },
+  "src/components/videoClips/VideoClipCard.tsx": {
+    "hardcoded: 🗑": 1
+  },
+  "src/components/videoClips/VideoClipUploadForm.tsx": {
+    "hardcoded: ✏️": 1,
+    "hardcoded: 🎬": 1,
+    "hardcoded: 🏷️": 1,
+    "hardcoded: 📅": 1,
+    "hardcoded: 🙋": 1
+  }
+}

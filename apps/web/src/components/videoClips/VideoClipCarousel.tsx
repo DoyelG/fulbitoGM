@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useCallback, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Match, VideoClip } from '@fulbito/types'
 import VideoClipCard from '@/components/videoClips/VideoClipCard'
 
@@ -15,6 +16,7 @@ type Props = {
 const SCROLL_AMOUNT = 320
 
 export default function VideoClipCarousel({ clips, matchById, canDelete, onOpen, onDelete }: Props) {
+  const { t } = useTranslation()
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
@@ -40,7 +42,7 @@ export default function VideoClipCarousel({ clips, matchById, canDelete, onOpen,
         <button
           type="button"
           onClick={() => scrollBy(-SCROLL_AMOUNT)}
-          aria-label="Ver clips anteriores"
+          aria-label={t('Ver clips anteriores')}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 -translate-x-1/2 w-8 h-8 rounded-full bg-white border shadow flex items-center justify-center hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary"
         >
           ‹
@@ -67,7 +69,7 @@ export default function VideoClipCarousel({ clips, matchById, canDelete, onOpen,
         <button
           type="button"
           onClick={() => scrollBy(SCROLL_AMOUNT)}
-          aria-label="Ver más clips"
+          aria-label={t('Ver más clips')}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-10 translate-x-1/2 w-8 h-8 rounded-full bg-white border shadow flex items-center justify-center hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary"
         >
           ›

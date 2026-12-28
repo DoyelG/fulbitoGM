@@ -23,8 +23,10 @@ import { useMatchesData } from '@/hooks/use-matches-data'
 import { useMyMatchEntries } from '@/hooks/use-my-match-entries'
 import { useMyVideoClips } from '@/hooks/use-my-video-clips'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export default function ProfileScreen() {
+  const { t } = useTranslation()
   const { user, isAdmin } = useFirebaseAuth()
   const { activeTournament, myTournaments, setActiveTournament } = useTournaments()
   const { unreadByTournament } = useUnreadComments()
@@ -53,18 +55,15 @@ export default function ProfileScreen() {
       <ThemedView style={styles.safe}>
         <EmptyState
           icon="user"
-          title="Iniciá sesión"
-          description="Necesitás una cuenta para ver tu perfil."
-          action={{ label: 'Iniciar sesión', href: '/login' }}
+          title={t('Iniciá sesión')}
+          description={t('Necesitás una cuenta para ver tu perfil.')}
+          action={{ label: t('Iniciar sesión'), href: '/login' }}
         />
       </ThemedView>
     )
   }
 
-  const badges = [
-    myTournaments.length === 1 ? '1 torneo' : `${myTournaments.length} torneos`,
-    ...(isAdmin ? ['Superadmin'] : []),
-  ]
+  const badges = [t('{{count}} torneo', { count: myTournaments.length }), ...(isAdmin ? [t('Superadmin')] : [])]
 
   const openTournament = (item: MyTournament) => {
     setActiveTournament(item.tournament.id)
@@ -93,7 +92,9 @@ export default function ProfileScreen() {
               ]}
               accessibilityRole="header"
             >
-              {isPersonal ? 'TU HISTORIA PERSONAL' : `EN ${activeTournament.tournament.name.toUpperCase()}`}
+              {isPersonal
+                ? t('TU HISTORIA PERSONAL')
+                : t('EN {{tournamentName}}', { tournamentName: activeTournament.tournament.name.toUpperCase() })}
             </Text>
           )}
           {player && (
@@ -108,7 +109,7 @@ export default function ProfileScreen() {
             />
           )}
           {player && (
-            <ProfileSection icon="film" title="Mis clips" index={2}>
+            <ProfileSection icon="film" title={t('Mis clips')} index={2}>
               <PlayerClipsSection
                 playerId={player.id}
                 matches={matches}
@@ -130,9 +131,9 @@ export default function ProfileScreen() {
           {!activeTournament && (
             <EmptyState
               icon="award"
-              title="Sin torneo activo"
-              description="Elegí o creá un torneo para ver tu jugador y tus clips."
-              action={{ label: 'Ver mis torneos', href: '/tournaments' }}
+              title={t('Sin torneo activo')}
+              description={t('Elegí o creá un torneo para ver tu jugador y tus clips.')}
+              action={{ label: t('Ver mis torneos'), href: '/tournaments' }}
             />
           )}
         </ScrollView>

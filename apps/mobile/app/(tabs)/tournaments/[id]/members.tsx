@@ -19,8 +19,10 @@ import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useTournaments } from '@/contexts/TournamentContext'
 import { useTournamentMembersData } from '@/hooks/use-tournament-members-data'
 import { useAppTheme } from '@/hooks/use-theme'
+import { Trans, useTranslation } from 'react-i18next'
 
 export default function MembersScreen() {
+  const { t } = useTranslation()
   const { id } = useLocalSearchParams<{ id: string }>()
   const { myTournaments, status: tournamentsStatus } = useTournaments()
   const item = myTournaments.find(({ tournament }) => tournament.id === id) ?? null
@@ -31,9 +33,9 @@ export default function MembersScreen() {
       <ThemedView style={styles.safe}>
         <EmptyState
           icon="award"
-          title="No encontramos este torneo"
-          description="Puede que lo hayan eliminado o que no seas miembro."
-          action={{ label: 'Ver mis torneos', href: '/tournaments' }}
+          title={t('No encontramos este torneo')}
+          description={t('Puede que lo hayan eliminado o que no seas miembro.')}
+          action={{ label: t('Ver mis torneos'), href: '/tournaments' }}
         />
       </ThemedView>
     )
@@ -43,6 +45,7 @@ export default function MembersScreen() {
 }
 
 function MembersContent({ tournamentId }: { tournamentId: string }) {
+  const { t } = useTranslation()
   const router = useRouter()
   const { colors } = useAppTheme()
   const { user } = useFirebaseAuth()
@@ -92,17 +95,20 @@ function MembersContent({ tournamentId }: { tournamentId: string }) {
 
   const handleRemove = (member: TournamentMember) => {
     Alert.alert(
-      'Eliminar miembro',
-      `¿Seguro que querés eliminar a ${member.email} del torneo? Va a perder el acceso, pero su jugador y sus estadísticas se mantienen.`,
+      t('Eliminar miembro'),
+      t(
+        '¿Seguro que querés eliminar a {{memberEmail}} del torneo? Va a perder el acceso, pero su jugador y sus estadísticas se mantienen.',
+        { memberEmail: member.email },
+      ),
       [
-        { text: 'Cancelar', style: 'cancel' },
+        { text: t('Cancelar'), style: 'cancel' },
         {
-          text: 'Eliminar',
+          text: t('Eliminar'),
           style: 'destructive',
           onPress: () => {
             data
               .remove(member.uid, user.uid)
-              .catch(() => Alert.alert('Error', 'No se pudo eliminar al miembro. Intentá de nuevo.'))
+              .catch(() => Alert.alert(t('Error'), t('No se pudo eliminar al miembro. Intentá de nuevo.')))
           },
         },
       ],
@@ -120,22 +126,25 @@ function MembersContent({ tournamentId }: { tournamentId: string }) {
             <TouchableOpacity
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/tournaments'))}
               accessibilityRole="button"
-              accessibilityLabel="Volver a mis torneos"
+              accessibilityLabel={t('Volver a mis torneos')}
               style={styles.back}
             >
               <Feather name="arrow-left" size={18} color={colors.primaryText} accessible={false} />
-              <Text style={[styles.backText, { color: colors.primaryText }]}>Mis torneos</Text>
+              <Text style={[styles.backText, { color: colors.primaryText }]}>{t('Mis torneos')}</Text>
             </TouchableOpacity>
             {canManage && (
-              <ProfileButton label="Agregar miembro" onPress={() => setIsInviting(true)} disabled={!isLoaded} />
+              <ProfileButton label={t('Agregar miembro')} onPress={() => setIsInviting(true)} disabled={!isLoaded} />
             )}
           </View>
 
           {invitedEmail && (
             <View style={[styles.notice, { backgroundColor: colors.primarySoft }]} accessibilityLiveRegion="polite">
               <Text style={[styles.noticeText, { color: colors.text }]}>
-                Invitamos a <Text style={styles.noticeStrong}>{invitedEmail}</Text>. Va a aparecer en la lista cuando
-                acepte la invitación.
+                <Trans
+                  i18nKey="Invitamos a <strong>{{email}}</strong>. Va a aparecer en la lista cuando acepte la invitación."
+                  values={{ email: invitedEmail }}
+                  components={{ strong: <Text style={styles.noticeStrong} /> }}
+                />
               </Text>
             </View>
           )}
@@ -143,7 +152,7 @@ function MembersContent({ tournamentId }: { tournamentId: string }) {
           {data.status === 'loading' && (
             <ActivityIndicator
               color={colors.primaryText}
-              accessibilityLabel="Cargando miembros"
+              accessibilityLabel={t('Cargando miembros')}
               style={styles.loading}
             />
           )}
@@ -151,7 +160,7 @@ function MembersContent({ tournamentId }: { tournamentId: string }) {
           {data.status === 'error' && (
             <View style={[styles.notice, { backgroundColor: colors.dangerBg }]} accessibilityLiveRegion="polite">
               <Text style={[styles.noticeText, { color: colors.danger }]}>
-                No se pudieron cargar los miembros del torneo.
+                {t('No se pudieron cargar los miembros del torneo.')}
               </Text>
             </View>
           )}
@@ -180,8 +189,8 @@ function MembersContent({ tournamentId }: { tournamentId: string }) {
       {assigning && (
         <AssignPlayerSheet
           key={assigning.uid}
-          title="Cambiar jugador"
-          description={`Elegí el jugador de ${assigning.email} en este torneo.`}
+          title={t('Cambiar jugador')}
+          description={t('Elegí el jugador de {{assigningEmail}} en este torneo.', { assigningEmail: assigning.email })}
           players={getAssignablePlayers(players, members, assigning)}
           currentPlayerId={assigning.playerId}
           onSubmit={handleAssign}

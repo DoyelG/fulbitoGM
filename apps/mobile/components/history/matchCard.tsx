@@ -1,12 +1,19 @@
 import Feather from '@expo/vector-icons/Feather'
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { isDraft, type Match, type Player } from '@fulbito/types'
-import { formatMatchDate, formatMatchHour, getOpponentLabel, parseMatchDate, matchLocationMapsUrl } from '@fulbito/utils'
+import {
+  formatMatchDate,
+  formatMatchHour,
+  getOpponentLabel,
+  parseMatchDate,
+  matchLocationMapsUrl,
+} from '@fulbito/utils'
 import { Pressable, StyleSheet, Text, TouchableOpacity, View, Linking } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
 import { useState } from 'react'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type MatchPlayer = Match['teamA'][number]
 
@@ -24,6 +31,7 @@ type Props = {
 const DESCRIPTION_LINES = 2
 
 export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit, onDelete, onViewClips }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, spacing, shadows, isDark } = useAppTheme()
 
   const winA = match.teamAScore > match.teamBScore
@@ -47,7 +55,11 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
       activeOpacity={0.85}
       onPress={onOpen}
       accessibilityRole="button"
-      accessibilityLabel={`Ver partido${match.name ? ` ${match.name}` : ''} del ${formatMatchDate(matchDay)}`}
+      accessibilityLabel={
+        match.name
+          ? t('Ver partido {{matchName}} del {{date}}', { matchName: match.name, date: formatMatchDate(matchDay) })
+          : t('Ver partido del {{date}}', { date: formatMatchDate(matchDay) })
+      }
       style={[styles.card, { backgroundColor: colors.surface, borderRadius: radii.md }, shadows.card(isDark)]}
     >
       <View style={styles.header}>
@@ -61,7 +73,7 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
             </View>
             {match.isFriendly && (
               <View style={[styles.typeBadge, { backgroundColor: colors.friendlyBrand }]}>
-                <Text style={styles.typeBadgeText}>Amistoso</Text>
+                <Text style={styles.typeBadgeText}>{t('Amistoso')}</Text>
               </View>
             )}
           </View>
@@ -73,10 +85,14 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
               hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
               style={[styles.completeBtn, { backgroundColor: colors.primary }]}
               accessibilityRole="button"
-              accessibilityLabel={`Completar resultado${match.name ? `: ${match.name}` : ''}`}
+              accessibilityLabel={
+                match.name
+                  ? t('Completar resultado: {{matchName}}', { matchName: match.name })
+                  : t('Completar resultado')
+              }
             >
               <Feather name="check-circle" size={16} color={ContrastColors.onColor} accessible={false} />
-              <Text style={styles.completeText}>Completar</Text>
+              <Text style={styles.completeText}>{t('Completar')}</Text>
             </TouchableOpacity>
           ) : null
         ) : (
@@ -90,7 +106,7 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
 
       <View style={styles.teamsRow}>
         <TeamColumn
-          label="Equipo A"
+          label={t('Equipo A')}
           players={match.teamA}
           winner={winA}
           loser={winB}
@@ -101,7 +117,7 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
           spacing={spacing}
         />
         <TeamColumn
-          label={getOpponentLabel(match) ?? 'Equipo B'}
+          label={getOpponentLabel(match) ?? t('Equipo B')}
           players={match.teamB}
           winner={winB}
           loser={winA}
@@ -121,7 +137,7 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
           style={[styles.descriptionRow, isTruncatable ? styles.descriptionRowInteractive : null]}
           accessibilityRole={isTruncatable ? 'button' : 'text'}
           accessibilityLabel={
-            isTruncatable ? (isExpanded ? 'Contraer descripción' : 'Expandir descripción') : undefined
+            isTruncatable ? (isExpanded ? t('Contraer descripción') : t('Expandir descripción')) : undefined
           }
           accessibilityState={isTruncatable ? { expanded: isExpanded } : undefined}
         >
@@ -159,19 +175,23 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
             onPress={() => match.location && Linking.openURL(matchLocationMapsUrl(match.location))}
             hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
             accessibilityRole="link"
-            accessibilityLabel={`Ubicación: ${match.location.name}, ${match.location.street}`}
-            accessibilityHint="Abre la cancha en Google Maps"
+            accessibilityLabel={t('Ubicación: {{matchLocationName}}, {{matchLocationStreet}}', {
+              matchLocationName: match.location.name,
+              matchLocationStreet: match.location.street,
+            })}
+            accessibilityHint={t('Abre la cancha en Google Maps')}
             style={styles.location}
           >
             <Text style={[styles.shirts, { color: colors.muted }]}>
-              Ubicación: <Text style={[styles.locationName, { color: colors.primaryText }]}>{match.location.name}</Text>
+              {t('Ubicación:')}{' '}
+              <Text style={[styles.locationName, { color: colors.primaryText }]}>{match.location.name}</Text>
             </Text>
           </TouchableOpacity>
         ) : null}
 
         <View style={styles.actions}>
           {shirtName ? (
-            <View style={styles.shirtsRow} accessible accessibilityLabel={`Camisetas: ${shirtName}`}>
+            <View style={styles.shirtsRow} accessible accessibilityLabel={t('Camisetas: {{shirtName}}', { shirtName })}>
               <MaterialCommunityIcons name="washing-machine" size={20} color={colors.primaryText} accessible={false} />
               <Text style={[styles.shirts, styles.shirtsName, { color: colors.text }]} numberOfLines={1}>
                 {shirtName}
@@ -182,7 +202,11 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
             onPress={onOpen}
             style={[styles.actionBtn, { backgroundColor: colors.primarySoft }]}
             accessibilityRole="button"
-            accessibilityLabel={`Ver detalle del partido${match.name ? `: ${match.name}` : ''}`}
+            accessibilityLabel={
+              match.name
+                ? t('Ver detalle del partido: {{matchName}}', { matchName: match.name })
+                : t('Ver detalle del partido')
+            }
           >
             <Feather name="eye" size={18} color={colors.primaryText} accessible={false} />
           </TouchableOpacity>
@@ -190,7 +214,11 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
             onPress={onViewClips}
             style={[styles.actionBtn, { backgroundColor: colors.primarySoft }]}
             accessibilityRole="button"
-            accessibilityLabel={`Ver clips del partido${match.name ? `: ${match.name}` : ''}`}
+            accessibilityLabel={
+              match.name
+                ? t('Ver clips del partido: {{matchName}}', { matchName: match.name })
+                : t('Ver clips del partido')
+            }
           >
             <Feather name="video" size={18} color={colors.primaryText} accessible={false} />
             {clipCount > 0 && (
@@ -206,7 +234,7 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
                 onPress={onEdit}
                 style={[styles.actionBtn, { backgroundColor: colors.primarySoft }]}
                 accessibilityRole="button"
-                accessibilityLabel="Editar partido"
+                accessibilityLabel={t('Editar partido')}
               >
                 <Feather name="edit-2" size={18} color={colors.primaryText} accessible={false} />
               </TouchableOpacity>
@@ -214,7 +242,7 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
                 onPress={onDelete}
                 style={[styles.actionBtn, { backgroundColor: colors.dangerBg }]}
                 accessibilityRole="button"
-                accessibilityLabel="Eliminar partido"
+                accessibilityLabel={t('Eliminar partido')}
               >
                 <Feather
                   name="trash-2"

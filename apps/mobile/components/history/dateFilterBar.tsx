@@ -1,17 +1,10 @@
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { useState } from 'react'
-import {
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native'
+import { Modal, Platform, Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   fromDate: string
@@ -32,6 +25,7 @@ function dateToIso(d: Date): string {
 type PickerField = 'from' | 'to' | null
 
 export function DateFilterBar({ fromDate, toDate, onChangeFrom, onChangeTo, onClear }: Props) {
+  const { t } = useTranslation()
   const { colors, radii, spacing } = useAppTheme()
   const [activePicker, setActivePicker] = useState<PickerField>(null)
 
@@ -56,14 +50,14 @@ export function DateFilterBar({ fromDate, toDate, onChangeFrom, onChangeTo, onCl
   return (
     <View style={[styles.row, { marginBottom: spacing.sm }]}>
       <FilterChip
-        label={fromDate ? `Desde: ${formatDisplay(fromDate)}` : 'Desde'}
+        label={fromDate ? t('Desde: {{date}}', { date: formatDisplay(fromDate) }) : t('Desde')}
         active={!!fromDate}
         onPress={() => setActivePicker('from')}
         colors={colors}
         radii={radii}
       />
       <FilterChip
-        label={toDate ? `Hasta: ${formatDisplay(toDate)}` : 'Hasta'}
+        label={toDate ? t('Hasta: {{date}}', { date: formatDisplay(toDate) }) : t('Hasta')}
         active={!!toDate}
         onPress={() => setActivePicker('to')}
         colors={colors}
@@ -74,7 +68,7 @@ export function DateFilterBar({ fromDate, toDate, onChangeFrom, onChangeTo, onCl
           onPress={onClear}
           style={[styles.clearBtn, { borderColor: colors.border, borderRadius: radii.pill }]}
         >
-          <Text style={[styles.clearText, { color: colors.muted }]}>✕ Limpiar</Text>
+          <Text style={[styles.clearText, { color: colors.muted }]}>✕ {t('Limpiar')}</Text>
         </TouchableOpacity>
       )}
 
@@ -93,7 +87,7 @@ export function DateFilterBar({ fromDate, toDate, onChangeFrom, onChangeTo, onCl
           <View style={[styles.iosSheet, { backgroundColor: colors.surface }]}>
             <View style={styles.iosSheetHeader}>
               <TouchableOpacity onPress={() => closeIOSPicker(activePicker)}>
-                <Text style={[styles.iosDone, { color: colors.primaryText }]}>Listo</Text>
+                <Text style={[styles.iosDone, { color: colors.primaryText }]}>{t('Listo')}</Text>
               </TouchableOpacity>
             </View>
             <DateTimePicker
@@ -144,9 +138,7 @@ function FilterChip({
         },
       ]}
     >
-      <Text style={[styles.chipText, { color: active ? colors.primaryText : colors.muted }]}>
-        {label}
-      </Text>
+      <Text style={[styles.chipText, { color: active ? colors.primaryText : colors.muted }]}>{label}</Text>
     </TouchableOpacity>
   )
 }

@@ -20,6 +20,7 @@ import { usePlayerFilters } from '@/hooks/use-player-filters'
 import { usePlayerSort } from '@/hooks/use-player-sort'
 import { usePlayersData } from '@/hooks/use-players-data'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 function withZeroAlpha(hex: string) {
   const fullHex = hex.length === 4 ? `#${[...hex.slice(1)].map((digit) => digit + digit).join('')}` : hex
@@ -27,34 +28,23 @@ function withZeroAlpha(hex: string) {
 }
 
 export default function PlayersScreen() {
+  const { t } = useTranslation()
   const router = useRouter()
   const canManage = useCanManageTournament()
   const { colors } = useAppTheme()
 
-  const {
-    players: allPlayers,
-    matches,
-    loading,
-    refreshing,
-    error,
-    reload,
-    refresh,
-    deletePlayer,
-  } = usePlayersData()
+  const { players: allPlayers, matches, loading, refreshing, error, reload, refresh, deletePlayer } = usePlayersData()
 
   const [showInactive, setShowInactive] = useState(false)
 
   const streaks = useMemo(() => calculateAllCurrentStreaks(matches), [matches])
+  const { query, setQuery, filteredPlayers } = usePlayerFilters(allPlayers)
   const {
-    query,
-    setQuery,
-    filteredPlayers,
-  } = usePlayerFilters(allPlayers)
-  const { sortedPlayers: sortedAllPlayers, skillMode, sortDir, selectSkillMode } = usePlayerSort(
-    filteredPlayers,
-    streaks,
-    'skill',
-  )
+    sortedPlayers: sortedAllPlayers,
+    skillMode,
+    sortDir,
+    selectSkillMode,
+  } = usePlayerSort(filteredPlayers, streaks, 'skill')
 
   const sortedPlayers = useMemo(() => sortedAllPlayers.filter((player) => !player.inactive), [sortedAllPlayers])
   const sortedInactivePlayers = useMemo(() => sortedAllPlayers.filter((player) => player.inactive), [sortedAllPlayers])
@@ -63,20 +53,20 @@ export default function PlayersScreen() {
   const confirmDelete = useCallback(
     (player: Player) => {
       Alert.alert(
-        'Confirmar eliminación',
-        `¿Estás seguro de que querés eliminar a ${player.name}?`,
+        t('Confirmar eliminación'),
+        t('¿Estás seguro de que querés eliminar a {{playerName}}?', { playerName: player.name }),
         [
-          { text: 'Cancelar', style: 'cancel' },
+          { text: t('Cancelar'), style: 'cancel' },
           {
-            text: 'Eliminar',
+            text: t('Eliminar'),
             style: 'destructive',
             onPress: async () => {
               try {
                 await deletePlayer(player.id)
               } catch (e) {
                 Alert.alert(
-                  'No se pudo eliminar',
-                  e instanceof Error ? e.message : 'Revisá sesión de admin o la API.',
+                  t('No se pudo eliminar'),
+                  e instanceof Error ? e.message : t('Revisá sesión de admin o la API.'),
                 )
               }
             },
@@ -84,26 +74,26 @@ export default function PlayersScreen() {
         ],
       )
     },
-    [deletePlayer],
+    [deletePlayer, t],
   )
 
   const openAdminActions = useCallback(
     (player: Player) => {
       if (!canManage) return
-      Alert.alert(player.name, 'Elegí una acción', [
-        { text: 'Cancelar', style: 'cancel' },
+      Alert.alert(player.name, t('Elegí una acción'), [
+        { text: t('Cancelar'), style: 'cancel' },
         {
-          text: 'Editar',
+          text: t('Editar'),
           onPress: () => router.push(`/(tabs)/players/edit/${player.id}`),
         },
         {
-          text: 'Eliminar',
+          text: t('Eliminar'),
           style: 'destructive',
           onPress: () => confirmDelete(player),
         },
       ])
     },
-    [canManage, router, confirmDelete],
+    [canManage, router, confirmDelete, t],
   )
 
   if (loading) return <PlayersLoading />
@@ -128,24 +118,20 @@ export default function PlayersScreen() {
             />
           }
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void refresh()}
-              tintColor={colors.primaryText}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primaryText} />
           }
-          contentContainerStyle={
-            sortedPlayers.length === 0 ? styles.emptyList : styles.listContent
-          }
+          contentContainerStyle={sortedPlayers.length === 0 ? styles.emptyList : styles.listContent}
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <EmptyState
                 icon="user-plus"
-                title="Sin jugadores todavía"
+                title={t('Sin jugadores todavía')}
                 description={
-                  canManage ? 'No hay jugadores cargados. Creá el primero con el botón de abajo.' : 'No hay jugadores cargados.'
+                  canManage
+                    ? t('No hay jugadores cargados. Creá el primero con el botón de abajo.')
+                    : t('No hay jugadores cargados.')
                 }
-                action={canManage ? { label: 'Nuevo jugador', href: '/(tabs)/players/new' } : undefined}
+                action={canManage ? { label: t('Nuevo jugador'), href: '/(tabs)/players/new' } : undefined}
               />
             </View>
           }
@@ -167,13 +153,9 @@ export default function PlayersScreen() {
                   activeOpacity={0.8}
                 >
                   <ThemedText type="defaultSemiBold">
-                    Inactivos ({sortedInactivePlayers.length})
+                    {t('Inactivos ({{total}})', { total: sortedInactivePlayers.length })}
                   </ThemedText>
-                  <Feather
-                    name={showInactive ? 'chevron-up' : 'chevron-down'}
-                    size={20}
-                    color={colors.muted}
-                  />
+                  <Feather name={showInactive ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />
                 </TouchableOpacity>
                 {showInactive && (
                   <View style={styles.inactiveList}>

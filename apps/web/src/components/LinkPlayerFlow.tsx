@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FiAlertTriangle, FiCamera, FiCheckCircle, FiFilm, FiLink, FiUser } from 'react-icons/fi'
 import type { Player } from '@fulbito/types'
 import { TournamentPlayerRequestError, type LinkPlayerOutcome } from '@fulbito/firebase'
@@ -61,6 +62,7 @@ export default function LinkPlayerFlow({
   onCancel,
   actions,
 }: LinkPlayerFlowProps) {
+  const { t } = useTranslation()
   const players = usePlayerStore((state) => state.players)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [playerQuery, setPlayerQuery] = useState('')
@@ -68,7 +70,7 @@ export default function LinkPlayerFlow({
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
   const { send, cancel, isPlayerUnavailable, linksDirectly, reviewerDescription } = actions
-  const submitLabel = linksDirectly ? 'Vincular' : 'Enviar solicitud'
+  const submitLabel = linksDirectly ? t('Vincular') : t('Enviar solicitud')
 
   const sendRequest = async (request: LinkPlayerRequest) => {
     setIsSending(true)
@@ -79,7 +81,7 @@ export default function LinkPlayerFlow({
       onStepChange(outcome === 'linked' ? 'linked' : 'sent')
     } catch (error) {
       setErrorMessage(
-        isKnownRequestError(error) ? error.message : 'No se pudo vincular el jugador. Probá de nuevo más tarde.',
+        isKnownRequestError(error) ? t(error.message) : t('No se pudo vincular el jugador. Probá de nuevo más tarde.'),
       )
     } finally {
       setIsSending(false)
@@ -94,7 +96,9 @@ export default function LinkPlayerFlow({
       onStepChange('select')
     } catch (error) {
       setErrorMessage(
-        isKnownRequestError(error) ? error.message : 'No se pudo revertir la solicitud. Probá de nuevo más tarde.',
+        isKnownRequestError(error)
+          ? t(error.message)
+          : t('No se pudo revertir la solicitud. Probá de nuevo más tarde.'),
       )
     } finally {
       setIsSending(false)
@@ -118,8 +122,8 @@ export default function LinkPlayerFlow({
         <LinkPlayerStepDots current={1} total={3} />
         <LinkPlayerHero
           icon={FiLink}
-          title="¿Sos jugador también?"
-          description="Si jugás en los partidos, vinculá tu usuario con tu jugador."
+          title={t('¿Sos jugador también?')}
+          description={t('Si jugás en los partidos, vinculá tu usuario con tu jugador.')}
         />
         <ul className="mt-6 space-y-2">
           {benefits.map(({ icon: Icon, text }) => (
@@ -130,16 +134,16 @@ export default function LinkPlayerFlow({
               >
                 <Icon />
               </span>
-              {text}
+              {t(text)}
             </li>
           ))}
         </ul>
         <div className="mt-6 flex justify-center gap-3">
           <Button type="button" variant="secondary" block onClick={onAnswerNo}>
-            Ahora no
+            {t('Ahora no')}
           </Button>
           <Button type="button" block onClick={() => goToStep('select')}>
-            Sí, soy jugador
+            {t('Sí, soy jugador')}
           </Button>
         </div>
       </div>
@@ -159,8 +163,8 @@ export default function LinkPlayerFlow({
             type="text"
             value={playerQuery}
             onChange={(event) => setPlayerQuery(event.target.value)}
-            placeholder="Buscar jugadores por nombre..."
-            aria-label="Buscar jugadores por nombre"
+            placeholder={t('Buscar jugadores por nombre...')}
+            aria-label={t('Buscar jugadores por nombre')}
             className={`${fieldClassName} mb-3`}
           />
         )}
@@ -175,19 +179,19 @@ export default function LinkPlayerFlow({
           maxHeight="40vh"
         />
         <p className="mt-4 text-sm text-gray-800">
-          ¿No encontrás tu nombre?{' '}
+          {t('¿No encontrás tu nombre?')}{' '}
           <button
             type="button"
             onClick={() => goToStep('newPlayer')}
             className="rounded font-medium text-primary hover:underline focus:outline-none focus:ring-2 focus:ring-primary"
           >
-            {linksDirectly ? 'Crear un jugador nuevo' : 'Solicitar un jugador nuevo'}
+            {linksDirectly ? t('Crear un jugador nuevo') : t('Solicitar un jugador nuevo')}
           </button>
         </p>
         {errorAlert}
         <div className="mt-6 flex justify-end gap-3">
           <Button type="button" variant="secondary" onClick={() => (onCancel ? onCancel() : goToStep('question'))}>
-            {onCancel ? 'Cancelar' : 'Volver'}
+            {onCancel ? t('Cancelar') : t('Volver')}
           </Button>
           <Button
             type="button"
@@ -207,7 +211,7 @@ export default function LinkPlayerFlow({
       <div>
         <LinkPlayerStepDots current={2} total={3} />
         <label htmlFor="new-player-name" className="mb-2 block font-medium">
-          Escribí el nombre que querés tener
+          {t('Escribí el nombre que querés tener')}
         </label>
         <input
           id="new-player-name"
@@ -215,12 +219,12 @@ export default function LinkPlayerFlow({
           value={newPlayerName}
           onChange={(e) => setNewPlayerName(e.target.value)}
           className={fieldClassName}
-          placeholder="Tu nombre"
+          placeholder={t('Tu nombre')}
         />
         {errorAlert}
         <div className="mt-6 flex justify-end gap-3">
           <Button type="button" variant="secondary" onClick={() => goToStep('select')}>
-            Volver
+            {t('Volver')}
           </Button>
           <Button
             type="button"
@@ -240,16 +244,16 @@ export default function LinkPlayerFlow({
         <LinkPlayerHero
           icon={FiAlertTriangle}
           tone="danger"
-          title="¿Revertir la solicitud?"
-          description="Se va a cancelar y los organizadores ya no la van a ver."
+          title={t('¿Revertir la solicitud?')}
+          description={t('Se va a cancelar y los organizadores ya no la van a ver.')}
         />
         {errorAlert}
         <div className="mt-6 flex justify-center gap-3">
           <Button type="button" variant="secondary" block onClick={() => goToStep('sent')}>
-            Volver
+            {t('Volver')}
           </Button>
           <Button type="button" variant="danger" block disabled={isSending} onClick={revertRequest}>
-            Sí, revertir
+            {t('Sí, revertir')}
           </Button>
         </div>
       </div>
@@ -263,12 +267,12 @@ export default function LinkPlayerFlow({
         <LinkPlayerHero
           icon={FiCheckCircle}
           tone="success"
-          title="Ya estás vinculado"
-          description="Ahora podés editar tu jugador desde tu perfil."
+          title={t('Ya estás vinculado')}
+          description={t('Ahora podés editar tu jugador desde tu perfil.')}
         />
         <div className="mt-6 flex justify-center">
           <Button type="button" block onClick={onFinish}>
-            Cerrar
+            {t('Cerrar')}
           </Button>
         </div>
       </div>
@@ -278,13 +282,18 @@ export default function LinkPlayerFlow({
   return (
     <div>
       <LinkPlayerStepDots current={3} total={3} />
-      <LinkPlayerHero icon={FiCheckCircle} tone="success" title="Solicitud enviada" description={reviewerDescription} />
+      <LinkPlayerHero
+        icon={FiCheckCircle}
+        tone="success"
+        title={t('Solicitud enviada')}
+        description={reviewerDescription}
+      />
       <div className="mt-6 flex justify-center gap-3">
         <Button type="button" variant="dangerousSecondary" block onClick={() => goToStep('revert')}>
-          Revertir solicitud
+          {t('Revertir solicitud')}
         </Button>
         <Button type="button" block onClick={onFinish}>
-          Cerrar
+          {t('Cerrar')}
         </Button>
       </div>
     </div>

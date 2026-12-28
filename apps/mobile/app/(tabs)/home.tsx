@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useRouter } from 'expo-router'
+import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, Alert, View, Text, StyleSheet, ScrollView } from 'react-native'
 import { deleteMatch } from '@fulbito/firebase'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -38,6 +39,7 @@ const RECENT_MATCHES_LIMIT = 3
 const RANKING_LIMIT = 3
 
 export default function HomeScreen() {
+  const { t } = useTranslation()
   const { colors: C, isDark, shadows } = useAppTheme()
   const { matches, players, loading, error } = useMatchesData()
   const router = useRouter()
@@ -71,26 +73,33 @@ export default function HomeScreen() {
     [myTournaments],
   )
   const yearOptions = useMemo(
-    () => [{ value: 'all', label: 'Todos' }, ...years.map((value) => ({ value: String(value), label: String(value) }))],
-    [years],
+    () => [
+      { value: 'all', label: t('Todos') },
+      ...years.map((value) => ({ value: String(value), label: String(value) })),
+    ],
+    [years, t],
   )
   const confirmDelete = ({ match }: MyMatchEntry) => {
     if (match.tournamentId !== personal?.tournament.id) return
-    Alert.alert('Eliminar partido', 'Vas a eliminar este partido de tu historia. Esta acción no se puede deshacer.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteMatch(match.tournamentId, match.id)
-            matchEntries.removeMatch(match.id)
-          } catch {
-            Alert.alert('No se pudo eliminar', 'Intentá de nuevo.')
-          }
+    Alert.alert(
+      t('Eliminar partido'),
+      t('Vas a eliminar este partido de tu historia. Esta acción no se puede deshacer.'),
+      [
+        { text: t('Cancelar'), style: 'cancel' },
+        {
+          text: t('Eliminar'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteMatch(match.tournamentId, match.id)
+              matchEntries.removeMatch(match.id)
+            } catch {
+              Alert.alert(t('No se pudo eliminar'), t('Intentá de nuevo.'))
+            }
+          },
         },
-      },
-    ])
+      ],
+    )
   }
   const openMatch = ({ match }: MyMatchEntry) => {
     if (match.tournamentId !== activeTournament?.tournament.id) setActiveTournament(match.tournamentId)
@@ -104,7 +113,7 @@ export default function HomeScreen() {
         <HomeMenuGrid />
 
         {personal && isPersonalActive && personalPlayerId && (
-          <HomeSection title="MI JUGADOR" color={C.text}>
+          <HomeSection title={t('Mi jugador')} color={C.text}>
             <MyPlayerSection playerId={personalPlayerId} />
           </HomeSection>
         )}
@@ -122,11 +131,11 @@ export default function HomeScreen() {
         )}
 
         {personal && isPersonalActive && personalPlayerId && (
-          <HomeSection title="MIS ESTADÍSTICAS" color={C.text}>
+          <HomeSection title={t('Mis estadísticas')} color={C.text}>
             {years.length > 0 && (
               <View style={[styles.yearFilter, { backgroundColor: C.chipBg }]}>
                 <StatSelectFilter
-                  label="Año"
+                  label={t('Año')}
                   value={String(year)}
                   options={yearOptions}
                   onChange={(value) => {
@@ -137,19 +146,19 @@ export default function HomeScreen() {
               </View>
             )}
             {matchEntries.loading && (
-              <ActivityIndicator accessibilityLabel="Cargando tus partidos" color={C.primaryText} />
+              <ActivityIndicator accessibilityLabel={t('Cargando tus partidos')} color={C.primaryText} />
             )}
             {!matchEntries.loading && !matchEntries.error && <PersonalStatsGrid summary={summary} />}
             {matchEntries.error && (
-              <Text style={[styles.message, { color: C.muted }]}>No pudimos cargar tus partidos.</Text>
+              <Text style={[styles.message, { color: C.muted }]}>{t('No pudimos cargar tus partidos.')}</Text>
             )}
           </HomeSection>
         )}
 
         {!isPersonalActive && !error && (
-          <HomeSection title="PRÓXIMO PARTIDO" color={C.text}>
+          <HomeSection title={t('Próximo partido')} color={C.text}>
             {loading ? (
-              <ActivityIndicator accessibilityLabel="Cargando el próximo partido" color={C.primaryText} />
+              <ActivityIndicator accessibilityLabel={t('Cargando el próximo partido')} color={C.primaryText} />
             ) : (
               <HomeNextMatchCard match={nextMatch} />
             )}
@@ -157,7 +166,7 @@ export default function HomeScreen() {
         )}
 
         {isPersonalActive && personal && !matchEntries.loading && !matchEntries.error && (
-          <HomeSection title="ÚLTIMOS PARTIDOS" color={C.text}>
+          <HomeSection title={t('Últimos partidos')} color={C.text}>
             <PersonalMatchesList
               entries={sortedEntries.slice(0, visibleCount)}
               personalTournamentId={personal.tournament.id}
@@ -167,7 +176,7 @@ export default function HomeScreen() {
             />
             {sortedEntries.length > visibleCount && (
               <ProfileButton
-                label="Ver más partidos"
+                label={t('Ver más partidos')}
                 variant="secondary"
                 onPress={() => setVisibleCount((count) => count + MATCHES_PAGE_SIZE)}
               />
@@ -182,11 +191,11 @@ export default function HomeScreen() {
         )}
 
         {!isPersonalActive && showMatches && (
-          <HomeSection title="ÚLTIMOS PARTIDOS" color={C.text}>
+          <HomeSection title={t('Últimos partidos')} color={C.text}>
             <View style={styles.matchList} accessibilityLiveRegion="polite">
-              {loading && <ActivityIndicator accessibilityLabel="Cargando partidos" color={C.primaryText} />}
+              {loading && <ActivityIndicator accessibilityLabel={t('Cargando partidos')} color={C.primaryText} />}
               {!loading && error && (
-                <Text style={[styles.message, { color: C.muted }]}>No pudimos cargar los partidos.</Text>
+                <Text style={[styles.message, { color: C.muted }]}>{t('No pudimos cargar los partidos.')}</Text>
               )}
               {recentMatches.map((m) => (
                 <HomeMatchCard key={m.id} match={m} accentColor={C.secondary} />
@@ -196,14 +205,14 @@ export default function HomeScreen() {
         )}
 
         {showRanking && (
-          <HomeSection title="MUNDIALITO" color={C.text}>
+          <HomeSection title={t('Mundialito')} color={C.text}>
             <View
               accessibilityLiveRegion="polite"
               style={[styles.rankingCard, { backgroundColor: C.surface }, shadows.card(isDark) as object]}
             >
               {loading && (
                 <ActivityIndicator
-                  accessibilityLabel="Cargando ranking"
+                  accessibilityLabel={t('Cargando ranking')}
                   color={C.primaryText}
                   style={styles.rankingMessage}
                 />
@@ -238,7 +247,7 @@ function HomeSection({ title, color, children }: { title?: string; color?: strin
     <View style={styles.section}>
       {title && (
         <Text accessibilityRole="header" style={[styles.sectionTitle, { color }]}>
-          {title}
+          {title.toUpperCase()}
         </Text>
       )}
       {children}

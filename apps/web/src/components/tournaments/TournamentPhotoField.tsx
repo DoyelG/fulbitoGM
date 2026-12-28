@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import { PhotoIcon, TrophyIcon } from '@heroicons/react/24/outline'
 import { TOURNAMENT_PHOTO_MAX_BYTES } from '@fulbito/firebase'
@@ -13,6 +14,7 @@ type Props = {
 }
 
 export default function TournamentPhotoField({ currentUrl, value, onChange }: Props) {
+  const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [filePreview, setFilePreview] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -33,11 +35,11 @@ export default function TournamentPhotoField({ currentUrl, value, onChange }: Pr
   const handleFile = (file: File | undefined) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setError('El archivo tiene que ser una imagen')
+      setError(t('El archivo tiene que ser una imagen'))
       return
     }
     if (file.size > TOURNAMENT_PHOTO_MAX_BYTES) {
-      setError('La imagen puede pesar hasta 5 MB')
+      setError(t('La imagen puede pesar hasta 5 MB'))
       return
     }
     setError(null)
@@ -53,14 +55,14 @@ export default function TournamentPhotoField({ currentUrl, value, onChange }: Pr
   return (
     <div>
       <span id="tournament-photo-label" className="block text-sm font-medium mb-1">
-        Imagen <span className="font-normal text-gray-700">(opcional)</span>
+        {t('Imagen')} <span className="font-normal text-gray-700">{t('(opcional)')}</span>
       </span>
       <div className="flex items-center gap-4">
         <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-gray-200 shadow-sm">
           {previewUrl ? (
             <Image
               src={previewUrl}
-              alt="Vista previa de la imagen del torneo"
+              alt={t('Vista previa de la imagen del torneo')}
               fill
               unoptimized
               className="object-cover"
@@ -78,11 +80,11 @@ export default function TournamentPhotoField({ currentUrl, value, onChange }: Pr
             aria-describedby={error ? 'tournament-photo-error' : 'tournament-photo-hint'}
           >
             <PhotoIcon className="h-5 w-5" aria-hidden />
-            {hasPhoto ? 'Cambiar imagen' : 'Elegir imagen'}
+            {hasPhoto ? t('Cambiar imagen') : t('Elegir imagen')}
           </Button>
           {hasPhoto && (
             <Button type="button" variant="secondary" onClick={handleRemove}>
-              Quitar
+              {t('Quitar')}
             </Button>
           )}
         </div>
@@ -102,7 +104,7 @@ export default function TournamentPhotoField({ currentUrl, value, onChange }: Pr
         </p>
       ) : (
         <p id="tournament-photo-hint" className="mt-2 text-xs text-gray-700">
-          Reemplaza el ícono de la copa. Hasta 5 MB.
+          {t('Reemplaza el ícono de la copa. Hasta 5 MB.')}
         </p>
       )}
     </div>

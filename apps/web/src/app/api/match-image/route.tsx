@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og'
+import { getServerI18n } from '@/lib/i18n/server'
 import { parseMatchImageData, type MatchImageTeam } from '@/lib/match-image'
 import { loadMontserrat } from './montserrat'
 import { loadTournamentLogo } from './tournament-logo'
@@ -22,7 +23,7 @@ const IMAGE_COLORS = {
   onPrimary: '#ffffff',
 }
 
-function Team({ team, accent }: { team: MatchImageTeam; accent: string }) {
+function Team({ team, accent, goalkeeperLabel }: { team: MatchImageTeam; accent: string; goalkeeperLabel: string }) {
   return (
     <div
       style={{
@@ -57,7 +58,7 @@ function Team({ team, accent }: { team: MatchImageTeam; accent: string }) {
             {player.name}
             {player.isGoalkeeper && (
               <span style={{ marginLeft: 12, fontSize: 20, fontWeight: 500, color: IMAGE_COLORS.muted }}>
-                (arquero)
+                {goalkeeperLabel}
               </span>
             )}
           </div>
@@ -89,12 +90,17 @@ export async function POST(request: Request) {
   const data = parseMatchImageData(await request.json().catch(() => null))
   if (!data) return new Response('Invalid match', { status: 400 })
 
+  const { t } = await getServerI18n()
   const [fonts, logo] = await Promise.all([loadMontserrat(), loadTournamentLogo(data.tournamentPhotoUrl)])
   const rows = Math.max(data.teamA.players.length, data.teamB.players.length, 1)
   const height = HEADER_HEIGHT + TEAM_CHROME_HEIGHT + rows * PLAYER_ROW_HEIGHT
   const when = data.hourLabel ? `${data.dateLabel} · ${data.hourLabel}` : data.dateLabel
   const place = [data.location, data.address].filter(Boolean).join(' · ')
-  const details = [data.typeLabel, data.shirtsName && `Lava las remeras: ${data.shirtsName}`].filter(Boolean)
+  const details = [
+    data.typeLabel,
+    data.shirtsName && t('Lava las remeras: {{responsible}}', { responsible: data.shirtsName }),
+  ].filter(Boolean)
+  const goalkeeperLabel = t('(arquero)')
 
   return new ImageResponse(
     <div
@@ -170,8 +176,8 @@ export async function POST(request: Request) {
         </div>
       </div>
       <div style={{ display: 'flex', flex: 1, gap: 28, padding: '8px 56px 44px' }}>
-        <Team team={data.teamA} accent={IMAGE_COLORS.primary} />
-        <Team team={data.teamB} accent={IMAGE_COLORS.secondaryText} />
+        <Team team={data.teamA} accent={IMAGE_COLORS.primary} goalkeeperLabel={goalkeeperLabel} />
+        <Team team={data.teamB} accent={IMAGE_COLORS.secondaryText} goalkeeperLabel={goalkeeperLabel} />
       </div>
     </div>,
     {

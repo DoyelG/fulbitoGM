@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { buildMentionCandidates, isTournamentAdminRole } from '@fulbito/utils'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { usePlayerStore } from '@/store/usePlayerStore'
@@ -10,6 +11,7 @@ import CommentsPanel from '@/components/tournaments/detail/CommentsPanel'
 import { useLiveTournamentComments } from '@/hooks/use-live-tournament-comments'
 
 export default function TournamentCommentsBox() {
+  const { t } = useTranslation()
   const { user } = useFirebaseAuth()
   const active = useTournamentStore(selectActiveTournament)
   const players = usePlayerStore((state) => state.players)
@@ -40,7 +42,7 @@ export default function TournamentCommentsBox() {
     if (isCurrent && detail.status === 'error') {
       return (
         <p role="alert" className="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">
-          No se pudieron cargar los comentarios.
+          {t('No se pudieron cargar los comentarios.')}
         </p>
       )
     }

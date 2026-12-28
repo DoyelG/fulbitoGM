@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MatchFilters, MatchKindFilter } from '@fulbito/utils'
 import { XMarkIcon } from '@heroicons/react/20/solid'
 import Button from '@/components/Button'
@@ -43,6 +44,7 @@ export default function StatisticsToolbar({
   playerCount,
   onClear,
 }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [expanded, setExpanded] = useState(false)
 
@@ -59,7 +61,7 @@ export default function StatisticsToolbar({
   ].filter(Boolean).length
 
   const yearOptions: FilterOption<string>[] = [
-    { value: 'all', label: 'Todos los años' },
+    { value: 'all', label: t('Todos los años') },
     ...years.map((year) => ({ value: String(year), label: String(year) })),
   ]
 
@@ -76,14 +78,13 @@ export default function StatisticsToolbar({
           {activeCount > 0 && (
             <Button variant="ghost" size="sm" onClick={onClear}>
               <XMarkIcon className="size-4" aria-hidden="true" />
-              Limpiar
+              {t('Limpiar')}
             </Button>
           )}
         </div>
         <p aria-live="polite" className="text-sm text-gray-500">
-          <span className="font-semibold text-gray-900">{matchCount}</span> {matchCount === 1 ? 'partido' : 'partidos'}{' '}
-          · <span className="font-semibold text-gray-900">{playerCount}</span>{' '}
-          {playerCount === 1 ? 'jugador' : 'jugadores'}
+          <span className="font-semibold text-gray-900">{t('{{count}} partido', { count: matchCount })}</span> ·{' '}
+          <span className="font-semibold text-gray-900">{t('{{count}} jugador', { count: playerCount })}</span>
         </p>
       </div>
 
@@ -98,23 +99,23 @@ export default function StatisticsToolbar({
             <MatchTypeFilter value={filters.types} onChange={(types) => onFiltersChange({ ...filters, types })} />
             <FilterSelect
               id="match-kind-filter"
-              label="Tipo de partido"
+              label={t('Tipo de partido')}
               value={filters.kind}
-              options={KIND_OPTIONS}
+              options={KIND_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
               onChange={(kind) => onFiltersChange({ ...filters, kind })}
             />
             <FilterSelect
               id="match-year-filter"
-              label="Año"
+              label={t('Año')}
               value={String(filters.year)}
               options={yearOptions}
               onChange={(year) => onFiltersChange({ ...filters, year: year === 'all' ? 'all' : Number(year) })}
             />
             <FilterSelect
               id="player-status-filter"
-              label="Estado del jugador"
+              label={t('Estado del jugador')}
               value={playerStatus}
-              options={PLAYER_STATUS_OPTIONS}
+              options={PLAYER_STATUS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
               onChange={onPlayerStatusChange}
             />
           </div>

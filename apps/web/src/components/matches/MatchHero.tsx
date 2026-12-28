@@ -1,7 +1,11 @@
+'use client'
+
 import Image from 'next/image'
+import { useTranslation } from 'react-i18next'
 import type { Match } from '@fulbito/types'
 import { TrophyIcon } from '@heroicons/react/24/solid'
 import { formatLongMatchDate, parseMatchDate } from '@fulbito/utils'
+import { useDateLocale } from '@/hooks/use-date-locale'
 
 type Props = {
   match: Match
@@ -27,6 +31,8 @@ function TeamName({ label, highlight }: { label: string; highlight: boolean }) {
 }
 
 export default function MatchHero({ match, tournamentPhotoUrl }: Props) {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const isDraft = match.status === 'draft'
   const { date } = parseMatchDate(match)
   const winA = !isDraft && match.teamAScore > match.teamBScore
@@ -49,23 +55,30 @@ export default function MatchHero({ match, tournamentPhotoUrl }: Props) {
           id="match-title"
           className="line-clamp-2 max-w-full text-center text-2xl font-extrabold text-balance first-letter:uppercase sm:line-clamp-none sm:truncate sm:text-2xl"
         >
-          {match.name || formatLongMatchDate(date)}
+          {match.name || formatLongMatchDate(date, dateLocale)}
         </h1>
         <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-self-end sm:justify-end">
           <Badge className="max-sm:hidden">{match.type}</Badge>
-          {match.isFriendly && <Badge>Amistoso</Badge>}
+          {match.isFriendly && <Badge>{t('Amistoso')}</Badge>}
         </div>
       </div>
 
       <div className="mt-3 flex items-center gap-3 text-center sm:gap-6">
-        <TeamName label="Equipo A" highlight={!winB} />
+        <TeamName label={t('Equipo A')} highlight={!winB} />
         <p
           className="shrink-0 rounded-xl bg-white/10 px-4 py-1 text-3xl font-extrabold tabular-nums"
-          aria-label={isDraft ? 'Sin resultado todavía' : `Resultado: ${match.teamAScore} a ${match.teamBScore}`}
+          aria-label={
+            isDraft
+              ? t('Sin resultado todavía')
+              : t('Resultado: {{teamAScore}} a {{teamBScore}}', {
+                  teamAScore: match.teamAScore,
+                  teamBScore: match.teamBScore,
+                })
+          }
         >
           {isDraft ? '0 – 0' : `${match.teamAScore} – ${match.teamBScore}`}
         </p>
-        <TeamName label="Equipo B" highlight={!winA} />
+        <TeamName label={t('Equipo B')} highlight={!winA} />
       </div>
     </section>
   )

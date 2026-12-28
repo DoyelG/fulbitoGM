@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import Button from '@/components/Button'
 import Modal from '@/components/Modal'
 
@@ -25,6 +26,7 @@ export default function TournamentConfirmDialog({
   onCancel,
   onConfirm,
 }: Props) {
+  const { t } = useTranslation()
   const [confirming, setConfirming] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -57,7 +59,7 @@ export default function TournamentConfirmDialog({
         )}
         <div className="mt-5 flex justify-end gap-3">
           <Button type="button" variant="secondary" onClick={handleClose} disabled={confirming}>
-            Cancelar
+            {t('Cancelar')}
           </Button>
           <Button type="button" onClick={handleConfirm} variant="danger" disabled={confirming}>
             {confirming ? confirmingLabel : confirmLabel}

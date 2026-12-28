@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { usePathname } from 'next/navigation'
 import { getMyTournamentPlayerRequest, getPlayers, getTournamentMembers, type AppUser } from '@fulbito/firebase'
 import { hasLinkablePlayers } from '@fulbito/utils'
@@ -31,6 +32,7 @@ export default function LinkPlayerModal() {
 type LinkPlayerModalContentProps = { user: AppUser; tournamentId: string; isLinked: boolean }
 
 function LinkPlayerModalContent({ user, tournamentId, isLinked }: LinkPlayerModalContentProps) {
+  const { t } = useTranslation()
   const storageKey = linkPlayerPromptKey(user.uid, tournamentId)
   const [isOpen, setIsOpen] = useState(false)
   const [step, setStep] = useState<LinkPlayerStep>('question')
@@ -62,7 +64,7 @@ function LinkPlayerModalContent({ user, tournamentId, isLinked }: LinkPlayerModa
     <Modal
       open={isOpen}
       onClose={() => setIsOpen(false)}
-      title={linkPlayerStepTitles[step]}
+      title={t(linkPlayerStepTitles[step])}
       size={step === 'select' ? 'medium' : 'default'}
       hideHeader={step === 'question' || step === 'sent' || step === 'linked' || step === 'revert'}
     >

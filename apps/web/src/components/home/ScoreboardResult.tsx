@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Match, MatchPlayer } from '@fulbito/types'
 import { getMatchMvpName, getTeamScorers } from '@fulbito/utils'
 import { usePlayerStore } from '@/store/usePlayerStore'
@@ -20,17 +21,6 @@ function TeamColumn({ label, isWinner, align }: TeamColumnProps) {
   )
 }
 
-function srResult(a: number, b: number): string {
-  if (a === b) return `Empate ${a} a ${b}`
-  return a > b ? `Ganó Equipo A ${a} a ${b}` : `Ganó Equipo B ${b} a ${a}`
-}
-
-function srScorers(label: string, scorers: MatchPlayer[]): string {
-  if (scorers.length === 0) return ''
-  const list = scorers.map((p) => `${p.name} ${p.goals === 1 ? '1 gol' : `${p.goals} goles`}`).join(', ')
-  return ` Goles de ${label}: ${list}.`
-}
-
 export type ScoreboardResultProps = { match: Match; action?: ReactNode }
 
 export default function ScoreboardResult({ match, action }: ScoreboardResultProps) {
@@ -42,23 +32,42 @@ export default function ScoreboardResult({ match, action }: ScoreboardResultProp
     match.mvpId ? state.players.find((player) => player.id === match.mvpId) : undefined,
   )
   const mvpName = getMatchMvpName(match)
+  const shirtsName = shirtsPlayer?.name ?? ''
+  const { t } = useTranslation()
+  const teamALabel = t('Equipo A')
+  const teamBLabel = t('Equipo B')
+  const goalsText = (goals: number) => t('{{count}} gol', { count: goals })
+  const scorersText = (label: string, scorers: MatchPlayer[]) => {
+    if (scorers.length === 0) return ''
+    const list = scorers.map((p) => `${p.name} ${goalsText(p.goals)}`).join(', ')
+    return t('Goles de {{label}}: {{list}}.', { label, list })
+  }
+  const resultText =
+    a === b
+      ? t('Empate {{a}} a {{b}}', { a, b })
+      : a > b
+        ? t('Ganó {{teamALabel}} {{a}} a {{b}}', { teamALabel, a, b })
+        : t('Ganó {{teamBLabel}} {{b}} a {{a}}', { teamBLabel, b, a })
+  const srSummary = [
+    resultText,
+    scorersText(teamALabel, getTeamScorers(match.teamA)),
+    scorersText(teamBLabel, getTeamScorers(match.teamB)),
+  ]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <div>
-      <p className="sr-only">
-        {srResult(a, b)}
-        {srScorers('Equipo A', getTeamScorers(match.teamA))}
-        {srScorers('Equipo B', getTeamScorers(match.teamB))}
-      </p>
+      <p className="sr-only">{srSummary}</p>
       <div aria-hidden className="mx-auto max-w-2xl">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 sm:gap-x-8">
-          <TeamColumn label="Equipo A" isWinner={a > b} align="right" />
+          <TeamColumn label={teamALabel} isWinner={a > b} align="right" />
           <p className="text-glow-primary text-5xl leading-none font-black tabular-nums sm:text-[3.5rem]">
             {a}
             <span className="mx-2 text-white/35">:</span>
             {b}
           </p>
-          <TeamColumn label="Equipo B" isWinner={b > a} align="left" />
+          <TeamColumn label={teamBLabel} isWinner={b > a} align="left" />
         </div>
       </div>
       <MatchPitch
@@ -75,14 +84,14 @@ export default function ScoreboardResult({ match, action }: ScoreboardResultProp
             <p className={`${BADGE} pl-1`}>
               <PlayerAvatar name={mvpName} photoUrl={mvpPlayer?.photoUrl} onDark />
               <span aria-hidden>⭐</span>
-              <span className="truncate">MVP {mvpName}</span>
+              <span className="truncate">{t('MVP {{mvpName}}', { mvpName })}</span>
             </p>
           )}
           {shirtsPlayer && (
             <p className={`${BADGE} pl-1`}>
               <PlayerAvatar name={shirtsPlayer.name} photoUrl={shirtsPlayer.photoUrl} onDark />
               <span aria-hidden>👕</span>
-              <span className="truncate">Utilero: {shirtsPlayer.name}</span>
+              <span className="truncate">{t('Utilero: {{shirtsName}}', { shirtsName })}</span>
             </p>
           )}
           {action}

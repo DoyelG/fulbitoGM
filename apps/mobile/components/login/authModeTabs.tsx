@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import { tabsStyles } from './sharedStyles'
@@ -9,25 +10,25 @@ type Props = {
   onChange: (mode: AuthMode) => void
 }
 
-const TABS: { mode: AuthMode; label: string }[] = [
-  { mode: 'signin', label: 'Iniciar sesión' },
-  { mode: 'register', label: 'Registrarse' },
-]
+const MODES: AuthMode[] = ['signin', 'register']
 
 export function AuthModeTabs({ mode, onChange }: Props) {
+  const { t } = useTranslation()
+  const labels: Record<AuthMode, string> = { signin: t('Iniciar sesión'), register: t('Registrarse') }
+
   return (
     <View style={tabsStyles.segment}>
-      {TABS.map((tab) => {
-        const isActive = mode === tab.mode
+      {MODES.map((tabMode) => {
+        const isActive = mode === tabMode
         return (
           <Pressable
-            key={tab.mode}
+            key={tabMode}
             style={[tabsStyles.segmentBtn, isActive && tabsStyles.segmentBtnActive]}
-            onPress={() => onChange(tab.mode)}
+            onPress={() => onChange(tabMode)}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
           >
-            <Text style={[tabsStyles.segmentText, isActive && tabsStyles.segmentTextActive]}>{tab.label}</Text>
+            <Text style={[tabsStyles.segmentText, isActive && tabsStyles.segmentTextActive]}>{labels[tabMode]}</Text>
           </Pressable>
         )
       })}
