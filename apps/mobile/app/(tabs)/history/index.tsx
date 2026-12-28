@@ -2,14 +2,7 @@ import type { Match } from '@fulbito/types'
 import { parseMatchDate } from '@fulbito/utils'
 import { useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native'
+import { ActivityIndicator, Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native'
 
 import { DateFilterBar } from '@/components/history/dateFilterBar'
 import { HistoryError } from '@/components/history/historyError'
@@ -26,14 +19,15 @@ import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
 import { useMatchesData } from '@/hooks/use-matches-data'
 import { useVideoClipsData } from '@/hooks/use-video-clips-data'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 export default function HistoryScreen() {
+  const { t } = useTranslation()
   const router = useRouter()
   const canManage = useCanManageTournament()
   const { colors } = useAppTheme()
 
-  const { matches, players, loading, refreshing, error, reload, refresh, deleteMatch } =
-    useMatchesData()
+  const { matches, players, loading, refreshing, error, reload, refresh, deleteMatch } = useMatchesData()
   const { videoClips, addVideoClip, deleteVideoClip } = useVideoClipsData()
 
   const [videoUploadMatch, setVideoUploadMatch] = useState<Match | null>(null)
@@ -51,10 +45,9 @@ export default function HistoryScreen() {
         if (toDate && matchDateOnly > toDate) return false
         if (searchQuery) {
           const normalizedQuery = searchQuery.toLowerCase()
-          const matchesTitle =
-            match.name?.toLowerCase().includes(normalizedQuery) ?? false
-          const matchesPlayerName = [...match.teamA, ...match.teamB].some(
-            (player) => player.name.toLowerCase().includes(normalizedQuery),
+          const matchesTitle = match.name?.toLowerCase().includes(normalizedQuery) ?? false
+          const matchesPlayerName = [...match.teamA, ...match.teamB].some((player) =>
+            player.name.toLowerCase().includes(normalizedQuery),
           )
           if (!matchesTitle && !matchesPlayerName) return false
         }
@@ -63,36 +56,30 @@ export default function HistoryScreen() {
     [matches, fromDate, toDate, searchQuery],
   )
 
-  const { visibleItems: visibleMatches, hasMore, loadMore } = useInfiniteScroll(
-    filteredMatches,
-    { resetKey: `${fromDate}|${toDate}|${searchQuery}` },
-  )
+  const {
+    visibleItems: visibleMatches,
+    hasMore,
+    loadMore,
+  } = useInfiniteScroll(filteredMatches, { resetKey: `${fromDate}|${toDate}|${searchQuery}` })
 
   const confirmDelete = useCallback(
     (match: Match) => {
-      Alert.alert(
-        'Confirmar eliminación',
-        `¿Estás seguro de que querés eliminar este partido?`,
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          {
-            text: 'Eliminar',
-            style: 'destructive',
-            onPress: async () => {
-              try {
-                await deleteMatch(match.id)
-              } catch (e) {
-                Alert.alert(
-                  'No se pudo eliminar',
-                  e instanceof Error ? e.message : 'Revisá la API.',
-                )
-              }
-            },
+      Alert.alert(t('Confirmar eliminación'), t('¿Estás seguro de que querés eliminar este partido?'), [
+        { text: t('Cancelar'), style: 'cancel' },
+        {
+          text: t('Eliminar'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteMatch(match.id)
+            } catch (e) {
+              Alert.alert(t('No se pudo eliminar'), e instanceof Error ? e.message : t('Revisá la API.'))
+            }
           },
-        ],
-      )
+        },
+      ])
     },
-    [deleteMatch],
+    [deleteMatch, t],
   )
 
   if (loading) return <HistoryLoading />
@@ -118,7 +105,7 @@ export default function HistoryScreen() {
               <PlayersSearchBar
                 value={searchQuery}
                 onChange={setSearchQuery}
-                placeholder="Buscar por título o jugador..."
+                placeholder={t('Buscar por título o jugador...')}
               />
               <DateFilterBar
                 fromDate={fromDate}
@@ -133,18 +120,16 @@ export default function HistoryScreen() {
             </View>
           }
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void refresh()}
-              tintColor={colors.primaryText}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={colors.primaryText} />
           }
-          contentContainerStyle={
-            filteredMatches.length === 0 ? styles.emptyList : styles.listContent
-          }
+          contentContainerStyle={filteredMatches.length === 0 ? styles.emptyList : styles.listContent}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <EmptyState icon="clock" title="Sin partidos" description="Todavía no hay partidos registrados." />
+              <EmptyState
+                icon="clock"
+                title={t('Sin partidos')}
+                description={t('Todavía no hay partidos registrados.')}
+              />
             </View>
           }
           renderItem={({ item }) => (

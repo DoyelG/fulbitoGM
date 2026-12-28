@@ -4,11 +4,11 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 import { useActiveTournamentId } from '@/contexts/TournamentContext'
 import { useCanManageTournamentMembers } from '@/hooks/use-can-manage-tournament'
+import { useTranslation } from 'react-i18next'
 
 const POLLING_INTERVAL_IN_MS = 30_000
-const LOAD_ERROR_MESSAGE = 'No se pudieron cargar las solicitudes. Probá de nuevo más tarde.'
 
-type SharedRequests = { tournamentId: string | null; requests: TournamentPlayerRequest[]; error: string | null }
+type SharedRequests = { tournamentId: string | null; requests: TournamentPlayerRequest[]; hasLoadError: boolean }
 
 export type PendingPlayerRequestsState = {
   requests: TournamentPlayerRequest[]
@@ -16,7 +16,7 @@ export type PendingPlayerRequestsState = {
   reload: () => Promise<void>
 }
 
-let sharedRequests: SharedRequests = { tournamentId: null, requests: [], error: null }
+let sharedRequests: SharedRequests = { tournamentId: null, requests: [], hasLoadError: false }
 const listeners = new Set<() => void>()
 const pollers = new Map<string, { subscribers: number; intervalId: ReturnType<typeof setInterval> }>()
 
@@ -33,10 +33,10 @@ function subscribe(listener: () => void) {
 async function loadSharedRequests(tournamentId: string) {
   try {
     const requests = await getPendingTournamentPlayerRequests(tournamentId)
-    setSharedRequests({ tournamentId, requests, error: null })
+    setSharedRequests({ tournamentId, requests, hasLoadError: false })
   } catch {
     const requests = sharedRequests.tournamentId === tournamentId ? sharedRequests.requests : []
-    setSharedRequests({ tournamentId, requests, error: LOAD_ERROR_MESSAGE })
+    setSharedRequests({ tournamentId, requests, hasLoadError: true })
   }
 }
 
@@ -61,6 +61,7 @@ function startPolling(tournamentId: string): () => void {
 }
 
 export function usePendingPlayerRequests(): PendingPlayerRequestsState {
+  const { t } = useTranslation()
   const tournamentId = useActiveTournamentId()
   const canManage = useCanManageTournamentMembers()
   const shared = useSyncExternalStore(subscribe, () => sharedRequests)
@@ -76,5 +77,7 @@ export function usePendingPlayerRequests(): PendingPlayerRequestsState {
   }, [isEnabled, tournamentId])
 
   const isCurrent = isEnabled && shared.tournamentId === tournamentId
-  return { requests: isCurrent ? shared.requests : [], error: isCurrent ? shared.error : null, reload }
+  const loadError =
+    isCurrent && shared.hasLoadError ? t('No se pudieron cargar las solicitudes. Probá de nuevo más tarde.') : null
+  return { requests: isCurrent ? shared.requests : [], error: loadError, reload }
 }

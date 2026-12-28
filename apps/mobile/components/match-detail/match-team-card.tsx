@@ -6,6 +6,8 @@ import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './match-team-card.styles'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 
 export type TeamResult = 'win' | 'loss' | 'draw'
 
@@ -23,26 +25,30 @@ type Props = {
 
 type FooterStat = { icon: string; label: string; value: string }
 
-const RESULT_LABELS: Record<TeamResult, string> = { win: 'Ganó', loss: 'Perdió', draw: 'Empate' }
+function getResultLabels(t: TFunction): Record<TeamResult, string> {
+  return { win: t('Ganó'), loss: t('Perdió'), draw: t('Empate') }
+}
 
-function footerStats({ isDraft, players, totals, winProbability }: Props): FooterStat[] {
+function footerStats(t: TFunction, { isDraft, players, totals, winProbability }: Props): FooterStat[] {
   if (isDraft) {
     return [
-      { icon: '🧠', label: 'Total habilidad', value: String(oneDecimal(totals.skill)) },
-      { icon: '💪', label: 'Total físico', value: String(oneDecimal(totals.physical)) },
-      { icon: '🏆', label: 'Probabilidad de victoria', value: `${winProbability}%` },
+      { icon: '🧠', label: t('Total habilidad'), value: String(oneDecimal(totals.skill)) },
+      { icon: '💪', label: t('Total físico'), value: String(oneDecimal(totals.physical)) },
+      { icon: '🏆', label: t('Probabilidad de victoria'), value: `${winProbability}%` },
     ]
   }
   const goals = players.reduce((sum, player) => sum + player.goals, 0)
   const rated = players.filter((player) => player.performance > 0)
   const average = rated.length ? rated.reduce((sum, player) => sum + player.performance, 0) / rated.length : 0
   return [
-    { icon: '⚽', label: 'Goles', value: String(goals) },
-    { icon: '⭐', label: 'Rendimiento promedio', value: rated.length ? String(oneDecimal(average)) : '—' },
+    { icon: '⚽', label: t('Goles'), value: String(goals) },
+    { icon: '⭐', label: t('Rendimiento promedio'), value: rated.length ? String(oneDecimal(average)) : '—' },
   ]
 }
 
 export function MatchTeamCard(props: Props) {
+  const { t } = useTranslation()
+  const resultLabels = getResultLabels(t)
   const { title, players, isDraft, result, goalkeeperIds, mvpId, tone } = props
   const { colors } = useAppTheme()
   const router = useRouter()
@@ -61,14 +67,14 @@ export function MatchTeamCard(props: Props) {
           {title}
         </Text>
         {result && (
-          <Text style={[styles.result, resultStyle]} accessibilityLabel={`${title}: ${RESULT_LABELS[result]}`}>
-            {RESULT_LABELS[result]}
+          <Text style={[styles.result, resultStyle]} accessibilityLabel={`${title}: ${resultLabels[result]}`}>
+            {resultLabels[result]}
           </Text>
         )}
       </View>
 
       {players.length === 0 ? (
-        <Text style={[styles.empty, { color: colors.muted }]}>Sin jugadores</Text>
+        <Text style={[styles.empty, { color: colors.muted }]}>{t('Sin jugadores')}</Text>
       ) : (
         <View style={styles.list}>
           {players.map((player) => {
@@ -76,9 +82,11 @@ export function MatchTeamCard(props: Props) {
             const isMvp = !isDraft && mvpId === player.id
             const label = [
               player.name,
-              isGoalkeeper ? 'arquero' : null,
+              isGoalkeeper ? t('arquero') : null,
               isMvp ? 'MVP' : null,
-              isDraft ? null : `${player.goals} goles, rendimiento ${player.performance}`,
+              isDraft
+                ? null
+                : `${t('{{count}} gol', { count: player.goals })}, ${t('rendimiento {{performance}}', { performance: player.performance })}`,
             ]
               .filter(Boolean)
               .join(', ')
@@ -93,7 +101,7 @@ export function MatchTeamCard(props: Props) {
                 ]}
                 accessibilityRole="link"
                 accessibilityLabel={label}
-                accessibilityHint="Abre el perfil del jugador"
+                accessibilityHint={t('Abre el perfil del jugador')}
               >
                 <Text
                   style={[styles.name, isDraft ? styles.nameCentered : null, { color: colors.text }]}
@@ -115,7 +123,7 @@ export function MatchTeamCard(props: Props) {
       )}
 
       <View style={[styles.footer, { backgroundColor: colors.neutralFill }]}>
-        {footerStats(props).map((stat) => (
+        {footerStats(t, props).map((stat) => (
           <Text
             key={stat.label}
             style={[styles.footerStat, { color: colors.text }]}

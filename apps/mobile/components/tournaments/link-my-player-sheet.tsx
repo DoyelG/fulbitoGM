@@ -48,7 +48,7 @@ function RequestPlayerSheet({ user, item, onClose }: Props) {
       visible
       title={getLinkPlayerStepTitles(t)[step]}
       hideTitle={step === 'sent' || step === 'linked' || step === 'revert'}
-      closeLabel="Cerrar"
+      closeLabel={t('Cerrar')}
       onConfirm={onClose}
     >
       <LinkPlayerFlow
@@ -65,6 +65,7 @@ function RequestPlayerSheet({ user, item, onClose }: Props) {
 }
 
 function SelfAssignSheet({ item, onClose }: Omit<Props, 'user'>) {
+  const { t } = useTranslation()
   const { assignMyPlayer } = useTournaments()
   const tournamentId = item.tournament.id
   const [players, setPlayers] = useState<Player[] | null>(null)
@@ -90,8 +91,8 @@ function SelfAssignSheet({ item, onClose }: Omit<Props, 'user'>) {
 
   return (
     <AssignPlayerSheet
-      title="Elegir mi jugador"
-      description="Elegí tu jugador en este torneo."
+      title={t('Elegir mi jugador')}
+      description={t('Elegí tu jugador en este torneo.')}
       players={players ?? []}
       currentPlayerId={item.membership.playerId}
       isLoading={players === null}

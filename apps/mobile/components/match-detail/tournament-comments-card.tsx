@@ -5,6 +5,7 @@ import { Image } from 'expo-image'
 import { useMemo } from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { useCommentDeletion } from '@/hooks/use-comment-deletion'
 import { useAppTheme } from '@/hooks/use-theme'
 import type { TournamentCommentsState } from '@/hooks/use-tournament-comments'
@@ -12,6 +13,7 @@ import type { TournamentCommentsState } from '@/hooks/use-tournament-comments'
 import { CommentComposer } from './comment-composer'
 
 import { styles } from './tournament-comments-card.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   state: TournamentCommentsState
@@ -23,12 +25,12 @@ type Props = {
   onSubmit: (text: string) => Promise<void>
 }
 
-const timeFormatter = new Intl.DateTimeFormat('es-AR', {
+const COMMENT_TIME_FORMAT: Intl.DateTimeFormatOptions = {
   day: 'numeric',
   month: 'short',
   hour: '2-digit',
   minute: '2-digit',
-})
+}
 
 function CommentAvatar({ name, photoUrl }: { name: string; photoUrl?: string }) {
   const { colors } = useAppTheme()
@@ -55,8 +57,10 @@ export function CommentRow({
   canDelete: boolean
   onDelete: () => void
 }) {
+  const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const { colors, isDark } = useAppTheme()
-  const author = comment.authorName || 'Miembro'
+  const author = comment.authorName || t('Miembro')
   return (
     <View style={styles.comment}>
       <CommentAvatar name={author} photoUrl={photoUrl} />
@@ -68,19 +72,21 @@ export function CommentRow({
               <Text
                 style={[styles.author, { color: colors.text }]}
                 numberOfLines={1}
-                accessibilityLabel={isUnread ? `${author}, sin leer` : undefined}
+                accessibilityLabel={isUnread ? t('{{author}}, sin leer', { author }) : undefined}
               >
                 {author}
               </Text>
             </View>
-            <Text style={[styles.time, { color: colors.muted }]}>{timeFormatter.format(comment.createdAt)}</Text>
+            <Text style={[styles.time, { color: colors.muted }]}>
+              {comment.createdAt.toLocaleString(dateLocale, COMMENT_TIME_FORMAT)}
+            </Text>
           </View>
           {canDelete && (
             <Pressable
               onPress={onDelete}
               style={styles.deleteBtn}
               accessibilityRole="button"
-              accessibilityLabel={`Borrar comentario de ${author}`}
+              accessibilityLabel={t('Borrar comentario de {{author}}', { author })}
             >
               <MaterialIcons name="delete-outline" size={20} color={isDark ? colors.dangerIcon : colors.danger} />
             </Pressable>
@@ -123,6 +129,7 @@ export function TournamentCommentsList({
   unreadSince,
   currentUid,
 }: ListProps) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { error, confirmDelete } = useCommentDeletion(state.removeComment)
   const mentionHandles = useMemo(
@@ -134,17 +141,19 @@ export function TournamentCommentsList({
     <View style={styles.list} accessibilityLiveRegion="polite">
       {error && <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>}
       {state.status === 'loading' && (
-        <ActivityIndicator color={colors.primaryText} accessibilityLabel="Cargando comentarios" />
+        <ActivityIndicator color={colors.primaryText} accessibilityLabel={t('Cargando comentarios')} />
       )}
       {state.status === 'error' && (
         <Pressable onPress={state.reload} accessibilityRole="button" style={styles.retry}>
           <Text style={[styles.empty, { color: colors.muted }]}>
-            No se pudieron cargar los comentarios. Tocá para reintentar.
+            {t('No se pudieron cargar los comentarios. Tocá para reintentar.')}
           </Text>
         </Pressable>
       )}
       {state.status === 'loaded' && state.comments.length === 0 && (
-        <Text style={[styles.empty, { color: colors.muted }]}>Todavía no hay comentarios. ¡Escribí el primero!</Text>
+        <Text style={[styles.empty, { color: colors.muted }]}>
+          {t('Todavía no hay comentarios. ¡Escribí el primero!')}
+        </Text>
       )}
       {state.comments.map((comment) => (
         <CommentRow
@@ -163,12 +172,12 @@ export function TournamentCommentsList({
           disabled={state.loadingMore}
           style={[styles.moreBtn, { backgroundColor: colors.primarySoft }]}
           accessibilityRole="button"
-          accessibilityLabel="Ver más comentarios"
+          accessibilityLabel={t('Ver más comentarios')}
         >
           {state.loadingMore ? (
             <ActivityIndicator color={colors.primaryText} />
           ) : (
-            <Text style={[styles.moreText, { color: colors.primaryText }]}>Ver más</Text>
+            <Text style={[styles.moreText, { color: colors.primaryText }]}>{t('Ver más')}</Text>
           )}
         </Pressable>
       )}

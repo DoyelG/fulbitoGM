@@ -11,6 +11,8 @@ import {
 
 import { useActiveTournamentId } from '@/contexts/TournamentContext'
 import { useTournamentResource } from '@/hooks/use-tournament-resource'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 
 export type MatchesDataState = {
   matches: Match[]
@@ -35,51 +37,52 @@ async function fetchMatchesData(tournamentId: string): Promise<MatchesData> {
   return { matches, players }
 }
 
-function requireTournament(tournamentId: string | null): string {
-  if (!tournamentId) throw new Error('No hay un torneo activo')
+function requireTournament(t: TFunction, tournamentId: string | null): string {
+  if (!tournamentId) throw new Error(t('No hay un torneo activo'))
   return tournamentId
 }
 
 export function useMatchesData(): MatchesDataState {
+  const { t } = useTranslation()
   const tournamentId = useActiveTournamentId()
   const { data, loading, refreshing, error, reload, refresh } = useTournamentResource(
     tournamentId,
     fetchMatchesData,
     EMPTY_MATCHES_DATA,
-    'Error al cargar datos',
+    t('Error al cargar datos'),
   )
 
   const handleDeleteMatch = useCallback(
     async (id: string) => {
-      await deleteMatch(requireTournament(tournamentId), id)
+      await deleteMatch(requireTournament(t, tournamentId), id)
       await reload()
     },
-    [tournamentId, reload],
+    [tournamentId, reload, t],
   )
 
   const handleAddMatch = useCallback(
     async (m: MatchInput) => {
-      const matchId = await createMatch(requireTournament(tournamentId), m)
+      const matchId = await createMatch(requireTournament(t, tournamentId), m)
       await reload()
       return matchId
     },
-    [tournamentId, reload],
+    [tournamentId, reload, t],
   )
 
   const handleUpdateMatch = useCallback(
     async (id: string, m: MatchInput) => {
-      await updateMatch(requireTournament(tournamentId), id, m)
+      await updateMatch(requireTournament(t, tournamentId), id, m)
       await reload()
     },
-    [tournamentId, reload],
+    [tournamentId, reload, t],
   )
 
   const handleUpdateMatchPositions = useCallback(
     async (id: string, positions: Record<string, PitchPosition>) => {
-      await updateMatchPlayerPositions(requireTournament(tournamentId), id, positions)
+      await updateMatchPlayerPositions(requireTournament(t, tournamentId), id, positions)
       await reload()
     },
-    [tournamentId, reload],
+    [tournamentId, reload, t],
   )
 
   return {

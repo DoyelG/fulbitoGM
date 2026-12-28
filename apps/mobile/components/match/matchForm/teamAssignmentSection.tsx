@@ -9,6 +9,7 @@ import { BottomSheet } from './bottomSheet'
 import { FormLabel } from './formLabel'
 import type { TeamStats } from './helpers'
 import type { RecordingPlayer, TeamSide } from './types'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   playersPerTeam: number
@@ -35,11 +36,12 @@ export function TeamAssignmentSection({
   onConfirmTeam,
   onRemoveFromTeam,
 }: Props) {
+  const { t } = useTranslation()
   const [selectingTeam, setSelectingTeam] = useState<TeamSide | null>(null)
 
   return (
     <>
-      <FormLabel text={`Equipos (${playersPerTeam} por equipo)`} />
+      <FormLabel text={t('Equipos ({{playersPerTeam}} por equipo)', { playersPerTeam })} />
       <View style={styles.row}>
         <TeamColumn
           side="a"
@@ -101,10 +103,11 @@ function TeamColumn({
   onAdd: () => void
   onRemove: (id: string) => void
 }) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const addColor = colors.primaryText
   const bg = side === 'a' ? colors.primarySubtle : colors.secondarySubtle
-  const label = side === 'a' ? 'Equipo A' : 'Equipo B'
+  const label = side === 'a' ? t('Equipo A') : t('Equipo B')
 
   return (
     <View style={[styles.col, { backgroundColor: bg, borderRadius: radii.sm }]}>
@@ -123,11 +126,8 @@ function TeamColumn({
           </TouchableOpacity>
         </View>
       ))}
-      <TouchableOpacity
-        onPress={onAdd}
-        style={[styles.addBtn, { borderColor: addColor, borderRadius: radii.sm }]}
-      >
-        <Text style={[styles.addText, { color: addColor }]}>+ Agregar</Text>
+      <TouchableOpacity onPress={onAdd} style={[styles.addBtn, { borderColor: addColor, borderRadius: radii.sm }]}>
+        <Text style={[styles.addText, { color: addColor }]}>{t('+ Agregar')}</Text>
       </TouchableOpacity>
       {team.length > 0 && (
         <View style={[styles.statBox, { borderTopColor: colors.border }]}>
@@ -159,6 +159,7 @@ function TeamPickerModal({
   onClose: () => void
   onConfirm: (players: RecordingPlayer[]) => void
 }) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState<Set<string>>(new Set(currentTeam.map((p) => p.id)))
 
   const otherIds = new Set(otherTeam.map((p) => p.id))
@@ -174,16 +175,15 @@ function TeamPickerModal({
   return (
     <BottomSheet
       visible
-      title={`Equipo ${side === 'a' ? 'A' : 'B'} (${draft.size}/${playersPerTeam})`}
+      title={t('Equipo {{team}} ({{selectedCount}}/{{playersPerTeam}})', {
+        team: side === 'a' ? 'A' : 'B',
+        selectedCount: draft.size,
+        playersPerTeam,
+      })}
       onConfirm={confirm}
       onDismiss={onClose}
     >
-      <PlayerSelector
-        players={available}
-        selectedIds={draft}
-        onChange={setDraft}
-        maxSelectedCount={playersPerTeam}
-      />
+      <PlayerSelector players={available} selectedIds={draft} onChange={setDraft} maxSelectedCount={playersPerTeam} />
     </BottomSheet>
   )
 }

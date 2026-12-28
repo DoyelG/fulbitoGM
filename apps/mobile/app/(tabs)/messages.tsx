@@ -19,10 +19,12 @@ import { useAppTheme } from '@/hooks/use-theme'
 import { useTournamentComments } from '@/hooks/use-tournament-comments'
 import { useTournamentMembers } from '@/hooks/use-tournament-members'
 import { useTournamentResource } from '@/hooks/use-tournament-resource'
+import { useTranslation } from 'react-i18next'
 
 const NO_PLAYERS: Player[] = []
 
 export default function MessagesScreen() {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { user } = useFirebaseAuth()
   const { myTournaments: allTournaments, activeTournament: currentTournament } = useTournaments()
@@ -48,7 +50,12 @@ export default function MessagesScreen() {
 
   const comments = useTournamentComments(tournamentId)
   const members = useTournamentMembers(tournamentId)
-  const { data: players } = useTournamentResource(tournamentId, getPlayers, NO_PLAYERS, 'Error al cargar los jugadores')
+  const { data: players } = useTournamentResource(
+    tournamentId,
+    getPlayers,
+    NO_PLAYERS,
+    t('Error al cargar los jugadores'),
+  )
   const unreadSince = useCommentsUnreadSince(selected, comments.status === 'loaded')
 
   const photoByUid = useMemo(() => {
@@ -68,9 +75,9 @@ export default function MessagesScreen() {
         <View style={styles.empty}>
           <EmptyState
             icon="message-circle"
-            title="Sin mensajes"
-            description="Cuando te sumes a un torneo vas a ver sus mensajes acá."
-            action={{ label: 'Ver torneos', href: '/tournaments' }}
+            title={t('Sin mensajes')}
+            description={t('Cuando te sumes a un torneo vas a ver sus mensajes acá.')}
+            action={{ label: t('Ver torneos'), href: '/tournaments' }}
           />
         </View>
       </SafeAreaView>
@@ -95,7 +102,7 @@ export default function MessagesScreen() {
         >
           <View style={styles.header}>
             <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-              Mensajes
+              {t('Mensajes')}
             </Text>
             <TournamentPicker
               tournaments={myTournaments}

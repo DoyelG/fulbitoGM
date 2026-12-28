@@ -7,6 +7,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { BottomSheet } from './bottomSheet'
 import { FormLabel } from './formLabel'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   players: Player[]
@@ -17,6 +18,7 @@ type Props = {
 }
 
 export function PoolSection({ players, poolPlayers, poolIds, maxSize, onConfirm }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [open, setOpen] = useState(false)
   const [draftIds, setDraftIds] = useState<Set<string>>(new Set())
@@ -33,7 +35,7 @@ export function PoolSection({ players, poolPlayers, poolIds, maxSize, onConfirm 
 
   return (
     <>
-      <FormLabel text={`Jugadores (${poolIds.size})`} />
+      <FormLabel text={t('Jugadores ({{poolIdsSize}})', { poolIdsSize: poolIds.size })} />
       <TouchableOpacity
         onPress={openModal}
         style={[
@@ -42,9 +44,7 @@ export function PoolSection({ players, poolPlayers, poolIds, maxSize, onConfirm 
         ]}
       >
         {poolIds.size === 0 ? (
-          <Text style={[styles.placeholder, { color: colors.muted }]}>
-            Tocá para seleccionar jugadores...
-          </Text>
+          <Text style={[styles.placeholder, { color: colors.muted }]}>{t('Tocá para seleccionar jugadores...')}</Text>
         ) : (
           <View style={styles.chipsWrap}>
             {poolPlayers.map((player) => (
@@ -61,7 +61,7 @@ export function PoolSection({ players, poolPlayers, poolIds, maxSize, onConfirm 
 
       <BottomSheet
         visible={open}
-        title={`Jugadores (${draftIds.size}/${maxSize})`}
+        title={t('Jugadores ({{draftIdsSize}}/{{maxSize}})', { draftIdsSize: draftIds.size, maxSize })}
         onConfirm={confirm}
         onDismiss={() => setOpen(false)}
       >

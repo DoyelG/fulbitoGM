@@ -14,6 +14,7 @@ import {
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { sheetStyles } from './sharedStyles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   visible: boolean
@@ -29,13 +30,14 @@ type Props = {
 export function BottomSheet({
   visible,
   title,
-  closeLabel = 'Listo',
+  closeLabel,
   onConfirm,
   onDismiss,
   children,
   containerStyle,
   hideTitle = false,
 }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
 
   if (!visible) return null
@@ -48,7 +50,7 @@ export function BottomSheet({
           <View style={[sheetStyles.header, hideTitle && sheetStyles.headerEnd]}>
             {!hideTitle && <Text style={[sheetStyles.title, { color: colors.text }]}>{title}</Text>}
             <TouchableOpacity onPress={onConfirm}>
-              <Text style={[sheetStyles.close, { color: colors.primaryText }]}>{closeLabel}</Text>
+              <Text style={[sheetStyles.close, { color: colors.primaryText }]}>{closeLabel ?? t('Listo')}</Text>
             </TouchableOpacity>
           </View>
           {children}

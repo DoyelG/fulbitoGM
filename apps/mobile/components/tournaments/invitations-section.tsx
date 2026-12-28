@@ -8,6 +8,7 @@ import { ProfileButton } from '@/components/profile/profile-button'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './invitations-section.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   invitations: Invitation[]
@@ -16,6 +17,7 @@ type Props = {
 }
 
 export function InvitationsSection({ invitations, playerNameById, onRevoke }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [revokingId, setRevokingId] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -28,7 +30,7 @@ export function InvitationsSection({ invitations, playerNameById, onRevoke }: Pr
     try {
       await onRevoke(invitationId)
     } catch {
-      setErrorMessage('No se pudo revocar la invitación. Intentá de nuevo.')
+      setErrorMessage(t('No se pudo revocar la invitación. Intentá de nuevo.'))
     } finally {
       setRevokingId(null)
     }
@@ -39,7 +41,7 @@ export function InvitationsSection({ invitations, playerNameById, onRevoke }: Pr
       <View style={styles.titleRow}>
         <Feather name="mail" size={16} color={colors.primaryText} accessible={false} />
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-          Invitaciones pendientes
+          {t('Invitaciones pendientes')}
         </Text>
       </View>
       {invitations.map((invitation) => {
@@ -54,12 +56,12 @@ export function InvitationsSection({ invitations, playerNameById, onRevoke }: Pr
                 {invitation.email}
               </Text>
               <Text style={[styles.detail, { color: colors.muted }]} numberOfLines={1}>
-                {TOURNAMENT_ROLE_LABELS[invitation.role]}
+                {t(TOURNAMENT_ROLE_LABELS[invitation.role])}
                 {playerName ? ` · ${playerName}` : ''}
               </Text>
             </View>
             <ProfileButton
-              label={revokingId === invitation.id ? 'Revocando...' : 'Revocar'}
+              label={revokingId === invitation.id ? t('Revocando...') : t('Revocar')}
               variant="dangerousSecondary"
               onPress={() => void handleRevoke(invitation.id)}
               disabled={revokingId !== null}

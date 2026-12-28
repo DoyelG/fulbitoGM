@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert } from 'react-native'
 
 import type { PlayerEditFormValues } from '@/components/players/edit/player-edit-form'
+import { useTranslation } from 'react-i18next'
 
 const DEFAULT_VALUES: PlayerEditFormValues = {
   name: '',
@@ -29,6 +30,7 @@ function toValues(player: Player): PlayerEditFormValues {
 }
 
 export function usePlayerEdit(player: Player | null, reload: () => Promise<void>) {
+  const { t } = useTranslation()
   const [values, setValues] = useState<PlayerEditFormValues>(DEFAULT_VALUES)
   const [saving, setSaving] = useState(false)
 
@@ -58,12 +60,12 @@ export function usePlayerEdit(player: Player | null, reload: () => Promise<void>
       await reload()
       return true
     } catch (e) {
-      Alert.alert('Error', e instanceof Error ? e.message : 'No se pudo actualizar el jugador.')
+      Alert.alert(t('Error'), e instanceof Error ? e.message : t('No se pudo actualizar el jugador.'))
       return false
     } finally {
       setSaving(false)
     }
-  }, [player, values, reload])
+  }, [player, values, reload, t])
 
   return { values, setValues, saving, save }
 }

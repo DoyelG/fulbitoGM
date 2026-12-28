@@ -9,8 +9,9 @@ import { formStyles } from '@/components/profile/profile-form.styles'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { OptionList } from './option-list'
-import { roleOptions } from './role-options'
+import { getRoleOptions } from './role-options'
 import { sheetFormStyles } from './sheet-form.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   member: TournamentMember
@@ -19,6 +20,7 @@ type Props = {
 }
 
 export function ChangeRoleSheet({ member, onSubmit, onClose }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [role, setRole] = useState<InvitationRole>(member.role === 'ADMIN' ? 'ADMIN' : 'MEMBER')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -32,29 +34,29 @@ export function ChangeRoleSheet({ member, onSubmit, onClose }: Props) {
     } catch (submitError) {
       setError(
         submitError instanceof TournamentMemberError
-          ? submitError.message
-          : 'No se pudo cambiar el rol. Intentá de nuevo.',
+          ? t(submitError.message)
+          : t('No se pudo cambiar el rol. Intentá de nuevo.'),
       )
       setIsSubmitting(false)
     }
   }
 
   return (
-    <BottomSheet visible title="Cambiar rol" closeLabel="Cerrar" onConfirm={onClose}>
+    <BottomSheet visible title={t('Cambiar rol')} closeLabel={t('Cerrar')} onConfirm={onClose}>
       <ScrollView style={sheetFormStyles.scroll} contentContainerStyle={sheetFormStyles.content}>
         <Text style={[sheetFormStyles.text, { color: colors.text }]}>
           Elegí el rol de <Text style={sheetFormStyles.strong}>{member.email}</Text> en este torneo.
         </Text>
-        <OptionList options={roleOptions} value={role} onChange={setRole} label="Rol" />
+        <OptionList options={getRoleOptions(t)} value={role} onChange={setRole} label={t('Rol')} />
         {error && (
           <Text style={[formStyles.error, { color: colors.danger }]} accessibilityLiveRegion="polite">
             {error}
           </Text>
         )}
         <View style={sheetFormStyles.actions}>
-          <ProfileButton label="Cancelar" variant="secondary" onPress={onClose} disabled={isSubmitting} />
+          <ProfileButton label={t('Cancelar')} variant="secondary" onPress={onClose} disabled={isSubmitting} />
           <ProfileButton
-            label={isSubmitting ? 'Guardando...' : 'Guardar'}
+            label={isSubmitting ? t('Guardando...') : t('Guardar')}
             onPress={() => void handleSubmit()}
             disabled={isSubmitting || role === member.role}
           />

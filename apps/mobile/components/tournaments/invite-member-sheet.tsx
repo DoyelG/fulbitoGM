@@ -8,9 +8,10 @@ import { ProfileButton } from '@/components/profile/profile-button'
 import { formStyles } from '@/components/profile/profile-form.styles'
 import { useAppTheme } from '@/hooks/use-theme'
 
-import { roleOptions } from './role-options'
+import { getRoleOptions } from './role-options'
 import { OptionList, type Option } from './option-list'
 import { sheetFormStyles } from './sheet-form.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   availablePlayers: Player[]
@@ -19,6 +20,7 @@ type Props = {
 }
 
 export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<InvitationRole>('MEMBER')
@@ -26,7 +28,7 @@ export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const playerOptions: Option<string | null>[] = [
-    { value: null, label: 'Sin jugador' },
+    { value: null, label: t('Sin jugador') },
     ...availablePlayers.map((player) => ({ value: player.id, label: player.name })),
   ]
 
@@ -38,15 +40,15 @@ export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props
     } catch (submitError) {
       setError(
         submitError instanceof InvitationError
-          ? submitError.message
-          : 'No se pudo enviar la invitación. Intentá de nuevo.',
+          ? t(submitError.message)
+          : t('No se pudo enviar la invitación. Intentá de nuevo.'),
       )
       setIsSubmitting(false)
     }
   }
 
   return (
-    <BottomSheet visible title="Agregar miembro" closeLabel="Cerrar" onConfirm={onClose}>
+    <BottomSheet visible title={t('Agregar miembro')} closeLabel={t('Cerrar')} onConfirm={onClose}>
       <ScrollView
         style={sheetFormStyles.scroll}
         contentContainerStyle={sheetFormStyles.content}
@@ -61,7 +63,7 @@ export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props
             autoCorrect={false}
             autoComplete="off"
             keyboardType="email-address"
-            placeholder="nombre@ejemplo.com"
+            placeholder={t('nombre@ejemplo.com')}
             placeholderTextColor={colors.muted}
             accessibilityLabel="Email"
             style={[
@@ -71,14 +73,20 @@ export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props
           />
         </View>
         <View>
-          <Text style={[formStyles.label, { color: colors.muted }]}>Rol</Text>
-          <OptionList options={roleOptions} value={role} onChange={setRole} label="Rol" />
+          <Text style={[formStyles.label, { color: colors.muted }]}>{t('Rol')}</Text>
+          <OptionList options={getRoleOptions(t)} value={role} onChange={setRole} label={t('Rol')} />
         </View>
         <View>
-          <Text style={[formStyles.label, { color: colors.muted }]}>Jugador (opcional)</Text>
-          <OptionList options={playerOptions} value={playerId} onChange={setPlayerId} label="Jugador" maxHeight={200} />
+          <Text style={[formStyles.label, { color: colors.muted }]}>{t('Jugador (opcional)')}</Text>
+          <OptionList
+            options={playerOptions}
+            value={playerId}
+            onChange={setPlayerId}
+            label={t('Jugador')}
+            maxHeight={200}
+          />
           <Text style={[sheetFormStyles.hint, { color: colors.muted }]}>
-            Si no le asignás uno, va a poder pedirlo cuando entre al torneo.
+            {t('Si no le asignás uno, va a poder pedirlo cuando entre al torneo.')}
           </Text>
         </View>
         {error && (
@@ -87,9 +95,9 @@ export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props
           </Text>
         )}
         <View style={sheetFormStyles.actions}>
-          <ProfileButton label="Cancelar" variant="secondary" onPress={onClose} disabled={isSubmitting} />
+          <ProfileButton label={t('Cancelar')} variant="secondary" onPress={onClose} disabled={isSubmitting} />
           <ProfileButton
-            label={isSubmitting ? 'Enviando...' : 'Invitar'}
+            label={isSubmitting ? t('Enviando...') : t('Invitar')}
             onPress={() => void handleSubmit()}
             disabled={isSubmitting || !email.trim()}
           />

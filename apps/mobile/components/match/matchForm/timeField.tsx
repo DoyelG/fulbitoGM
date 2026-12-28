@@ -9,6 +9,7 @@ import { BottomSheet } from './bottomSheet'
 import { FormLabel } from './formLabel'
 import { styles } from './timeField.styles'
 import { fieldStyles, sheetStyles } from './sharedStyles'
+import { useTranslation } from 'react-i18next'
 
 const OPTIONS: (number | null)[] = [null, ...MATCH_HOUR_OPTIONS]
 
@@ -18,29 +19,30 @@ type Props = {
 }
 
 export function TimeField({ value, onChange }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const [open, setOpen] = useState(false)
 
   return (
     <>
-      <FormLabel text="Hora" />
+      <FormLabel text={t('Hora')} />
       <TouchableOpacity
         style={[fieldStyles.inputBtn, styles.input, { borderColor: colors.border, borderRadius: radii.sm }]}
         onPress={() => setOpen(true)}
         accessibilityRole="button"
-        accessibilityLabel="Hora del partido"
-        accessibilityHint="Abre el selector de hora"
+        accessibilityLabel={t('Hora del partido')}
+        accessibilityHint={t('Abre el selector de hora')}
       >
         <View style={styles.valueRow}>
           <Text style={[fieldStyles.inputBtnText, { color: value === null ? colors.muted : colors.text }]}>
-            {value === null ? 'Sin hora' : formatMatchClock(value)}
+            {value === null ? t('Sin hora') : formatMatchClock(value)}
           </Text>
           <Feather name="chevron-down" size={20} color={colors.text} />
         </View>
       </TouchableOpacity>
       <BottomSheet
         visible={open}
-        title="Seleccionar hora"
+        title={t('Seleccionar hora')}
         onConfirm={() => setOpen(false)}
         onDismiss={() => setOpen(false)}
         containerStyle={styles.sheet}
@@ -59,7 +61,7 @@ export function TimeField({ value, onChange }: Props) {
                 }}
                 accessibilityRole="button"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={item === null ? 'Sin hora' : formatMatchClock(item)}
+                accessibilityLabel={item === null ? t('Sin hora') : formatMatchClock(item)}
               >
                 <Text
                   style={[
@@ -67,7 +69,7 @@ export function TimeField({ value, onChange }: Props) {
                     { color: active ? colors.primaryText : colors.text, fontWeight: active ? '700' : '400' },
                   ]}
                 >
-                  {item === null ? 'Sin hora' : formatMatchClock(item)}
+                  {item === null ? t('Sin hora') : formatMatchClock(item)}
                 </Text>
                 {active ? <Feather name="check" size={18} color={colors.primaryText} /> : null}
               </TouchableOpacity>

@@ -22,6 +22,7 @@ import { useUnreadComments } from '@/contexts/UnreadCommentsContext'
 import { useLinkedPlayerNames } from '@/hooks/use-linked-player-names'
 import { useMyMatchEntries } from '@/hooks/use-my-match-entries'
 import { useAppTheme } from '@/hooks/use-theme'
+import { useTranslation } from 'react-i18next'
 
 function useNextMatches(myTournaments: MyTournament[], reloadKey: number): Map<string, NextMatchSummary> {
   const [nextMatches, setNextMatches] = useState<Map<string, NextMatchSummary>>(new Map())
@@ -49,6 +50,7 @@ function useNextMatches(myTournaments: MyTournament[], reloadKey: number): Map<s
 }
 
 export default function TournamentsScreen() {
+  const { t } = useTranslation()
   const router = useRouter()
   const { colors } = useAppTheme()
   const { user } = useFirebaseAuth()
@@ -115,7 +117,7 @@ export default function TournamentsScreen() {
     const { photoSaved } = await createTournament(input)
     setIsCreating(false)
     if (!photoSaved) {
-      Alert.alert('Torneo creado', 'No se pudo subir la imagen. Podés agregarla editando el torneo.')
+      Alert.alert(t('Torneo creado'), t('No se pudo subir la imagen. Podés agregarla editando el torneo.'))
     }
   }
 
@@ -132,13 +134,18 @@ export default function TournamentsScreen() {
 
   const confirmAction = (title: string, message: string, confirmLabel: string, action: () => Promise<void>) => {
     Alert.alert(title, message, [
-      { text: 'Cancelar', style: 'cancel' },
+      { text: t('Cancelar'), style: 'cancel' },
       {
         text: confirmLabel,
         style: 'destructive',
         onPress: () => {
           action().catch(() =>
-            Alert.alert('Error', `No se pudo ${confirmLabel.toLowerCase()} el torneo. Intentá de nuevo.`),
+            Alert.alert(
+              t('Error'),
+              t('No se pudo {{confirmLabel}} el torneo. Intentá de nuevo.', {
+                confirmLabel: confirmLabel.toLowerCase(),
+              }),
+            ),
           )
         },
       },
@@ -147,17 +154,22 @@ export default function TournamentsScreen() {
 
   const handleDelete = (item: MyTournament) =>
     confirmAction(
-      'Eliminar torneo',
-      `¿Seguro que querés eliminar ${item.tournament.name}? Nadie va a poder verlo ni editarlo, incluido vos.`,
-      'Eliminar',
+      t('Eliminar torneo'),
+      t('¿Seguro que querés eliminar {{itemTournamentName}}? Nadie va a poder verlo ni editarlo, incluido vos.', {
+        itemTournamentName: item.tournament.name,
+      }),
+      t('Eliminar'),
       () => deleteTournament(item.tournament.id),
     )
 
   const handleLeave = (item: MyTournament) =>
     confirmAction(
-      'Abandonar torneo',
-      `¿Seguro que querés abandonar ${item.tournament.name}? Vas a dejar de verlo y para volver te tienen que invitar de nuevo.`,
-      'Abandonar',
+      t('Abandonar torneo'),
+      t(
+        '¿Seguro que querés abandonar {{itemTournamentName}}? Vas a dejar de verlo y para volver te tienen que invitar de nuevo.',
+        { itemTournamentName: item.tournament.name },
+      ),
+      t('Abandonar'),
       () => leaveTournament(item.tournament.id),
     )
 
@@ -172,14 +184,14 @@ export default function TournamentsScreen() {
             <>
               <View style={styles.createRow}>
                 <Text accessibilityRole="header" style={[styles.title, { color: colors.text }]}>
-                  MIS TORNEOS
+                  {t('MIS TORNEOS')}
                 </Text>
-                <ProfileButton label="Crear torneo" onPress={() => setIsCreating(true)} />
+                <ProfileButton label={t('Crear torneo')} onPress={() => setIsCreating(true)} />
               </View>
 
               {status === 'loaded' && !hasPersonalTournament && (
                 <ProfileButton
-                  label="Crear mi historia personal"
+                  label={t('Crear mi historia personal')}
                   variant="secondary"
                   onPress={() => setIsCreatingPersonal(true)}
                 />
@@ -190,24 +202,28 @@ export default function TournamentsScreen() {
               {status === 'loading' && (
                 <ActivityIndicator
                   color={colors.primaryText}
-                  accessibilityLabel="Cargando torneos"
+                  accessibilityLabel={t('Cargando torneos')}
                   style={styles.loading}
                 />
               )}
 
               {status === 'error' && (
                 <View style={[styles.errorCard, { backgroundColor: colors.dangerBg }]} accessibilityLiveRegion="polite">
-                  <Text style={[styles.errorText, { color: colors.danger }]}>No se pudieron cargar tus torneos.</Text>
-                  <ProfileButton label="Reintentar" variant="secondary" onPress={() => void reload()} />
+                  <Text style={[styles.errorText, { color: colors.danger }]}>
+                    {t('No se pudieron cargar tus torneos.')}
+                  </Text>
+                  <ProfileButton label={t('Reintentar')} variant="secondary" onPress={() => void reload()} />
                 </View>
               )}
 
               {status === 'loaded' && myTournaments.length === 0 && (
                 <EmptyState
                   icon="award"
-                  title="Todavía no tenés torneos"
-                  description="Creá un torneo para organizar a tus jugadores, partidos y estadísticas, o esperá a que te inviten a uno."
-                  action={{ label: 'Crear torneo', onPress: () => setIsCreating(true) }}
+                  title={t('Todavía no tenés torneos')}
+                  description={t(
+                    'Creá un torneo para organizar a tus jugadores, partidos y estadísticas, o esperá a que te inviten a uno.',
+                  )}
+                  action={{ label: t('Crear torneo'), onPress: () => setIsCreating(true) }}
                 />
               )}
 
@@ -240,9 +256,9 @@ export default function TournamentsScreen() {
 
       {isCreating && (
         <TournamentFormSheet
-          title="Crear torneo"
-          submitLabel="Crear torneo"
-          errorMessage="No se pudo crear el torneo. Intentá de nuevo."
+          title={t('Crear torneo')}
+          submitLabel={t('Crear torneo')}
+          errorMessage={t('No se pudo crear el torneo. Intentá de nuevo.')}
           onSubmit={handleCreate}
           onClose={() => setIsCreating(false)}
         />
@@ -253,11 +269,11 @@ export default function TournamentsScreen() {
       {editing && (
         <TournamentFormSheet
           key={editing.tournament.id}
-          title="Editar torneo"
+          title={t('Editar torneo')}
           initial={{ name: editing.tournament.name, description: editing.tournament.description }}
           initialPhotoUrl={editing.tournament.photoUrl}
-          submitLabel="Guardar cambios"
-          errorMessage="No se pudo guardar el torneo. Intentá de nuevo."
+          submitLabel={t('Guardar cambios')}
+          errorMessage={t('No se pudo guardar el torneo. Intentá de nuevo.')}
           onSubmit={handleEdit}
           onClose={() => setEditing(null)}
         />

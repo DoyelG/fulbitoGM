@@ -5,6 +5,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { FormLabel } from './formLabel'
 import { ContrastColors } from '@/constants/theme'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   poolPlayers: Player[]
@@ -14,14 +15,15 @@ type Props = {
 }
 
 export function GoalkeeperSection({ poolPlayers, goalkeeperIds, maxSize, onToggle }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
 
   return (
     <>
-      <FormLabel text={`Arqueros (${goalkeeperIds.size}/${maxSize})`} />
+      <FormLabel text={t('Arqueros ({{selectedCount}}/{{maxSize}})', { selectedCount: goalkeeperIds.size, maxSize })} />
       {poolPlayers.length === 0 ? (
         <Text style={[styles.hint, { color: colors.muted }]}>
-          Seleccioná jugadores arriba para elegir arqueros.
+          {t('Seleccioná jugadores arriba para elegir arqueros.')}
         </Text>
       ) : (
         <View style={styles.chipsWrap}>
@@ -36,7 +38,9 @@ export function GoalkeeperSection({ poolPlayers, goalkeeperIds, maxSize, onToggl
                 accessibilityRole="button"
                 accessibilityState={{ selected: active, disabled }}
                 accessibilityLabel={
-                  active ? `Quitar a ${p.name} como arquero` : `Marcar a ${p.name} como arquero`
+                  active
+                    ? t('Quitar a {{playerName}} como arquero', { playerName: p.name })
+                    : t('Marcar a {{playerName}} como arquero', { playerName: p.name })
                 }
                 style={[
                   styles.chip,

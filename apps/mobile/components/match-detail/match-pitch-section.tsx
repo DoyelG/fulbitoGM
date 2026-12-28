@@ -11,6 +11,7 @@ import { PitchCard } from '@/components/pitch/pitch-card'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './match-pitch-section.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   match: Match
@@ -27,10 +28,11 @@ type LeaveAction = Parameters<NonNullable<Parameters<typeof usePreventRemove>[1]
 
 const SAVED_VISIBLE_MS = 3000
 const BUTTON_ANIMATION_MS = 180
-const SAVED_MESSAGE = 'Posiciones guardadas'
-const ERROR_MESSAGE = 'No se pudieron guardar las posiciones'
 
 export function MatchPitchSection({ match, players, matches, editable, onSave, onDraggingChange }: Props) {
+  const { t } = useTranslation()
+  const savedMessage = t('Posiciones guardadas')
+  const errorMessage = t('No se pudieron guardar las posiciones')
   const { colors } = useAppTheme()
   const navigation = useNavigation()
   const roleById = useMemo(() => Object.fromEntries(players.map((player) => [player.id, player.position])), [players])
@@ -50,10 +52,10 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
 
   useEffect(() => {
     if (status !== 'saved') return
-    AccessibilityInfo.announceForAccessibility(SAVED_MESSAGE)
+    AccessibilityInfo.announceForAccessibility(savedMessage)
     const timer = setTimeout(() => setStatus('idle'), SAVED_VISIBLE_MS)
     return () => clearTimeout(timer)
-  }, [status])
+  }, [status, savedMessage])
 
   useEffect(() => {
     if (!leaveAction || isDirty) return
@@ -87,10 +89,10 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
   }
 
   usePreventRemove(editable && isDirty, ({ data }) => {
-    Alert.alert('Cambios sin guardar', 'Moviste fichas en la cancha y no guardaste las posiciones.', [
-      { text: 'Seguir editando', style: 'cancel' },
+    Alert.alert(t('Cambios sin guardar'), t('Moviste fichas en la cancha y no guardaste las posiciones.'), [
+      { text: t('Seguir editando'), style: 'cancel' },
       {
-        text: 'Descartar cambios',
+        text: t('Descartar cambios'),
         style: 'destructive',
         onPress: () => {
           setEdits({})
@@ -98,7 +100,7 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
         },
       },
       {
-        text: 'Guardar cambios',
+        text: t('Guardar cambios'),
         onPress: async () => {
           if (await savePositions()) setLeaveAction(data.action)
         },
@@ -111,11 +113,11 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-            CANCHA
+            {t('CANCHA')}
           </Text>
           {editable && (
             <Text style={[styles.hint, { color: colors.muted }]}>
-              Arrastrá las fichas para reflejar dónde jugó cada uno
+              {t('Arrastrá las fichas para reflejar dónde jugó cada uno')}
             </Text>
           )}
         </View>
@@ -142,7 +144,7 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
               onPress={discardEdits}
               style={styles.saveBtnContent}
               accessibilityRole="button"
-              accessibilityLabel="Descartar cambios"
+              accessibilityLabel={t('Descartar cambios')}
             >
               <MaterialIcons name="close" size={24} color={colors.primary} />
             </Pressable>
@@ -164,7 +166,7 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
                 disabled={isSaving}
                 style={styles.saveBtnContent}
                 accessibilityRole="button"
-                accessibilityLabel={isSaving ? 'Guardando posiciones' : 'Guardar posiciones'}
+                accessibilityLabel={isSaving ? t('Guardando posiciones') : t('Guardar posiciones')}
                 accessibilityState={{ disabled: isSaving, busy: isSaving }}
               >
                 {isSaving ? (
@@ -179,7 +181,7 @@ export function MatchPitchSection({ match, players, matches, editable, onSave, o
       </PitchCard>
       {editable && status === 'error' && (
         <Text accessibilityLiveRegion="polite" style={[styles.status, { color: colors.danger }]}>
-          {ERROR_MESSAGE}
+          {errorMessage}
         </Text>
       )}
     </View>

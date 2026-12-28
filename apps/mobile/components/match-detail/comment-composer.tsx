@@ -9,6 +9,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './comment-composer.styles'
 import { MentionSuggestions } from './mention-suggestions'
+import { useTranslation } from 'react-i18next'
 
 type Selection = { start: number; end: number }
 
@@ -19,6 +20,7 @@ type Props = {
 }
 
 export function CommentComposer({ mentionCandidates, onSubmit, variant = 'stacked' }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [text, setText] = useState('')
   const [selection, setSelection] = useState<Selection>({ start: 0, end: 0 })
@@ -40,7 +42,7 @@ export function CommentComposer({ mentionCandidates, onSubmit, variant = 'stacke
       await onSubmit(trimmed)
       setText('')
     } catch {
-      setError('No se pudo enviar el comentario. Intentá de nuevo.')
+      setError(t('No se pudo enviar el comentario. Intentá de nuevo.'))
     } finally {
       setSending(false)
     }
@@ -66,7 +68,7 @@ export function CommentComposer({ mentionCandidates, onSubmit, variant = 'stacke
       }}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
-      placeholder={isBar ? 'Escribí un mensaje… Usá @' : 'Escribí un comentario… Usá @ para mencionar'}
+      placeholder={isBar ? t('Escribí un mensaje… Usá @') : t('Escribí un comentario… Usá @ para mencionar')}
       placeholderTextColor={colors.muted}
       multiline
       maxLength={TOURNAMENT_COMMENT_MAX_LENGTH}
@@ -74,8 +76,8 @@ export function CommentComposer({ mentionCandidates, onSubmit, variant = 'stacke
         isBar ? styles.barInput : styles.input,
         { color: colors.text, borderColor: colors.chipBorder, backgroundColor: colors.background },
       ]}
-      accessibilityLabel="Escribí un comentario"
-      accessibilityHint="Escribí @ para mencionar a alguien del torneo"
+      accessibilityLabel={t('Escribí un comentario')}
+      accessibilityHint={t('Escribí @ para mencionar a alguien del torneo')}
     />
   )
 
@@ -97,7 +99,7 @@ export function CommentComposer({ mentionCandidates, onSubmit, variant = 'stacke
             disabled={!canSend}
             style={[styles.barSendBtn, !canSend ? styles.sendBtnDisabled : null]}
             accessibilityRole="button"
-            accessibilityLabel="Enviar mensaje"
+            accessibilityLabel={t('Enviar mensaje')}
             accessibilityState={{ disabled: !canSend, busy: sending }}
           >
             <PrimaryGradient />
@@ -125,11 +127,15 @@ export function CommentComposer({ mentionCandidates, onSubmit, variant = 'stacke
           disabled={!canSend}
           style={[styles.sendBtn, !canSend ? styles.sendBtnDisabled : null]}
           accessibilityRole="button"
-          accessibilityLabel="Comentar"
+          accessibilityLabel={t('Comentar')}
           accessibilityState={{ disabled: !canSend, busy: sending }}
         >
           <PrimaryGradient />
-          {sending ? <ActivityIndicator color={colors.onPrimary} /> : <Text style={styles.sendText}>Comentar</Text>}
+          {sending ? (
+            <ActivityIndicator color={colors.onPrimary} />
+          ) : (
+            <Text style={styles.sendText}>{t('Comentar')}</Text>
+          )}
         </Pressable>
       </View>
       {errorText}

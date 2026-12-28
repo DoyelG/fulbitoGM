@@ -8,6 +8,7 @@ import { usePickPhoto } from '@/hooks/use-pick-photo'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './tournament-photo-field.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   currentUrl?: string
@@ -17,6 +18,7 @@ type Props = {
 }
 
 export function TournamentPhotoField({ currentUrl, value, onChange, disabled = false }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const pickPhoto = usePickPhoto()
   const previewUrl = value === undefined ? currentUrl : value
@@ -29,7 +31,7 @@ export function TournamentPhotoField({ currentUrl, value, onChange, disabled = f
 
   return (
     <View>
-      <Text style={[formStyles.label, { color: colors.muted }]}>Imagen (opcional)</Text>
+      <Text style={[formStyles.label, { color: colors.muted }]}>{t('Imagen (opcional)')}</Text>
       <View style={styles.row}>
         <View style={[styles.preview, { backgroundColor: colors.primarySoft, borderColor: colors.border }]}>
           {previewUrl ? (
@@ -37,7 +39,7 @@ export function TournamentPhotoField({ currentUrl, value, onChange, disabled = f
               source={{ uri: previewUrl }}
               style={styles.image}
               contentFit="cover"
-              accessibilityLabel="Vista previa de la imagen del torneo"
+              accessibilityLabel={t('Vista previa de la imagen del torneo')}
             />
           ) : (
             <MaterialCommunityIcons name="trophy-outline" size={30} color={colors.primaryText} accessible={false} />
@@ -45,14 +47,14 @@ export function TournamentPhotoField({ currentUrl, value, onChange, disabled = f
         </View>
         <View style={styles.actions}>
           <ProfileButton
-            label={hasPhoto ? 'Cambiar imagen' : 'Elegir imagen'}
+            label={hasPhoto ? t('Cambiar imagen') : t('Elegir imagen')}
             variant="secondary"
             onPress={() => void handlePick()}
             disabled={disabled}
           />
           {hasPhoto && (
             <ProfileButton
-              label="Quitar"
+              label={t('Quitar')}
               variant="dangerousSecondary"
               onPress={() => onChange(currentUrl ? null : undefined)}
               disabled={disabled}

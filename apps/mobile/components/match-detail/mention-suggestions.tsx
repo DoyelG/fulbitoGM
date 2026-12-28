@@ -4,6 +4,7 @@ import { Pressable, Text, View } from 'react-native'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './mention-suggestions.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   suggestions: MentionCandidate[]
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export function MentionSuggestions({ suggestions, onSelect, placement = 'below' }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   if (suggestions.length === 0) return null
 
@@ -22,7 +24,7 @@ export function MentionSuggestions({ suggestions, onSelect, placement = 'below' 
         placement === 'above' ? styles.above : styles.below,
         { backgroundColor: colors.surface, borderColor: colors.chipBorder },
       ]}
-      accessibilityLabel="Sugerencias para mencionar"
+      accessibilityLabel={t('Sugerencias para mencionar')}
       accessibilityLiveRegion="polite"
     >
       {suggestions.map((candidate) => (
@@ -31,7 +33,7 @@ export function MentionSuggestions({ suggestions, onSelect, placement = 'below' 
           onPress={() => onSelect(candidate)}
           style={({ pressed }) => [styles.option, pressed ? { backgroundColor: colors.primarySoft } : null]}
           accessibilityRole="button"
-          accessibilityLabel={`Mencionar a ${candidate.name}`}
+          accessibilityLabel={t('Mencionar a {{candidateName}}', { candidateName: candidate.name })}
         >
           <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
             {candidate.name}

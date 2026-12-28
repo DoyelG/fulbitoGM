@@ -8,6 +8,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './member-row.styles'
 import { RoleBadge } from './role-badge'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   member: TournamentMember
@@ -57,6 +58,7 @@ export function MemberRow({
   onChangeRole,
   onRemove,
 }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const isSelf = member.uid === currentUid
 
@@ -65,26 +67,34 @@ export function MemberRow({
       <View style={styles.info}>
         <Text style={[styles.email, { color: colors.text }]} numberOfLines={1}>
           {member.email}
-          {isSelf && <Text style={{ color: colors.muted }}> (vos)</Text>}
+          {isSelf && <Text style={{ color: colors.muted }}>{t('(vos)')}</Text>}
         </Text>
         <View style={styles.meta}>
           <RoleBadge role={member.role} />
           <Feather name="user" size={12} color={colors.muted} accessible={false} />
           <Text style={[styles.player, { color: playerName ? colors.text : colors.muted }]} numberOfLines={1}>
-            {playerName ?? 'Sin jugador'}
+            {playerName ?? t('Sin jugador')}
           </Text>
         </View>
       </View>
       {canManage && (
         <View style={styles.actions}>
-          <RowAction icon="link" label={`Cambiar jugador de ${member.email}`} onPress={() => onAssignPlayer(member)} />
+          <RowAction
+            icon="link"
+            label={t('Cambiar jugador de {{memberEmail}}', { memberEmail: member.email })}
+            onPress={() => onAssignPlayer(member)}
+          />
           {canChangeMemberRole(currentRole, member.role) && (
-            <RowAction icon="shield" label={`Cambiar rol de ${member.email}`} onPress={() => onChangeRole(member)} />
+            <RowAction
+              icon="shield"
+              label={t('Cambiar rol de {{memberEmail}}', { memberEmail: member.email })}
+              onPress={() => onChangeRole(member)}
+            />
           )}
           {!isSelf && canRemoveMember(currentRole, member.role) && (
             <RowAction
               icon="trash-2"
-              label={`Eliminar a ${member.email} del torneo`}
+              label={t('Eliminar a {{memberEmail}} del torneo', { memberEmail: member.email })}
               onPress={() => onRemove(member)}
               tone="danger"
             />

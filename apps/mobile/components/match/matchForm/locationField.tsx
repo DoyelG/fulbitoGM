@@ -14,6 +14,7 @@ import { BottomSheet } from './bottomSheet'
 import { FormLabel } from './formLabel'
 import { fieldStyles, locationStyles, sheetStyles } from './sharedStyles'
 import { PrimaryGradient } from '@/components/primary-gradient'
+import { useTranslation } from 'react-i18next'
 
 const EMPTY_FORM = { id: '', name: '', street: '' }
 
@@ -25,6 +26,7 @@ type Props = {
 }
 
 export function LocationField({ value, onChange }: Props) {
+  const { t } = useTranslation()
   const canManage = useCanManageTournament()
   const tournamentId = useActiveTournamentId()
   const { colors, radii } = useAppTheme()
@@ -60,7 +62,7 @@ export function LocationField({ value, onChange }: Props) {
       switchLocationSheet('closed')
       await reload()
     } catch {
-      Alert.alert('No se pudo guardar la cancha', 'Revisá tu conexión e intentá de nuevo.')
+      Alert.alert(t('No se pudo guardar la cancha'), t('Revisá tu conexión e intentá de nuevo.'))
     }
   }
 
@@ -72,13 +74,13 @@ export function LocationField({ value, onChange }: Props) {
       await deleteAddress(address.id)
       if (value?.addressId === address.id) onChange(null)
     } catch {
-      Alert.alert('No se pudo eliminar la cancha', 'Revisá tu conexión e intentá de nuevo.')
+      Alert.alert(t('No se pudo eliminar la cancha'), t('Revisá tu conexión e intentá de nuevo.'))
     }
   }
 
   return (
     <>
-      <FormLabel text="Ubicación" />
+      <FormLabel text={t('Ubicación')} />
       <View style={locationStyles.pickerRow}>
         <TouchableOpacity
           onPress={() => switchLocationSheet('list')}
@@ -89,7 +91,7 @@ export function LocationField({ value, onChange }: Props) {
           ]}
         >
           <Text style={[fieldStyles.inputBtnText, { color: colors.text }]}>
-            {value?.name ? value.name : 'Seleccionar cancha'}
+            {value?.name ? value.name : t('Seleccionar cancha')}
           </Text>
         </TouchableOpacity>
 
@@ -98,7 +100,7 @@ export function LocationField({ value, onChange }: Props) {
             onPress={() => switchLocationSheet('form')}
             style={[locationStyles.addBtn, { borderRadius: radii.sm }]}
             accessibilityRole="button"
-            accessibilityLabel="Agregar cancha nueva"
+            accessibilityLabel={t('Agregar cancha nueva')}
           >
             <PrimaryGradient />
             <Text style={locationStyles.addBtnText}>+</Text>
@@ -106,7 +108,11 @@ export function LocationField({ value, onChange }: Props) {
         )}
       </View>
 
-      <BottomSheet visible={sheet === 'list'} title="Seleccionar cancha" onConfirm={() => switchLocationSheet('closed')}>
+      <BottomSheet
+        visible={sheet === 'list'}
+        title={t('Seleccionar cancha')}
+        onConfirm={() => switchLocationSheet('closed')}
+      >
         <ScrollView style={locationStyles.pickerScroll}>
           {addresses.map((address) => (
             <View
@@ -125,7 +131,7 @@ export function LocationField({ value, onChange }: Props) {
                   switchLocationSheet('closed')
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Elegir ${address.name}`}
+                accessibilityLabel={t('Elegir {{addressName}}', { addressName: address.name })}
               >
                 <Text style={[sheetStyles.optionText, { color: colors.text }]}>{address.name}</Text>
               </TouchableOpacity>
@@ -136,7 +142,7 @@ export function LocationField({ value, onChange }: Props) {
                     onPress={() => switchLocationSheet('form', address)}
                     hitSlop={12}
                     accessibilityRole="button"
-                    accessibilityLabel={`Editar ${address.name}`}
+                    accessibilityLabel={t('Editar {{addressName}}', { addressName: address.name })}
                   >
                     <MaterialIcons name="edit" size={18} color={colors.text} />
                   </TouchableOpacity>
@@ -144,7 +150,7 @@ export function LocationField({ value, onChange }: Props) {
                     onPress={() => switchLocationSheet('delete', address)}
                     hitSlop={12}
                     accessibilityRole="button"
-                    accessibilityLabel={`Eliminar ${address.name}`}
+                    accessibilityLabel={t('Eliminar {{addressName}}', { addressName: address.name })}
                   >
                     <MaterialIcons name="delete" size={18} color={colors.danger} />
                   </TouchableOpacity>
@@ -154,7 +160,7 @@ export function LocationField({ value, onChange }: Props) {
           ))}
           {addresses.length === 0 && (
             <Text style={[locationStyles.emptyText, { color: colors.muted }]}>
-              {error ? 'No se pudieron cargar las canchas' : 'No se encontraron canchas'}
+              {error ? t('No se pudieron cargar las canchas') : t('No se encontraron canchas')}
             </Text>
           )}
         </ScrollView>
@@ -162,23 +168,23 @@ export function LocationField({ value, onChange }: Props) {
 
       <BottomSheet
         visible={sheet === 'form'}
-        title={form.id ? 'Editar cancha' : 'Agregar cancha nueva'}
-        closeLabel="Guardar"
+        title={form.id ? t('Editar cancha') : t('Agregar cancha nueva')}
+        closeLabel={t('Guardar')}
         onDismiss={() => switchLocationSheet('closed')}
         onConfirm={handleSave}
       >
         <View style={locationStyles.formBody}>
-          <FormLabel text="Nombre" />
+          <FormLabel text={t('Nombre')} />
           <TextInput
-            placeholder="Nombre de la cancha"
+            placeholder={t('Nombre de la cancha')}
             placeholderTextColor={colors.muted}
             onChangeText={(name) => setForm((current) => ({ ...current, name }))}
             value={form.name}
             style={[fieldStyles.textInput, { borderColor: colors.border, borderRadius: radii.sm, color: colors.text }]}
           />
-          <FormLabel text="Dirección" />
+          <FormLabel text={t('Dirección')} />
           <TextInput
-            placeholder="Dirección de la cancha"
+            placeholder={t('Dirección de la cancha')}
             placeholderTextColor={colors.muted}
             onChangeText={(street) => setForm((current) => ({ ...current, street }))}
             value={form.street}
@@ -189,8 +195,8 @@ export function LocationField({ value, onChange }: Props) {
 
       <BottomSheet
         visible={sheet === 'delete'}
-        title="Confirmar eliminación"
-        closeLabel="Cancelar"
+        title={t('Confirmar eliminación')}
+        closeLabel={t('Cancelar')}
         onDismiss={() => switchLocationSheet('list')}
         onConfirm={() => switchLocationSheet('list')}
       >
@@ -204,9 +210,9 @@ export function LocationField({ value, onChange }: Props) {
             style={locationStyles.deleteBtn}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Eliminar"
+            accessibilityLabel={t('Eliminar')}
           >
-            <Text style={[locationStyles.deleteBtnText, { color: colors.danger }]}>Eliminar</Text>
+            <Text style={[locationStyles.deleteBtnText, { color: colors.danger }]}>{t('Eliminar')}</Text>
           </TouchableOpacity>
         </View>
       </BottomSheet>

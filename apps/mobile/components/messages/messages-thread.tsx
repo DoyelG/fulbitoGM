@@ -9,6 +9,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 import type { TournamentCommentsState } from '@/hooks/use-tournament-comments'
 
 import { styles } from './messages-thread.styles'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   ref?: Ref<FlatList<TournamentComment>>
@@ -21,11 +22,12 @@ type Props = {
 }
 
 function ThreadEmpty({ state }: { state: TournamentCommentsState }) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   if (state.status === 'loading') {
     return (
       <View style={styles.placeholder}>
-        <ActivityIndicator color={colors.primaryText} accessibilityLabel="Cargando mensajes" />
+        <ActivityIndicator color={colors.primaryText} accessibilityLabel={t('Cargando mensajes')} />
       </View>
     )
   }
@@ -35,10 +37,10 @@ function ThreadEmpty({ state }: { state: TournamentCommentsState }) {
         onPress={state.reload}
         style={styles.placeholder}
         accessibilityRole="button"
-        accessibilityLabel="No se pudieron cargar los mensajes. Tocá para reintentar"
+        accessibilityLabel={t('No se pudieron cargar los mensajes. Tocá para reintentar')}
       >
         <Text style={[styles.placeholderText, { color: colors.muted }]}>
-          No se pudieron cargar los mensajes. Tocá para reintentar.
+          {t('No se pudieron cargar los mensajes. Tocá para reintentar.')}
         </Text>
       </Pressable>
     )
@@ -46,7 +48,7 @@ function ThreadEmpty({ state }: { state: TournamentCommentsState }) {
   return (
     <View style={styles.placeholder}>
       <Text style={[styles.placeholderText, { color: colors.muted }]}>
-        Todavía no hay mensajes. ¡Escribí el primero!
+        {t('Todavía no hay mensajes. ¡Escribí el primero!')}
       </Text>
     </View>
   )
@@ -61,6 +63,7 @@ export function MessagesThread({
   unreadSince,
   currentUid,
 }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { error: deleteError, confirmDelete } = useCommentDeletion(state.removeComment)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
@@ -73,7 +76,7 @@ export function MessagesThread({
   const loadOlder = () => {
     if (!state.hasMore || state.loadingMore || state.status !== 'loaded') return
     setLoadMoreError(null)
-    state.loadMore().catch(() => setLoadMoreError('No se pudieron cargar mensajes anteriores.'))
+    state.loadMore().catch(() => setLoadMoreError(t('No se pudieron cargar mensajes anteriores.')))
   }
 
   if (state.comments.length === 0) {
@@ -121,7 +124,7 @@ export function MessagesThread({
           <ActivityIndicator
             style={styles.loadingOlder}
             color={colors.primaryText}
-            accessibilityLabel="Cargando mensajes anteriores"
+            accessibilityLabel={t('Cargando mensajes anteriores')}
           />
         ) : undefined
       }

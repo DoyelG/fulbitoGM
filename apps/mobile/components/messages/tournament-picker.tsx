@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
 import type { MyTournament } from '@fulbito/types'
-import { unreadCommentsLabel } from '@fulbito/utils'
 import { Image } from 'expo-image'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
@@ -9,6 +8,7 @@ import { BottomSheet } from '@/components/match/matchForm/bottomSheet'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles, TRIGGER_HEIGHT } from './tournament-picker.styles'
+import { useTranslation } from 'react-i18next'
 
 const TRIGGER_HIT_SLOP = (44 - TRIGGER_HEIGHT) / 2
 
@@ -43,6 +43,7 @@ function TournamentPhoto({ photoUrl, onDark }: { photoUrl?: string; onDark: bool
 }
 
 export function TournamentPicker({ tournaments, selectedId, unreadByTournament, onSelect }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const [isOpen, setIsOpen] = useState(false)
   const selected = tournaments.find(({ tournament }) => tournament.id === selectedId) ?? null
@@ -67,10 +68,15 @@ export function TournamentPicker({ tournaments, selectedId, unreadByTournament, 
           pressed && styles.pressed,
         ]}
         accessibilityRole="button"
-        accessibilityLabel={`Torneo: ${selected.tournament.name}${
-          unreadElsewhere > 0 ? `. ${unreadCommentsLabel(unreadElsewhere)} en otros torneos` : ''
-        }`}
-        accessibilityHint={canChoose ? 'Abre la lista para elegir otro torneo' : undefined}
+        accessibilityLabel={
+          unreadElsewhere > 0
+            ? t('Torneo: {{tournamentName}}. {{unreadLabel}} en otros torneos', {
+                tournamentName: selected.tournament.name,
+                unreadLabel: t('{{count}} mensaje sin leer', { count: unreadElsewhere }),
+              })
+            : t('Torneo: {{tournamentName}}', { tournamentName: selected.tournament.name })
+        }
+        accessibilityHint={canChoose ? t('Abre la lista para elegir otro torneo') : undefined}
         accessibilityState={{ disabled: !canChoose }}
       >
         <TournamentPhoto photoUrl={selected.tournament.photoUrl} onDark />
@@ -81,7 +87,12 @@ export function TournamentPicker({ tournaments, selectedId, unreadByTournament, 
         {canChoose && <Ionicons name="chevron-down" size={16} color={colors.onPrimary} />}
       </Pressable>
 
-      <BottomSheet visible={isOpen} title="Elegí un torneo" closeLabel="Cerrar" onConfirm={() => setIsOpen(false)}>
+      <BottomSheet
+        visible={isOpen}
+        title={t('Elegí un torneo')}
+        closeLabel={t('Cerrar')}
+        onConfirm={() => setIsOpen(false)}
+      >
         <ScrollView style={styles.sheetList} contentContainerStyle={styles.sheetContent}>
           {tournaments.map(({ tournament }) => {
             const isSelected = tournament.id === selectedId
@@ -98,7 +109,14 @@ export function TournamentPicker({ tournaments, selectedId, unreadByTournament, 
                   { backgroundColor: isSelected || pressed ? colors.primarySoft : 'transparent' },
                 ]}
                 accessibilityRole="button"
-                accessibilityLabel={`${tournament.name}${unread > 0 ? `. ${unreadCommentsLabel(unread)}` : ''}`}
+                accessibilityLabel={
+                  unread > 0
+                    ? t('{{tournamentName}}. {{unreadLabel}}', {
+                        tournamentName: tournament.name,
+                        unreadLabel: t('{{count}} mensaje sin leer', { count: unread }),
+                      })
+                    : tournament.name
+                }
                 accessibilityState={{ selected: isSelected }}
               >
                 <TournamentPhoto photoUrl={tournament.photoUrl} onDark={false} />

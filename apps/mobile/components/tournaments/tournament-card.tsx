@@ -7,7 +7,6 @@ import {
   isPersonalTournament,
   isTournamentAdminRole,
   parseMatchDate,
-  unreadCommentsLabel,
   worldCupProgress,
   type PersonalCardStats,
 } from '@fulbito/utils'
@@ -20,6 +19,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 
 import { RoleBadge } from './role-badge'
 import { styles } from './tournament-card.styles'
+import { useTranslation } from 'react-i18next'
 
 export type NextMatchSummary = Pick<Match, 'id' | 'date' | 'hasTime'>
 
@@ -100,6 +100,7 @@ export function TournamentCard({
   onDelete,
   onLeave,
 }: Props) {
+  const { t } = useTranslation()
   const { colors, isDark, shadows } = useAppTheme()
   const { tournament, membership } = item
   const isPersonal = isPersonalTournament(tournament)
@@ -123,11 +124,24 @@ export function TournamentCard({
       <Pressable
         onPress={() => onOpen(item)}
         accessibilityRole="button"
-        accessibilityLabel={`${active ? `Ir a ${tournament.name}` : `Activar ${tournament.name}`}${
-          unreadComments > 0 ? `. ${unreadCommentsLabel(unreadComments)}` : ''
-        }`}
+        accessibilityLabel={
+          unreadComments > 0
+            ? t('{{actionLabel}}. {{unreadLabel}}', {
+                actionLabel: active
+                  ? t('Ir a {{tournamentName}}', { tournamentName: tournament.name })
+                  : t('Activar {{tournamentName}}', { tournamentName: tournament.name }),
+                unreadLabel: t('{{count}} mensaje sin leer', { count: unreadComments }),
+              })
+            : active
+              ? t('Ir a {{tournamentName}}', { tournamentName: tournament.name })
+              : t('Activar {{tournamentName}}', { tournamentName: tournament.name })
+        }
         accessibilityState={{ selected: active }}
-        accessibilityActions={active ? undefined : [{ name: 'activate', label: `Activar ${tournament.name}` }]}
+        accessibilityActions={
+          active
+            ? undefined
+            : [{ name: 'activate', label: t('Activar {{tournamentName}}', { tournamentName: tournament.name }) }]
+        }
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === 'activate') onActivate(item)
         }}
@@ -153,7 +167,7 @@ export function TournamentCard({
             {active ? (
               <View style={styles.activeBadge}>
                 <PrimaryGradient />
-                <Text style={[styles.activeText, { color: colors.onPrimary }]}>ACTIVO</Text>
+                <Text style={[styles.activeText, { color: colors.onPrimary }]}>{t('Activo').toUpperCase()}</Text>
               </View>
             ) : (
               <Pressable
@@ -166,13 +180,13 @@ export function TournamentCard({
                   { borderColor: colors.primaryText, backgroundColor: pressed ? colors.primarySoft : colors.surface },
                 ]}
               >
-                <Text style={[styles.activeText, { color: colors.primaryText }]}>ACTIVAR</Text>
+                <Text style={[styles.activeText, { color: colors.primaryText }]}>{t('Activar').toUpperCase()}</Text>
               </Pressable>
             )}
           </View>
           {isPersonal ? (
             <View style={[styles.unreadChip, { backgroundColor: colors.secondarySoft }]}>
-              <Text style={[styles.unreadText, { color: colors.secondaryText }]}>Personal</Text>
+              <Text style={[styles.unreadText, { color: colors.secondaryText }]}>{t('Personal')}</Text>
             </View>
           ) : (
             <RoleBadge role={membership.role} />
@@ -181,7 +195,7 @@ export function TournamentCard({
             <View style={[styles.unreadChip, { backgroundColor: colors.secondarySoft }]}>
               <Feather name="message-circle" size={12} color={colors.secondaryText} accessible={false} />
               <Text style={[styles.unreadText, { color: colors.secondaryText }]}>
-                {unreadCommentsLabel(unreadComments)}
+                {t('{{count}} mensaje sin leer', { count: unreadComments })}
               </Text>
             </View>
           )}
@@ -198,12 +212,14 @@ export function TournamentCard({
           <TouchableOpacity
             onPress={() => onMembers(item)}
             accessibilityRole="button"
-            accessibilityLabel={`${memberCount} ${memberCount === 1 ? 'miembro' : 'miembros'}. Ver miembros`}
+            accessibilityLabel={t('{{membersLabel}}. Ver miembros', {
+              membersLabel: t('{{count}} miembro', { count: memberCount }),
+            })}
             style={[styles.stat, { backgroundColor: colors.chipBg, borderColor: colors.border }]}
           >
             <Feather name="users" size={16} color={accentColor} accessible={false} />
             <Text style={[styles.statText, { color: colors.text }]}>
-              {memberCount} {memberCount === 1 ? 'miembro' : 'miembros'}
+              {t('{{count}} miembro', { count: memberCount })}
             </Text>
           </TouchableOpacity>
         )}
@@ -211,7 +227,11 @@ export function TournamentCard({
           onPress={() => onLinkPlayer(item)}
           disabled={hasPlayer}
           accessibilityRole="button"
-          accessibilityLabel={hasPlayer ? `Tu jugador: ${playerName ?? ''}` : 'Sin jugador asignado. Vincular jugador'}
+          accessibilityLabel={
+            hasPlayer
+              ? t('Tu jugador: {{playerName}}', { playerName: playerName ?? '' })
+              : t('Sin jugador asignado. Vincular jugador')
+          }
           accessibilityState={{ disabled: hasPlayer }}
           style={[styles.stat, { backgroundColor: colors.chipBg, borderColor: colors.border }]}
         >
@@ -220,7 +240,7 @@ export function TournamentCard({
             style={[styles.statText, hasPlayer ? { color: colors.text } : [styles.statMuted, { color: colors.muted }]]}
             numberOfLines={1}
           >
-            {hasPlayer ? (playerName ?? 'Tu jugador') : 'Sin asignar'}
+            {hasPlayer ? (playerName ?? t('Tu jugador')) : t('Sin asignar')}
           </Text>
         </TouchableOpacity>
         {isPersonal && (
@@ -230,8 +250,11 @@ export function TournamentCard({
               muted={tournament.worldCupGoal == null}
               text={
                 tournament.worldCupGoal != null && personalStats
-                  ? `Mundial: ${worldCupProgress(personalStats.run, tournament.worldCupGoal).current} de ${tournament.worldCupGoal}`
-                  : 'Mundial sin objetivo'
+                  ? t('Mundial: {{current}} de {{goal}}', {
+                      current: worldCupProgress(personalStats.run, tournament.worldCupGoal).current,
+                      goal: tournament.worldCupGoal,
+                    })
+                  : t('Mundial sin objetivo')
               }
             />
           </>
@@ -242,7 +265,9 @@ export function TournamentCard({
             disabled={!nextMatch}
             accessibilityRole="button"
             accessibilityLabel={
-              nextMatch ? `Próximo partido: ${formatNextMatch(nextMatch)}. Ver partido` : 'Próximo partido sin definir'
+              nextMatch
+                ? t('Próximo partido: {{matchDate}}. Ver partido', { matchDate: formatNextMatch(nextMatch) })
+                : t('Próximo partido sin definir')
             }
             accessibilityState={{ disabled: !nextMatch }}
             style={[styles.stat, { backgroundColor: colors.chipBg, borderColor: colors.border }]}
@@ -255,7 +280,9 @@ export function TournamentCard({
               ]}
               numberOfLines={1}
             >
-              {nextMatch ? `Próximo partido: ${formatNextMatch(nextMatch)}` : 'Próximo partido sin definir'}
+              {nextMatch
+                ? t('Próximo partido: {{matchDate}}', { matchDate: formatNextMatch(nextMatch) })
+                : t('Próximo partido sin definir')}
             </Text>
           </TouchableOpacity>
         )}
@@ -263,20 +290,30 @@ export function TournamentCard({
 
       <View style={[styles.actions, { borderTopColor: colors.border }]}>
         {!isPersonal && (
-          <CardAction icon="users" label={`Ver miembros de ${tournament.name}`} onPress={() => onMembers(item)} />
+          <CardAction
+            icon="users"
+            label={t('Ver miembros de {{tournamentName}}', { tournamentName: tournament.name })}
+            onPress={() => onMembers(item)}
+          />
         )}
-        {canEdit && <CardAction icon="edit-2" label={`Editar ${tournament.name}`} onPress={() => onEdit(item)} />}
+        {canEdit && (
+          <CardAction
+            icon="edit-2"
+            label={t('Editar {{tournamentName}}', { tournamentName: tournament.name })}
+            onPress={() => onEdit(item)}
+          />
+        )}
         {isPersonal ? null : isOwner ? (
           <CardAction
             icon="trash-2"
-            label={`Eliminar ${tournament.name}`}
+            label={t('Eliminar {{tournamentName}}', { tournamentName: tournament.name })}
             onPress={() => onDelete(item)}
             tone="danger"
           />
         ) : (
           <CardAction
             icon="log-out"
-            label={`Abandonar ${tournament.name}`}
+            label={t('Abandonar {{tournamentName}}', { tournamentName: tournament.name })}
             onPress={() => onLeave(item)}
             tone="danger"
           />

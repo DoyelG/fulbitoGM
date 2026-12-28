@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native'
 import { useAppTheme } from '@/hooks/use-theme'
 
 import type { RecordingPlayer, TeamSide } from './types'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   side: TeamSide
@@ -29,6 +30,7 @@ export function TeamScoreSection({
   onGoalChange,
   onPerfChange,
 }: Props) {
+  const { t } = useTranslation()
   const { colors, radii } = useAppTheme()
   const scoreNum = parseInt(score) || 0
   const matches = scoreNum === total
@@ -46,13 +48,10 @@ export function TeamScoreSection({
       <TextInput
         value={score}
         onChangeText={onScoreChange}
-        placeholder="Goles totales"
+        placeholder={t('Goles totales')}
         keyboardType="number-pad"
         placeholderTextColor={colors.muted}
-        style={[
-          styles.scoreInput,
-          { borderColor: colors.border, borderRadius: radii.sm, color: colors.text },
-        ]}
+        style={[styles.scoreInput, { borderColor: colors.border, borderRadius: radii.sm, color: colors.text }]}
       />
       {players.map((p) => (
         <View key={p.id} style={[styles.playerRow, { borderBottomColor: colors.border }]}>
@@ -66,10 +65,7 @@ export function TeamScoreSection({
               keyboardType="number-pad"
               placeholder="G"
               placeholderTextColor={colors.muted}
-              style={[
-                styles.smallInput,
-                { borderColor: colors.border, borderRadius: radii.sm, color: colors.text },
-              ]}
+              style={[styles.smallInput, { borderColor: colors.border, borderRadius: radii.sm, color: colors.text }]}
             />
             <TextInput
               value={perf[p.id] ?? '5'}
@@ -77,20 +73,12 @@ export function TeamScoreSection({
               keyboardType="decimal-pad"
               placeholder="★"
               placeholderTextColor={colors.muted}
-              style={[
-                styles.smallInput,
-                { borderColor: colors.border, borderRadius: radii.sm, color: colors.text },
-              ]}
+              style={[styles.smallInput, { borderColor: colors.border, borderRadius: radii.sm, color: colors.text }]}
             />
           </View>
         </View>
       ))}
-      <View
-        style={[
-          styles.totalPill,
-          { backgroundColor: matches ? totalBg : colors.dangerBg },
-        ]}
-      >
+      <View style={[styles.totalPill, { backgroundColor: matches ? totalBg : colors.dangerBg }]}>
         <Text style={[styles.totalText, { color: matches ? totalText : colors.danger }]}>
           Total: {total} goles {matches ? '✓' : '✗'}
         </Text>

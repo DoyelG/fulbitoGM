@@ -4,6 +4,7 @@ import { getPlayers, getMatches, deletePlayer } from '@fulbito/firebase'
 
 import { useActiveTournamentId } from '@/contexts/TournamentContext'
 import { useTournamentResource } from '@/hooks/use-tournament-resource'
+import { useTranslation } from 'react-i18next'
 
 export type PlayersDataState = {
   players: Player[]
@@ -26,12 +27,13 @@ async function fetchPlayersData(tournamentId: string): Promise<PlayersData> {
 }
 
 export function usePlayersData(): PlayersDataState {
+  const { t } = useTranslation()
   const tournamentId = useActiveTournamentId()
   const { data, loading, refreshing, error, reload, refresh } = useTournamentResource(
     tournamentId,
     fetchPlayersData,
     EMPTY_PLAYERS_DATA,
-    'Error al cargar datos',
+    t('Error al cargar datos'),
   )
 
   const handleDeletePlayer = useCallback(
