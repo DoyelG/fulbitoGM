@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { MATCH_HOUR_OPTIONS, formatMatchClock } from '@fulbito/utils'
 import Chevron from '@/app/shared/Icons/Chevron'
 
@@ -20,6 +21,7 @@ function optionLabel(hour: number | null): string {
 }
 
 export default function TimeField({ id, value, onChange, labelClassName = 'block text-sm font-medium' }: Props) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [openUp, setOpenUp] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -60,7 +62,7 @@ export default function TimeField({ id, value, onChange, labelClassName = 'block
   return (
     <div ref={wrapRef} className="relative inline-flex flex-col gap-1 w-24">
       <label htmlFor={id} className={labelClassName}>
-        Hora
+        {t('Hora')}
       </label>
       <button
         id={id}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
 
 type Props = {
@@ -19,6 +20,7 @@ const MODAL_WIDTHS = {
 }
 
 export default function Modal({ open, onClose, title, children, size = 'default', hideHeader = false }: Props) {
+  const { t } = useTranslation()
   useEffect(() => {
     if (!open) return
     const onKeyDown = (event: KeyboardEvent) => {
@@ -49,7 +51,7 @@ export default function Modal({ open, onClose, title, children, size = 'default'
             type="button"
             onClick={onClose}
             className="text-gray-700 hover:text-black focus:outline-none focus:ring-2 focus:ring-primary rounded"
-            aria-label="Cerrar"
+            aria-label={t('Cerrar')}
           >
             ✕
           </button>

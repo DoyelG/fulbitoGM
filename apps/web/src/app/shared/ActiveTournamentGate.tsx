@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { usePathname, useRouter } from 'next/navigation'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { isPersonalBlockedPath, isPersonalTournament } from '@fulbito/utils'
@@ -19,6 +20,7 @@ function needsActiveTournament(pathname: string): boolean {
 }
 
 export default function ActiveTournamentGate({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation()
   const { user } = useFirebaseAuth()
   const pathname = usePathname()
   const router = useRouter()
@@ -44,9 +46,9 @@ export default function ActiveTournamentGate({ children }: { children: React.Rea
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <div role="alert" className="rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">
-          <p>No se pudieron cargar tus torneos.</p>
+          <p>{t('No se pudieron cargar tus torneos.')}</p>
           <Button type="button" variant="secondary" className="mt-3" onClick={() => loadMyTournaments(user.uid)}>
-            Reintentar
+            {t('Reintentar')}
           </Button>
         </div>
       </div>

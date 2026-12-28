@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react'
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { usePathname } from 'next/navigation'
 import {
   ChartBarIcon,
@@ -26,9 +27,7 @@ type MenuItem = {
   exact?: boolean
 }
 
-const personalSectionItems: MenuItem[] = [
-  { name: 'Mi historia', href: '/my-history', Icon: UserIcon, exact: true },
-]
+const personalSectionItems: MenuItem[] = [{ name: 'Mi historia', href: '/my-history', Icon: UserIcon, exact: true }]
 
 const sectionItems: MenuItem[] = [
   { name: 'Estadísticas', href: '/statistics', Icon: ChartBarIcon },
@@ -42,6 +41,7 @@ function isCurrent(pathname: string, href: string) {
 }
 
 export default function TournamentMenu() {
+  const { t } = useTranslation()
   const activeTournament = useTournamentStore(selectActiveTournament)
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
@@ -64,7 +64,7 @@ export default function TournamentMenu() {
         className={menuItemClassName}
       >
         <Icon className="h-5 w-5 text-primary" aria-hidden />
-        {label}
+        {t(label)}
       </Link>
     )
   }
@@ -73,7 +73,7 @@ export default function TournamentMenu() {
     <div ref={containerRef} className="relative min-w-0">
       <button
         type="button"
-        aria-label={`Torneo activo: ${name}. Abrir menú del torneo`}
+        aria-label={t('Torneo activo: {{name}}. Abrir menú del torneo', { name })}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((current) => !current)}
@@ -87,13 +87,13 @@ export default function TournamentMenu() {
       {isOpen && (
         <div
           role="menu"
-          aria-label={`Menú del torneo ${name}`}
+          aria-label={t('Menú del torneo {{name}}', { name })}
           className="animate-pop-in absolute right-0 top-full z-30 mt-3 flex w-64 flex-col gap-1 rounded-2xl border border-gray-200 bg-white p-2 text-gray-900 shadow-xl"
         >
           <div className="mb-2 flex items-center gap-3 rounded-xl bg-primary-gradient p-3 text-white">
             <TournamentPhoto photoUrl={photoUrl} className="h-12 w-12 bg-white/15 ring-2 ring-white/30" />
             <div className="min-w-0">
-              <p className="text-xs text-white/80">Torneo activo</p>
+              <p className="text-xs text-white/80">{t('Torneo activo')}</p>
               <p className="truncate text-sm font-bold">{name}</p>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default function TournamentMenu() {
             className={`${menuItemClassName} text-orange-800 hover:bg-orange-50`}
           >
             <PlusIcon className="h-5 w-5 text-secondary" aria-hidden />
-            {isPersonal ? 'Registrar partido' : 'Nuevo partido'}
+            {isPersonal ? t('Registrar partido') : t('Nuevo partido')}
           </Link>
         </div>
       )}
