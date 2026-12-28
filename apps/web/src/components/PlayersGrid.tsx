@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Player } from '@/store/usePlayerStore'
 import { Card } from '@/components/Card'
 import EmptyState from '@/components/EmptyState'
@@ -57,12 +58,13 @@ export default function PlayersGrid({
   embedded = false,
   maxHeight,
 }: Props) {
+  const { t } = useTranslation()
   const groupName = useId()
 
   if (availablePlayers.length === 0) {
     return (
       <Container embedded={embedded}>
-        <EmptyState {...NO_PLAYERS} />
+        <EmptyState icon={NO_PLAYERS.icon} title={t(NO_PLAYERS.title)} />
       </Container>
     )
   }
@@ -70,7 +72,7 @@ export default function PlayersGrid({
   if (visiblePlayers.length === 0) {
     return (
       <Container embedded={embedded}>
-        <EmptyState {...NO_RESULTS} />
+        <EmptyState icon={NO_RESULTS.icon} title={t(NO_RESULTS.title)} description={t(NO_RESULTS.description)} />
       </Container>
     )
   }
@@ -79,7 +81,7 @@ export default function PlayersGrid({
     <Container embedded={embedded}>
       <div
         role={isMultiSelector ? undefined : 'radiogroup'}
-        aria-label={isMultiSelector ? undefined : 'Jugadores disponibles'}
+        aria-label={isMultiSelector ? undefined : t('Jugadores disponibles')}
         className={`grid grid-cols-1 gap-3 ${columnsClassName} ${maxHeight === undefined ? '' : 'scrollbar-visible overflow-y-auto pr-2'}`}
         style={maxHeight === undefined ? undefined : { maxHeight }}
       >

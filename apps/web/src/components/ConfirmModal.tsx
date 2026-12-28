@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { IconType } from 'react-icons'
 import Button from './Button'
 import Modal from './Modal'
@@ -46,10 +47,11 @@ export default function ConfirmModal({
   iconSize = 'default',
   tone = 'primary',
   confirmVariant,
-  confirmLabel = 'Confirmar',
-  cancelLabel = 'Cancelar',
+  confirmLabel,
+  cancelLabel,
   children,
 }: Props) {
+  const { t } = useTranslation()
   const styles = toneStyles[tone]
   const sizes = iconSizes[iconSize]
 
@@ -62,7 +64,7 @@ export default function ConfirmModal({
         <div className="text-gray-600">{children}</div>
         <div className="mt-6 flex justify-center gap-3">
           <Button variant="secondary" block onClick={busy ? undefined : (onCancel ?? onClose)} aria-disabled={busy}>
-            {cancelLabel}
+            {cancelLabel ?? t('Cancelar')}
           </Button>
           <Button
             variant={confirmVariant ?? styles.button}
@@ -71,7 +73,7 @@ export default function ConfirmModal({
             aria-disabled={busy}
             aria-busy={busy}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('Confirmar')}
           </Button>
         </div>
       </div>

@@ -7,6 +7,7 @@ import Link from 'next/link'
 import type { CurrentChampion } from '@fulbito/utils'
 import { formatMatchDate } from '@fulbito/utils'
 import { CalendarDaysIcon, FireIcon, TrophyIcon, UsersIcon } from '@heroicons/react/24/outline'
+import { useDateLocale } from '@/hooks/use-date-locale'
 
 type Props = {
   champion: CurrentChampion | null
@@ -42,6 +43,7 @@ function KpiLink({ href, className = '', children }: { href: string; className?:
 
 export default function TournamentKpis({ champion, members, matchesPlayed, goals }: Props) {
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const numbers: { label: string; value: number; icon: IconType; href: string }[] = [
     { label: t('Miembros'), value: members, icon: UsersIcon, href: '/players' },
     { label: t('Partidos'), value: matchesPlayed, icon: CalendarDaysIcon, href: '/history' },
@@ -78,7 +80,7 @@ export default function TournamentKpis({ champion, members, matchesPlayed, goals
             <KpiIcon icon={icon} />
             <span className="min-w-0">
               <span className="block truncate text-xs font-medium text-gray-700">{label}</span>
-              <span className="block text-xl font-bold text-gray-900">{value.toLocaleString('es-AR')}</span>
+              <span className="block text-xl font-bold text-gray-900">{value.toLocaleString(dateLocale)}</span>
             </span>
           </span>
         </KpiLink>

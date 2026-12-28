@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { ChevronRightIcon, TrophyIcon } from '@heroicons/react/24/outline'
 import { selectActiveTournament, useTournamentStore } from '@/store/useTournamentStore'
 
@@ -9,6 +10,7 @@ type Props = {
 }
 
 export default function ActiveTournamentLink({ onNavigate }: Props) {
+  const { t } = useTranslation()
   const activeTournament = useTournamentStore(selectActiveTournament)
 
   const name = activeTournament?.tournament.name
@@ -17,8 +19,8 @@ export default function ActiveTournamentLink({ onNavigate }: Props) {
     <Link
       href="/tournaments"
       onClick={onNavigate}
-      title={name ? `Torneo activo: ${name}` : undefined}
-      aria-label={name ? `Torneo activo: ${name}. Ver mis torneos` : undefined}
+      title={name ? t('Torneo activo: {{name}}', { name }) : undefined}
+      aria-label={name ? t('Torneo activo: {{name}}. Ver mis torneos', { name }) : undefined}
       className="group relative overflow-hidden rounded-xl bg-primary/10 px-4 py-3 text-primary ring-1 ring-primary/30 sm:hidden"
     >
       <span
@@ -28,12 +30,8 @@ export default function ActiveTournamentLink({ onNavigate }: Props) {
       <span className="relative flex items-center gap-1.5">
         <TrophyIcon className="h-5 w-5 shrink-0" aria-hidden />
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-medium text-gray-700">
-            {name ? 'Torneo activo' : 'Torneos'}
-          </span>
-          <span className="block truncate font-semibold">
-            {name ?? 'Mis torneos'}
-          </span>
+          <span className="block text-xs font-medium text-gray-700">{name ? t('Torneo activo') : t('Torneos')}</span>
+          <span className="block truncate font-semibold">{name ?? t('Mis torneos')}</span>
         </span>
         <ChevronRightIcon className="h-5 w-5 shrink-0" aria-hidden />
       </span>

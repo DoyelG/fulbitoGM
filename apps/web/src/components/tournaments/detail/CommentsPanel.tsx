@@ -8,6 +8,7 @@ import { splitMentions, type MentionCandidate } from '@fulbito/utils'
 import { TOURNAMENT_COMMENT_MAX_LENGTH, TOURNAMENT_COMMENTS_PAGE_SIZE } from '@fulbito/firebase'
 import { ChatBubbleLeftRightIcon, TrashIcon } from '@heroicons/react/24/outline'
 import Button from '@/components/Button'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import CommentsPagination from './CommentsPagination'
 import DetailSection from './DetailSection'
 import MentionTextarea from './MentionTextarea'
@@ -74,15 +75,16 @@ export default function CommentsPanel({
   className = 'lg:min-h-[22rem] lg:flex-1',
 }: Props) {
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const timeFormatter = useMemo(
     () =>
-      new Intl.DateTimeFormat('es-AR', {
+      new Intl.DateTimeFormat(dateLocale, {
         day: 'numeric',
         month: 'short',
         hour: '2-digit',
         minute: '2-digit',
       }),
-    [],
+    [dateLocale],
   )
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)

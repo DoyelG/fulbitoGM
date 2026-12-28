@@ -1,6 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   activeMention,
   insertMention,
@@ -32,6 +33,7 @@ export default function MentionTextarea({
   describedBy,
   className,
 }: Props) {
+  const { t } = useTranslation()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const pendingCaret = useRef<number | null>(null)
   const [mention, setMention] = useState<ActiveMention | null>(null)
@@ -107,7 +109,7 @@ export default function MentionTextarea({
         <ul
           id={listId}
           role="listbox"
-          aria-label="Mencionar a"
+          aria-label={t('Mencionar a')}
           className="absolute inset-x-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-lg"
         >
           {suggestions.map((candidate, index) => (
@@ -132,9 +134,7 @@ export default function MentionTextarea({
         </ul>
       )}
       <p className="sr-only" aria-live="polite">
-        {isOpen
-          ? `${suggestions.length} ${suggestions.length === 1 ? 'sugerencia' : 'sugerencias'}. Usá las flechas y Enter para elegir.`
-          : ''}
+        {isOpen ? t('{{count}} sugerencia. Usá las flechas y Enter para elegir.', { count: suggestions.length }) : ''}
       </p>
     </div>
   )

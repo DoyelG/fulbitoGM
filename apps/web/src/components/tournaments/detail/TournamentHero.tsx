@@ -1,11 +1,13 @@
 'use client'
 
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import type { MyTournament } from '@fulbito/types'
 import { isTournamentAdminRole } from '@fulbito/utils'
 import { CheckCircleIcon, PencilSquareIcon, TrophyIcon } from '@heroicons/react/24/outline'
 import Button from '@/components/Button'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { ROLE_LABELS, ROLE_STYLES } from '@/components/tournaments/tournament-roles'
 
 type Props = {
@@ -15,10 +17,13 @@ type Props = {
   onEdit: () => void
 }
 
-const createdAtFormatter = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' })
-
 export default function TournamentHero({ item, active, onActivate, onEdit }: Props) {
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
+  const createdAtFormatter = useMemo(
+    () => new Intl.DateTimeFormat(dateLocale, { month: 'long', year: 'numeric' }),
+    [dateLocale],
+  )
   const { tournament, membership } = item
   const canEdit = isTournamentAdminRole(membership.role)
 

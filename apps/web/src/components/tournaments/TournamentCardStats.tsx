@@ -1,5 +1,8 @@
+'use client'
+
 import type { ComponentType, ReactNode } from 'react'
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { CalendarDaysIcon, FlagIcon, UserCircleIcon, UsersIcon } from '@heroicons/react/24/outline'
 import { worldCupProgress, type PersonalCardStats } from '@fulbito/utils'
 
@@ -84,8 +87,9 @@ export default function TournamentCardStats({
   onNavigate,
   onLinkPlayer,
 }: Props) {
-  const membersLabel = `${members} ${members === 1 ? 'jugador' : 'jugadores'}`
-  const linkedPlayerLabel = playerName ?? 'Mi jugador'
+  const { t } = useTranslation()
+  const membersLabel = t('{{count}} jugador', { count: members })
+  const linkedPlayerLabel = playerName ?? t('Mi jugador')
 
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -93,7 +97,7 @@ export default function TournamentCardStats({
         <Stat
           icon={UsersIcon}
           href={`/tournaments/${tournamentId}/members`}
-          ariaLabel={`${membersLabel}. Ver miembros`}
+          ariaLabel={t('{{membersLabel}}. Ver miembros', { membersLabel })}
           onNavigate={onNavigate}
         >
           {membersLabel}
@@ -104,19 +108,24 @@ export default function TournamentCardStats({
         muted={!playerId}
         href={playerId ? (personal ? '/my-history' : `/players/${playerId}`) : undefined}
         ariaLabel={
-          playerId ? `Tu jugador: ${linkedPlayerLabel}. Ver jugador` : 'Sin jugador asignado. Vincular jugador'
+          playerId
+            ? t('Tu jugador: {{linkedPlayerLabel}}. Ver jugador', { linkedPlayerLabel })
+            : t('Sin jugador asignado. Vincular jugador')
         }
         onNavigate={onNavigate}
         onClick={playerId ? undefined : onLinkPlayer}
       >
-        {playerId ? linkedPlayerLabel : 'Sin asignar'}
+        {playerId ? linkedPlayerLabel : t('Sin asignar')}
       </Stat>
       {personal && (
         <>
           <Stat icon={FlagIcon} muted={worldCupGoal == null} onNavigate={onNavigate}>
             {worldCupGoal != null && personalStats
-              ? `Mundial: ${worldCupProgress(personalStats.run, worldCupGoal).current} de ${worldCupGoal}`
-              : 'Mundial sin objetivo'}
+              ? t('Mundial: {{current}} de {{goal}}', {
+                  current: worldCupProgress(personalStats.run, worldCupGoal).current,
+                  goal: worldCupGoal,
+                })
+              : t('Mundial sin objetivo')}
           </Stat>
         </>
       )}
@@ -128,12 +137,14 @@ export default function TournamentCardStats({
             href={nextMatchId ? `/history/${nextMatchId}` : '/history'}
             ariaLabel={
               nextMatchId
-                ? `Próximo partido: ${nextMatchLabel}. Ver partido`
-                : 'Próximo partido sin definir. Ver historial'
+                ? t('Próximo partido: {{nextMatchLabel}}. Ver partido', { nextMatchLabel })
+                : t('Próximo partido sin definir. Ver historial')
             }
             onNavigate={onNavigate}
           >
-            {nextMatchLabel ? `Próximo partido: ${nextMatchLabel}` : 'Próximo partido sin definir'}
+            {nextMatchLabel
+              ? t('Próximo partido: {{nextMatchLabel}}', { nextMatchLabel })
+              : t('Próximo partido sin definir')}
           </Stat>
         </div>
       )}
