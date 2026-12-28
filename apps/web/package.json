@@ -7,7 +7,8 @@
     "build": "next build",
     "build:production": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "i18n:check": "i18next-cli status && i18next-cli lint"
   },
   "packageManager": "pnpm@10.6.5",
   "dependencies": {
@@ -36,6 +37,7 @@
     "eslint": "^9",
     "eslint-config-next": "15.5.2",
     "eslint-plugin-react-hooks": "5.2.0",
+    "i18next-cli": "^1.100.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

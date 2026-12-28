@@ -8,7 +8,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "i18n:check": "i18next-cli status && i18next-cli lint"
   },
   "dependencies": {
     "@expo-google-fonts/montserrat": "^0.4.2",
@@ -65,6 +66,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.25.0",
     "eslint-config-expo": "~58.0.4",
+    "i18next-cli": "^1.100.0",
     "typescript": "~6.0.3"
   },
   "private": true
