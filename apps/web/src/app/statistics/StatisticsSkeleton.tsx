@@ -1,3 +1,7 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
+
 const ROWS = 10
 const NUMERIC_COLUMNS = 8
 
@@ -11,9 +15,10 @@ function NumericCells({ height, width }: { height: string; width: string }) {
 }
 
 export default function StatisticsSkeleton() {
+  const { t } = useTranslation()
   return (
     <div role="status" aria-busy="true">
-      <span className="sr-only">Cargando estadísticas…</span>
+      <span className="sr-only">{t('Cargando estadísticas…')}</span>
       <div aria-hidden="true">
         <div className="flex items-center justify-between gap-3 border-b border-gray-200 px-4 py-3">
           <div className={`h-9 w-28 ${pulse}`} />
