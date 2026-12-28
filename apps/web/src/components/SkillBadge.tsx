@@ -1,5 +1,7 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
+
 const GOALKEEPER_LEVEL_SCALE = {
   hueLow: 200,
   hueHigh: 150,
@@ -29,7 +31,11 @@ export function colorForSkill(skill: number, { saturationScale = 1, lightnessOff
 export function colorForGoalkeeperSkill(skill: number) {
   const { hueLow, hueHigh, saturation, lightnessLow, lightnessHigh } = GOALKEEPER_LEVEL_SCALE
   const progress = (Math.min(10, Math.max(1, skill)) - 1) / 9
-  return hsl(hueLow + (hueHigh - hueLow) * progress, saturation, lightnessLow + (lightnessHigh - lightnessLow) * progress)
+  return hsl(
+    hueLow + (hueHigh - hueLow) * progress,
+    saturation,
+    lightnessLow + (lightnessHigh - lightnessLow) * progress,
+  )
 }
 
 type SkillBadgeProps = {
@@ -40,11 +46,12 @@ type SkillBadgeProps = {
 }
 
 export default function SkillBadge({ skill, muted = false, isGoalkeeper = false, soft = false }: SkillBadgeProps) {
+  const { t } = useTranslation()
   if (skill === 'unknown') {
-    return <span className={`${BADGE_CLASSES} bg-gray-200 text-gray-800`}>Unknown</span>
+    return <span className={`${BADGE_CLASSES} bg-gray-200 text-gray-800`}>{t('Desconocido')}</span>
   }
   if (muted) {
-    return <span className={`${BADGE_CLASSES} bg-gray-200 text-gray-500`}>Lv {skill}</span>
+    return <span className={`${BADGE_CLASSES} bg-gray-200 text-gray-500`}>{t('Nv {{value}}', { value: skill })}</span>
   }
 
   const color = isGoalkeeper ? colorForGoalkeeperSkill(skill) : colorForSkill(skill)
@@ -54,7 +61,7 @@ export default function SkillBadge({ skill, muted = false, isGoalkeeper = false,
 
   return (
     <span className={`${BADGE_CLASSES} ${soft ? 'font-medium' : 'text-white'}`} style={style}>
-      Lv {skill}
+      {t('Nv {{value}}', { value: skill })}
     </span>
   )
 }

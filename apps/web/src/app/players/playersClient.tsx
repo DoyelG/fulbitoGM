@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { Trans, useTranslation } from 'react-i18next'
 import { useCanManageTournament } from '@/hooks/use-can-manage-tournament'
 import { calculateAllCurrentStreaks } from '@/lib/playerStats'
 import { onlyFinalMatches } from '@fulbito/utils'
@@ -23,6 +24,7 @@ export default function PlayersClient({
   players: Player[]
   matches: Match[]
 }) {
+  const { t } = useTranslation()
   const canManage = useCanManageTournament()
   const [showModal, setShowModal] = useState(false)
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null)
@@ -102,20 +104,20 @@ export default function PlayersClient({
         actions={
           canManage && (
             <Link href="/players/new" className={buttonClasses()}>
-              Agregar jugador
+              {t('Agregar jugador')}
             </Link>
           )
         }
       >
-        Jugadores
+        {t('Jugadores')}
       </PageTitle>
 
       <div className="mb-6">
         <SearchInput
           value={globalFilter}
           onChange={setGlobalFilter}
-          placeholder="Buscar por nombre..."
-          ariaLabel="Buscar jugador por nombre"
+          placeholder={t('Buscar por nombre...')}
+          ariaLabel={t('Buscar jugador por nombre')}
           className="w-full"
         />
       </div>
@@ -126,7 +128,7 @@ export default function PlayersClient({
         setGlobalFilter={setGlobalFilter}
         onDelete={handleDelete}
         onToggleActive={handleToggleActive}
-        emptyMessage="No hay jugadores activos aún."
+        emptyMessage={t('No hay jugadores activos aún.')}
       />
       {canManage && inactivePlayers.length > 0 && (
         <div className="bg-white rounded-lg border border-gray-200">
@@ -136,7 +138,7 @@ export default function PlayersClient({
             aria-expanded={showInactiveTable}
             className="w-full flex items-center justify-between gap-2 px-4 py-3 text-left hover:bg-gray-50 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
           >
-            <h2 className="text-lg font-semibold text-gray-800">Inactivos</h2>
+            <h2 className="text-lg font-semibold text-gray-800">{t('Inactivos')}</h2>
             <Chevron direction={showInactiveTable ? 'up' : 'down'} className="h-5 w-5 text-gray-500" />
           </button>
           {showInactiveTable && (
@@ -148,7 +150,7 @@ export default function PlayersClient({
                 onToggleActive={handleToggleActive}
                 globalFilter={globalFilter}
                 setGlobalFilter={setGlobalFilter}
-                emptyMessage="No hay jugadores inactivos."
+                emptyMessage={t('No hay jugadores inactivos.')}
               />
             </div>
           )}
@@ -156,22 +158,25 @@ export default function PlayersClient({
       )}
 
       <ConfirmModal
-        title="Confirmar eliminación"
+        title={t('Confirmar eliminación')}
         open={showModal}
         onClose={() => setShowModal(false)}
         onConfirm={handleConfirmDelete}
         icon={FiTrash2}
         tone="danger"
-        confirmLabel="Eliminar"
+        confirmLabel={t('Eliminar')}
       >
         <p>
-          ¿Estás seguro de que querés eliminar a{' '}
-          <span className="font-medium text-gray-900">{selectedPlayer?.name}</span>?
+          <Trans
+            i18nKey="¿Estás seguro de que querés eliminar a <strong>{{name}}</strong>?"
+            values={{ name: selectedPlayer?.name ?? '' }}
+            components={{ strong: <span className="font-medium text-gray-900" /> }}
+          />
         </p>
       </ConfirmModal>
 
       <ConfirmModal
-        title="Confirmar cambio de estado"
+        title={t('Confirmar cambio de estado')}
         open={showToggleModal}
         onClose={() => setShowToggleModal(false)}
         onConfirm={handleConfirmToggle}
@@ -180,8 +185,15 @@ export default function PlayersClient({
         confirmVariant="primary"
       >
         <p>
-          ¿Estás seguro de que querés {toggleTarget?.inactive ? 'desactivar' : 'activar'} a{' '}
-          <span className="font-medium text-gray-900">{toggleTargetPlayer?.name}</span>?
+          <Trans
+            i18nKey={
+              toggleTarget?.inactive
+                ? '¿Estás seguro de que querés desactivar a <strong>{{name}}</strong>?'
+                : '¿Estás seguro de que querés activar a <strong>{{name}}</strong>?'
+            }
+            values={{ name: toggleTargetPlayer?.name ?? '' }}
+            components={{ strong: <span className="font-medium text-gray-900" /> }}
+          />
         </p>
       </ConfirmModal>
     </div>

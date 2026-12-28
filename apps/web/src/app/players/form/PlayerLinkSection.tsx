@@ -1,6 +1,7 @@
 'use client'
 
 import type { ComponentType } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FiMail, FiSlash, FiUsers } from 'react-icons/fi'
 import type { TournamentMember } from '@fulbito/types'
 import type { PlayerLink } from '@/store/usePlayerStore'
@@ -31,6 +32,7 @@ const fieldClassName =
   'mt-1 h-10 w-full rounded-md border border-gray-300 bg-white px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/40'
 
 export default function PlayerLinkSection({ value, onChange, members, currentUid = null, emailError }: Props) {
+  const { t } = useTranslation()
   const linkableMembers = members.filter((member) => !member.playerId || member.uid === currentUid)
 
   const select = (kind: PlayerLink['kind']) => {
@@ -43,11 +45,13 @@ export default function PlayerLinkSection({ value, onChange, members, currentUid
   return (
     <FormSection
       id="player-link-title"
-      title="Vincular con una persona"
-      description="La persona vinculada puede editar el nombre, la foto y la posición de este jugador, y subir sus clips."
+      title={t('Vincular con una persona')}
+      description={t(
+        'La persona vinculada puede editar el nombre, la foto y la posición de este jugador, y subir sus clips.',
+      )}
     >
       <fieldset>
-        <legend className="sr-only">Con quién vincular al jugador</legend>
+        <legend className="sr-only">{t('Con quién vincular al jugador')}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           {options.map(({ kind, label, description, icon: Icon }) => {
             const selected = value.kind === kind
@@ -70,9 +74,9 @@ export default function PlayerLinkSection({ value, onChange, members, currentUid
                   className={`flex items-center gap-2 text-sm font-semibold ${selected ? 'text-primary' : 'text-gray-900'}`}
                 >
                   <Icon aria-hidden size={16} />
-                  {label}
+                  {t(label)}
                 </span>
-                <span className="text-xs text-gray-700">{description}</span>
+                <span className="text-xs text-gray-700">{t(description)}</span>
               </label>
             )
           })}
@@ -84,7 +88,7 @@ export default function PlayerLinkSection({ value, onChange, members, currentUid
           {linkableMembers.length > 0 ? (
             <>
               <label htmlFor="player-link-member" className="block text-sm font-medium text-gray-900">
-                Persona
+                {t('Persona')}
               </label>
               <select
                 id="player-link-member"
@@ -101,7 +105,7 @@ export default function PlayerLinkSection({ value, onChange, members, currentUid
             </>
           ) : (
             <p role="status" className="rounded-md bg-gray-50 p-3 text-sm text-gray-800">
-              Todos los miembros del torneo ya tienen un jugador. Podés invitar a alguien por email.
+              {t('Todos los miembros del torneo ya tienen un jugador. Podés invitar a alguien por email.')}
             </p>
           )}
         </div>
@@ -110,7 +114,7 @@ export default function PlayerLinkSection({ value, onChange, members, currentUid
       {value.kind === 'invite' && (
         <div className="mt-4">
           <label htmlFor="player-link-email" className="block text-sm font-medium text-gray-900">
-            Email
+            {t('Email')}
           </label>
           <input
             id="player-link-email"
@@ -125,7 +129,7 @@ export default function PlayerLinkSection({ value, onChange, members, currentUid
           />
           <p id="player-link-email-hint" className={`mt-1 text-xs ${emailError ? 'text-orange-700' : 'text-gray-700'}`}>
             {emailError ??
-              'Va a ver la invitación al entrar con ese email, y al aceptarla queda vinculado a este jugador.'}
+              t('Va a ver la invitación al entrar con ese email, y al aceptarla queda vinculado a este jugador.')}
           </p>
         </div>
       )}

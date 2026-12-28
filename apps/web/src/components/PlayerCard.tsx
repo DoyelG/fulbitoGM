@@ -1,7 +1,8 @@
-"use client"
+'use client'
 
 import { useState, type ReactNode } from 'react'
 import Image from 'next/image'
+import { useTranslation } from 'react-i18next'
 import { TrophyIcon } from '@heroicons/react/24/solid'
 import type { SkillValue } from '@fulbito/types'
 import { positionShortLabels } from '@fulbito/utils'
@@ -33,7 +34,18 @@ function StatColumn({ value, label }: { value: SkillValue | number; label: strin
   )
 }
 
-export default function PlayerCard({ name, position, overall, photoUrl, skills, goalkeeping, tournamentPhotoUrl, photoFooter, className }: PlayerCardProps) {
+export default function PlayerCard({
+  name,
+  position,
+  overall,
+  photoUrl,
+  skills,
+  goalkeeping,
+  tournamentPhotoUrl,
+  photoFooter,
+  className,
+}: PlayerCardProps) {
+  const { t } = useTranslation()
   const [expanded, setExpanded] = useState(false)
   const canExpand = Boolean(photoUrl) || Boolean(photoFooter)
 
@@ -64,7 +76,7 @@ export default function PlayerCard({ name, position, overall, photoUrl, skills, 
         <div className="absolute top-11 left-5 z-10 flex flex-col items-center leading-none">
           <span className="text-4xl font-bold tabular-nums">{Math.round(overall)}</span>
           {positionShortLabels[position] && (
-            <span className="text-sm font-bold">{positionShortLabels[position]}</span>
+            <span className="text-sm font-bold">{t(positionShortLabels[position])}</span>
           )}
         </div>
         <div className="absolute top-12 right-5 z-10 h-8 w-8 overflow-hidden rounded-full ring-1 ring-card-gold-edge/60">
@@ -79,11 +91,11 @@ export default function PlayerCard({ name, position, overall, photoUrl, skills, 
         <PlayerCardName name={name} />
 
         <div className="mt-2 flex justify-center gap-2.5">
-          <StatColumn value={skills.physical} label="FÍS" />
-          <StatColumn value={skills.technical} label="TÉC" />
-          <StatColumn value={skills.tactical} label="TÁC" />
-          <StatColumn value={skills.psychological} label="MEN" />
-          {goalkeeping != null && <StatColumn value={goalkeeping} label="ARQ" />}
+          <StatColumn value={skills.physical} label={t('FÍS')} />
+          <StatColumn value={skills.technical} label={t('TÉC')} />
+          <StatColumn value={skills.tactical} label={t('TÁC')} />
+          <StatColumn value={skills.psychological} label={t('MEN')} />
+          {goalkeeping != null && <StatColumn value={goalkeeping} label={t('ARQ')} />}
         </div>
       </div>
 
@@ -92,7 +104,7 @@ export default function PlayerCard({ name, position, overall, photoUrl, skills, 
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            aria-label={photoUrl ? `Ver foto de ${name}` : `Editar a ${name}`}
+            aria-label={photoUrl ? t('Ver foto de {{name}}', { name }) : t('Editar a {{name}}', { name })}
             className="absolute inset-0 z-20 cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
           <PlayerPhotoModal

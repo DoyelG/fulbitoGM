@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import { Trans, useTranslation } from 'react-i18next'
 import { FiAlertTriangle, FiEdit2 } from 'react-icons/fi'
 import Button from '@/components/Button'
 
@@ -23,13 +24,14 @@ type Props = {
 }
 
 function PhotoRow({ row }: { row: SummaryRow }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2">
-      <span>{row.label}:</span>
+      <span>{t(row.label)}:</span>
       {row.beforeImg && (
         <Image
           src={row.beforeImg}
-          alt="Foto anterior"
+          alt={t('Foto anterior')}
           width={32}
           height={32}
           className="h-8 w-8 rounded-full object-cover opacity-50 ring-1 ring-gray-300"
@@ -39,13 +41,13 @@ function PhotoRow({ row }: { row: SummaryRow }) {
       {row.afterImg ? (
         <Image
           src={row.afterImg}
-          alt="Foto nueva"
+          alt={t('Foto nueva')}
           width={32}
           height={32}
           className="h-8 w-8 rounded-full object-cover ring-1 ring-primary"
         />
       ) : (
-        <span className="font-medium text-black">Sin foto</span>
+        <span className="font-medium text-black">{t('Sin foto')}</span>
       )}
     </div>
   )
@@ -62,7 +64,8 @@ export default function PlayerSaveSummary({
   onConfirm,
   onContinue,
 }: Props) {
-  const actionLabel = mode === 'create' ? 'Guardar jugador' : 'Actualizar jugador'
+  const { t } = useTranslation()
+  const actionLabel = mode === 'create' ? t('Guardar jugador') : t('Actualizar jugador')
 
   if (linkError) {
     return (
@@ -71,12 +74,15 @@ export default function PlayerSaveSummary({
           <FiAlertTriangle className="text-amber-700" size={20} aria-hidden />
         </div>
         <p role="alert" className="text-gray-800">
-          <span className="font-medium text-gray-900">{playerName}</span> se guardó, pero no se pudo vincular:{' '}
-          {linkError}
+          <Trans
+            i18nKey="<strong>{{name}}</strong> se guardó, pero no se pudo vincular: {{error}}"
+            values={{ name: playerName, error: linkError }}
+            components={{ strong: <span className="font-medium text-gray-900" /> }}
+          />
         </p>
         <div className="mt-6 flex justify-center">
           <Button type="button" block onClick={onContinue}>
-            Ir a jugadores
+            {t('Ir a jugadores')}
           </Button>
         </div>
       </div>
@@ -89,8 +95,15 @@ export default function PlayerSaveSummary({
         <FiEdit2 className="text-primary" size={20} aria-hidden />
       </div>
       <p className="text-gray-700">
-        ¿Confirmás {mode === 'edit' ? 'actualizar' : 'guardar'} los datos de{' '}
-        <span className="font-medium text-gray-900">{playerName}</span>?
+        <Trans
+          i18nKey={
+            mode === 'edit'
+              ? '¿Confirmás actualizar los datos de <strong>{{name}}</strong>?'
+              : '¿Confirmás guardar los datos de <strong>{{name}}</strong>?'
+          }
+          values={{ name: playerName }}
+          components={{ strong: <span className="font-medium text-gray-900" /> }}
+        />
       </p>
       {rows.length > 0 && (
         <div className="mt-3 space-y-1 text-left text-sm text-gray-700">
@@ -99,7 +112,7 @@ export default function PlayerSaveSummary({
               <PhotoRow key={row.label} row={row} />
             ) : (
               <p key={row.label}>
-                {row.label}:{' '}
+                {t(row.label)}:{' '}
                 {row.before !== undefined && <span className="text-gray-500 line-through">{row.before}</span>}{' '}
                 <span className="font-medium text-black">{row.after}</span>
               </p>
@@ -114,10 +127,10 @@ export default function PlayerSaveSummary({
       )}
       <div className="mt-6 flex justify-center gap-3">
         <Button type="button" variant="secondary" block disabled={saving} onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="button" block disabled={saving} onClick={onConfirm}>
-          {saving ? 'Guardando...' : actionLabel}
+          {saving ? t('Guardando...') : actionLabel}
         </Button>
       </div>
     </div>

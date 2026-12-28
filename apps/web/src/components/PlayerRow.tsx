@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type CSSProperties, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Player } from '@/store/usePlayerStore'
 import Button from '@/components/Button'
 
@@ -27,6 +28,7 @@ export default function PlayerRow({
   isMultiSelector,
   groupName,
 }: Props) {
+  const { t } = useTranslation()
   const [origin, setOrigin] = useState<Origin | null>(null)
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -74,9 +76,9 @@ export default function PlayerRow({
           onClick={onToggleGoalkeeper}
           disabled={isGoalkeeperDisabled}
           aria-pressed={isGoalkeeper}
-          title={isGoalkeeper ? 'Quitar como arquero' : 'Marcar como arquero'}
+          title={isGoalkeeper ? t('Quitar como arquero') : t('Marcar como arquero')}
         >
-          🧤 Arquero
+          🧤 {t('Arquero')}
         </Button>
       )}
     </div>

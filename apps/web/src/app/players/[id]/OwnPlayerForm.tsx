@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Player } from '@fulbito/types'
 import { positionOptions } from '@fulbito/utils'
 import Button from '@/components/Button'
@@ -15,6 +16,7 @@ const fieldClassName =
 type SaveState = { kind: 'idle' } | { kind: 'saving' } | { kind: 'saved' } | { kind: 'error'; message: string }
 
 export default function OwnPlayerForm({ player }: { player: Player }) {
+  const { t } = useTranslation()
   const updatePlayer = usePlayerStore((state) => state.updatePlayer)
   const [name, setName] = useState(player.name)
   const [position, setPosition] = useState(player.position)
@@ -32,18 +34,18 @@ export default function OwnPlayerForm({ player }: { player: Player }) {
       await updatePlayer(player.id, { name: trimmedName, position })
       setSaveState({ kind: 'saved' })
     } catch {
-      setSaveState({ kind: 'error', message: 'No se pudieron guardar los cambios. Probá de nuevo.' })
+      setSaveState({ kind: 'error', message: t('No se pudieron guardar los cambios. Probá de nuevo.') })
     }
   }
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="grid gap-3" aria-busy={saveState.kind === 'saving'}>
-      <h3 className="text-sm font-semibold text-gray-900">Tu jugador</h3>
+      <h3 className="text-sm font-semibold text-gray-900">{t('Tu jugador')}</h3>
       <OwnPlayerPhotoUpload player={player} />
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="own-player-name" className="block text-sm font-medium text-gray-900">
-            Nombre
+            {t('Nombre')}
           </label>
           <input
             id="own-player-name"
@@ -61,7 +63,7 @@ export default function OwnPlayerForm({ player }: { player: Player }) {
         </div>
         <div>
           <label htmlFor="own-player-position" className="block text-sm font-medium text-gray-900">
-            Posición
+            {t('Posición')}
           </label>
           <select
             id="own-player-position"
@@ -75,7 +77,7 @@ export default function OwnPlayerForm({ player }: { player: Player }) {
           >
             {positionOptions.map(({ value, label }) => (
               <option key={value} value={value}>
-                {label}
+                {t(label)}
               </option>
             ))}
           </select>
@@ -83,7 +85,7 @@ export default function OwnPlayerForm({ player }: { player: Player }) {
       </div>
       <div className="flex items-center justify-end gap-3">
         <p aria-live="polite" className="text-sm">
-          {saveState.kind === 'saved' && <span className="text-gray-700">Cambios guardados.</span>}
+          {saveState.kind === 'saved' && <span className="text-gray-700">{t('Cambios guardados.')}</span>}
           {saveState.kind === 'error' && (
             <span id="own-player-error" role="alert" className="text-orange-700">
               {saveState.message}
@@ -91,7 +93,7 @@ export default function OwnPlayerForm({ player }: { player: Player }) {
           )}
         </p>
         <Button type="submit" variant="primary" size="md" disabled={!canSubmit}>
-          {saveState.kind === 'saving' ? 'Guardando…' : 'Guardar'}
+          {saveState.kind === 'saving' ? t('Guardando…') : t('Guardar')}
         </Button>
       </div>
     </form>
