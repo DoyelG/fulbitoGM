@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { Fragment } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Match, Player } from '@fulbito/types'
 import type { AwardAccent } from '@fulbito/utils'
 import { AwardCard } from '@/components/AwardCard'
@@ -40,6 +41,7 @@ const ACCENT_WASH: Record<AwardAccent, string> = {
 }
 
 export function AwardsClient({ players, matches }: Props) {
+  const { t } = useTranslation()
   const { selection, isHallOfFame, availableYears, onSelectSeason, podiums, seasonChampions, hallOfFame, championship } =
     useAnnualAwards(players, matches)
 
@@ -117,7 +119,7 @@ export function AwardsClient({ players, matches }: Props) {
                       <div className="flex-1 text-center sm:text-left">
                         <span className={`mb-3 inline-block h-1.5 w-10 rounded-full ${ACCENT_BAR[podium.def.accent]}`} />
                         <h2 className="text-2xl font-black italic tracking-tight">{podium.def.title}</h2>
-                        <p className="mt-2 text-gray-700">{podium.def.subtitle}</p>
+                        <p className="mt-2 text-gray-700">{t(podium.def.subtitle, podium.def.subtitleValues ?? {})}</p>
                         <AwardRunnersUp entries={podium.runnersUp} unitLabel={podium.def.unitLabel} />
                       </div>
                       <div className="w-full max-w-[220px] shrink-0">

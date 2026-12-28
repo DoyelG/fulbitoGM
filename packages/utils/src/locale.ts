@@ -3,6 +3,12 @@ export type Locale = (typeof SUPPORTED_LOCALES)[number]
 
 export const DEFAULT_LOCALE: Locale = 'es'
 
+const DATE_LOCALES: Record<Locale, string> = { es: 'es-AR', en: 'en-US' }
+
+export function getDateLocale(language: string): string {
+  return DATE_LOCALES[isSupportedLocale(language) ? language : DEFAULT_LOCALE]
+}
+
 const DEFAULT_PRIORITY = 1
 const MIN_PRIORITY = 0
 const MAX_PRIORITY = 1
