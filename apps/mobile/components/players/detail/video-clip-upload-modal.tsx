@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { ThemedText } from '@/components/themed-text'
+import { useDateLocale } from '@/hooks/use-date-locale'
 import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './video-clip-upload-modal.styles'
 import { PrimaryGradient } from '@/components/primary-gradient'
@@ -30,6 +31,7 @@ type Props = {
 
 export function VideoClipUploadModal({ visible, matches, currentPlayerId, lockedMatchId, onSubmit, onClose }: Props) {
   const { t } = useTranslation()
+  const dateLocale = useDateLocale()
   const { colors } = useAppTheme()
   const [matchId, setMatchId] = useState(lockedMatchId ?? '')
   const [playerIds, setPlayerIds] = useState<string[]>([])
@@ -114,7 +116,9 @@ export function VideoClipUploadModal({ visible, matches, currentPlayerId, locked
             {lockedMatchId ? (
               <View style={[styles.optionRow, { borderColor: colors.border }]}>
                 <ThemedText style={[styles.optionText, { color: colors.text }]}>
-                  {selectedMatch ? `${new Date(selectedMatch.date).toLocaleDateString()} · ${selectedMatch.type}` : '—'}
+                  {selectedMatch
+                    ? `${new Date(selectedMatch.date).toLocaleDateString(dateLocale)} · ${selectedMatch.type}`
+                    : '—'}
                 </ThemedText>
               </View>
             ) : (
@@ -125,13 +129,13 @@ export function VideoClipUploadModal({ visible, matches, currentPlayerId, locked
                   style={[styles.optionRow, { borderColor: matchId === m.id ? colors.primaryText : colors.border }]}
                   accessibilityRole="button"
                   accessibilityLabel={t('Partido {{date}} {{matchType}}', {
-                    date: new Date(m.date).toLocaleDateString(),
+                    date: new Date(m.date).toLocaleDateString(dateLocale),
                     matchType: m.type,
                   })}
                   accessibilityState={{ selected: matchId === m.id }}
                 >
                   <ThemedText style={[styles.optionText, { color: colors.text }]}>
-                    {new Date(m.date).toLocaleDateString()} · {m.type}
+                    {new Date(m.date).toLocaleDateString(dateLocale)} · {m.type}
                   </ThemedText>
                   {matchId === m.id && <MaterialIcons name="check" size={18} color={colors.primaryText} />}
                 </Pressable>
