@@ -77,27 +77,26 @@ Storage guarda, por torneo, fotos de jugadores (`players/{torneo}/`), clips de v
 
 ## Idiomas
 
-La web y mobile están en español e inglés con `i18next` y `react-i18next`. **El texto en español es la clave**: `t('Guardar')` busca `"Guardar"` en el catálogo del idioma activo y, si falta, muestra el español. Mobile está traducida; en la web, por ahora, la navegación, el login, `/auth/action` y el inicio.
+La app se puede usar en **español o inglés**. Cada persona elige el idioma: en la web desde la barra o el menú de usuario, y en mobile desde el login o el menú lateral. Si no eligió, se usa el del navegador o el del celular.
 
-|                      | Web                                                         | Mobile                                         |
-| -------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
-| Catálogos            | `apps/web/src/locales/{es,en}/translation.json`             | `apps/mobile/locales/{es,en}/translation.json` |
-| Dónde se guarda      | Cookie                                                      | AsyncStorage                                   |
-| Si no se eligió nada | El idioma del navegador                                     | El idioma del dispositivo                      |
-| Cómo se usa          | `useTranslation()`; en server components, `getServerI18n()` | `useTranslation()`                             |
-| Fechas               | `useDateLocale()`                                           | `useDateLocale()`                              |
+**Qué está traducido:** mobile y, en la web, la navegación, el login, los links de los correos de la cuenta y el inicio. Los correos siguen en español.
 
-Para agregar un texto: usarlo con `t('...')`, sumarlo a los dos catálogos y correr el chequeo.
+**Cómo funciona:** cada texto de pantalla se escribe en español dentro de `t('...')`, y la traducción está en un archivo por idioma:
+
+- Web: `apps/web/src/locales/`
+- Mobile: `apps/mobile/locales/`
+
+**Si agregás o cambiás un texto:**
+
+1. Escribilo como `t('Mi texto')`.
+2. Agregalo en el archivo `es` y en el `en` de esa app.
+3. Corré el chequeo desde la raíz.
 
 ```bash
-pnpm i18n:check   # falla si falta una clave o si hay un texto nuevo sin t()
+pnpm i18n:check
 ```
 
-- Los plurales llevan dos claves, `_one` y `_other`: `t('{{count}} gol', { count })`.
-- Cambiar un texto en español cambia la clave: hay que actualizarla en los dos catálogos.
-- `@fulbito/utils` y `@fulbito/firebase` no traducen. Devuelven el texto en español (premios, roles, posiciones, errores) y la app lo pasa por `t()`. Esas claves no aparecen literales en el código y el chequeo no las detecta: se agregan a mano.
-- `apps/web/i18next-lint-baseline.json` lista los textos de la web que todavía no se tradujeron. Al traducirlos se regenera con `pnpm --filter @fulbito/web exec i18next-cli lint --update-baseline`.
-- `expo-localization` es un módulo nativo: después de instalarlo hay que recompilar mobile con `ios` o `android`.
+Si falla, te dice qué falta: una traducción o un texto sin `t()`. Si marca algo que no se traduce (una marca, un emoji), se agrega a las excepciones con `pnpm --filter @fulbito/web exec i18next-cli lint --update-baseline` (o `@fulbito/mobile`). No detecta todo (por ejemplo, textos que vienen de `packages/`, como premios, posiciones o errores), así que conviene mirar la pantalla en inglés.
 
 ## Levantar el proyecto
 
