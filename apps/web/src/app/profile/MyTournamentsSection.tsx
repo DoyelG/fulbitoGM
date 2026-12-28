@@ -2,10 +2,11 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useTranslation } from 'react-i18next'
 import { FiAward } from 'react-icons/fi'
 import { TrophyIcon, UserIcon } from '@heroicons/react/24/outline'
 import type { MyTournament } from '@fulbito/types'
-import { isPersonalTournament, unreadCommentsLabel } from '@fulbito/utils'
+import { isPersonalTournament } from '@fulbito/utils'
 import { ROLE_LABELS, ROLE_STYLES } from '@/components/tournaments/tournament-roles'
 import { useTournamentStore } from '@/store/useTournamentStore'
 import ProfileSection from './ProfileSection'
@@ -25,18 +26,19 @@ export default function MyTournamentsSection({
   unreadByTournament,
   index,
 }: Props) {
+  const { t } = useTranslation()
   const setActiveTournament = useTournamentStore((state) => state.setActiveTournament)
   const sortedTournaments = [...myTournaments].sort(
     (a, b) => Number(isPersonalTournament(b.tournament)) - Number(isPersonalTournament(a.tournament)),
   )
 
   return (
-    <ProfileSection icon={FiAward} title="Mis torneos" index={index}>
+    <ProfileSection icon={FiAward} title={t('Mis torneos')} index={index}>
       {myTournaments.length === 0 ? (
         <p className="text-sm text-gray-700">
-          Todavía no sos parte de ningún torneo.{' '}
+          {t('Todavía no sos parte de ningún torneo.')}{' '}
           <Link href="/tournaments" className="font-medium text-primary hover:underline">
-            Creá uno o aceptá una invitación
+            {t('Creá uno o aceptá una invitación')}
           </Link>
           .
         </p>
@@ -72,32 +74,35 @@ export default function MyTournamentsSection({
                     </Link>
                     {isPersonal ? (
                       <span className="rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-semibold text-orange-800">
-                        Personal
+                        {t('Personal')}
                       </span>
                     ) : (
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_STYLES[membership.role]}`}
                       >
-                        {ROLE_LABELS[membership.role]}
+                        {t(ROLE_LABELS[membership.role])}
                       </span>
                     )}
                     {tournament.id === activeTournamentId && (
                       <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-white">
-                        Activo
+                        {t('Activo')}
                       </span>
                     )}
                   </span>
                   <span className="mt-0.5 block truncate text-sm text-gray-700">
-                    {playerName ? `Jugador: ${playerName}` : 'Sin jugador vinculado'}
+                    {playerName ? t('Jugador: {{playerName}}', { playerName }) : t('Sin jugador vinculado')}
                   </span>
                   {unread > 0 && (
                     <button
                       type="button"
                       onClick={() => setActiveTournament(tournament.id)}
-                      aria-label={`${unreadCommentsLabel(unread)}. Activar ${tournament.name} para verlos`}
+                      aria-label={t('{{count}} mensaje sin leer. Activar {{tournamentName}} para verlos', {
+                        count: unread,
+                        tournamentName: tournament.name,
+                      })}
                       className="relative z-10 mt-1 inline-block rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-semibold text-orange-800 transition-colors hover:bg-secondary/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
                     >
-                      {unreadCommentsLabel(unread)}
+                      {t('{{count}} mensaje sin leer', { count: unread })}
                     </button>
                   )}
                 </span>
@@ -105,10 +110,10 @@ export default function MyTournamentsSection({
                   <button
                     type="button"
                     onClick={() => setActiveTournament(tournament.id)}
-                    aria-label={`Activar ${tournament.name}`}
+                    aria-label={t('Activar {{tournamentName}}', { tournamentName: tournament.name })}
                     className="relative z-10 inline-flex min-h-11 shrink-0 items-center rounded-full bg-primary-dark/10 px-4 text-sm font-medium text-primary-dark transition-colors hover:bg-primary-dark/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:min-h-0 sm:py-1.5"
                   >
-                    Activar
+                    {t('Activar')}
                   </button>
                 )}
               </li>
