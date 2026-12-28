@@ -1,5 +1,6 @@
 import { router, Tabs, usePathname } from 'expo-router'
 import React, { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ActivityIndicator, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
@@ -14,6 +15,7 @@ import { styles } from '@/components/tabs-layout.styles'
 const ROUTES_WITHOUT_TOURNAMENT = ['/tournaments', '/profile', '/messages']
 
 export default function TabLayout() {
+  const { t } = useTranslation()
   const colorScheme = useColorScheme()
   const isDark = colorScheme === 'dark'
   const palette = isDark ? Colors.dark : Colors.light
@@ -102,7 +104,7 @@ export default function TabLayout() {
       </Tabs>
       {isWaiting && (
         <View style={[styles.overlay, { backgroundColor: palette.background }]} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={palette.primaryText} accessibilityLabel="Cargando torneo" />
+          <ActivityIndicator color={palette.primaryText} accessibilityLabel={t('Cargando torneo')} />
         </View>
       )}
     </View>

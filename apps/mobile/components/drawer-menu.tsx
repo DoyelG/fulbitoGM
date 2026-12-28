@@ -3,12 +3,16 @@ import NotificationBadge from '@/components/ui/notification-badge/notification-b
 import { UserAvatar } from '@/components/user-avatar'
 import { Ionicons } from '@expo/vector-icons'
 import * as Application from 'expo-application'
+import { SUPPORTED_LOCALES } from '@fulbito/utils'
 import React, { type ComponentProps } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Animated, { useAnimatedStyle, interpolate, type SharedValue } from 'react-native-reanimated'
 import { User } from '@/constants/auth'
+import { LANGUAGE_NAMES } from '@/constants/language-names'
 import { DrawerColors } from '@/constants/theme'
+import { useLocale } from '@/contexts/I18nContext'
 import { useAppTheme } from '@/hooks/use-theme'
 
 type DrawerMenuProps = {
@@ -95,9 +99,13 @@ export function DrawerMenu({
   onLogout,
   onDeleteUser,
 }: DrawerMenuProps) {
+  const { t } = useTranslation()
+  const { locale, setLocale } = useLocale()
   const insets = useSafeAreaInsets()
   const { colors } = useAppTheme()
   const { height: windowHeight } = useWindowDimensions()
+
+  const nextLocale = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length]
 
   const backdropStyle = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0, 1], [0, 1]),
@@ -110,7 +118,7 @@ export function DrawerMenu({
   return (
     <View style={[StyleSheet.absoluteFill, styles.root]} pointerEvents={isOpen ? 'auto' : 'none'}>
       <Animated.View style={[StyleSheet.absoluteFill, styles.backdrop, backdropStyle]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Cerrar menú" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={t('Cerrar menú')} />
       </Animated.View>
 
       <Animated.View style={[styles.sheet, sheetStyle, { paddingBottom: insets.bottom + 16 }]}>
@@ -128,29 +136,36 @@ export function DrawerMenu({
           <View style={styles.divider} />
           <DrawerItem
             icon="trophy-outline"
-            label="Mis torneos"
-            subtitle={tournamentName ?? 'Elegí un torneo'}
+            label={t('Mis torneos')}
+            subtitle={tournamentName ?? t('Elegí un torneo')}
             onPress={onOpenTournaments}
           />
           {tournamentName && !isPersonal && (
-            <DrawerItem icon="people-outline" label="Miembros" onPress={onOpenMembers} />
+            <DrawerItem icon="people-outline" label={t('Miembros')} onPress={onOpenMembers} />
           )}
           {tournamentName && !isPersonal && canManage && (
             <DrawerItem
               icon="mail-unread-outline"
-              label="Solicitudes"
+              label={t('Solicitudes')}
               badgeCount={pendingCount}
               onPress={onOpenRequests}
             />
           )}
-          <DrawerItem icon="person-outline" label="Ver perfil" onPress={onOpenProfile} />
-          <DrawerItem icon="log-out-outline" label="Cerrar sesión" tone="danger" onPress={onLogout} />
+          <DrawerItem icon="person-outline" label={t('Ver perfil')} onPress={onOpenProfile} />
+          <DrawerItem
+            icon="language-outline"
+            label={t('Idioma')}
+            subtitle={LANGUAGE_NAMES[locale]}
+            hint={t('Cambiar idioma a {{language}}', { language: LANGUAGE_NAMES[nextLocale] })}
+            onPress={() => setLocale(nextLocale)}
+          />
+          <DrawerItem icon="log-out-outline" label={t('Cerrar sesión')} tone="danger" onPress={onLogout} />
           <DrawerItem
             icon="trash-outline"
-            label="Eliminar Usuario"
+            label={t('Eliminar Usuario')}
             tone="danger"
             iconColor={colors.danger}
-            hint="Elimina tu cuenta de forma permanente"
+            hint={t('Elimina tu cuenta de forma permanente')}
             onPress={onDeleteUser}
           />
           <View style={styles.appVersionInfo}>

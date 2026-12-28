@@ -1,28 +1,32 @@
 import type { PersonalSummary } from '@fulbito/utils'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
 
 import { styles } from './personal-stats-grid.styles'
 
-function streakLabel(streak: PersonalSummary['streak']): string {
+function getStreakLabel(t: TFunction, streak: PersonalSummary['streak']): string {
   if (!streak.kind) return '—'
-  const noun = streak.kind === 'win' ? 'V' : 'D'
-  return `${streak.count}${noun}`
+  return streak.kind === 'win'
+    ? t('{{streakCount}}V', { streakCount: streak.count })
+    : t('{{streakCount}}D', { streakCount: streak.count })
 }
 
 export function PersonalStatsGrid({ summary }: { summary: PersonalSummary }) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const stats = [
-    { label: 'Partidos', value: String(summary.matches) },
-    { label: 'Goles', value: String(summary.goals) },
-    { label: 'Goles por partido', value: String(summary.goalsPerMatch) },
-    { label: 'Ganados', value: String(summary.wins) },
-    { label: 'Empatados', value: String(summary.draws) },
-    { label: 'Perdidos', value: String(summary.losses) },
-    { label: '% de victorias', value: `${summary.winRate}%` },
-    { label: 'Rendimiento medio', value: summary.matches ? String(summary.avgPerformance) : '—' },
-    { label: 'Racha actual', value: streakLabel(summary.streak) },
+    { label: t('Partidos'), value: String(summary.matches) },
+    { label: t('Goles'), value: String(summary.goals) },
+    { label: t('Goles por partido'), value: String(summary.goalsPerMatch) },
+    { label: t('Ganados'), value: String(summary.wins) },
+    { label: t('Empatados'), value: String(summary.draws) },
+    { label: t('Perdidos'), value: String(summary.losses) },
+    { label: t('% de victorias'), value: `${summary.winRate}%` },
+    { label: t('Rendimiento medio'), value: summary.matches ? String(summary.avgPerformance) : '—' },
+    { label: t('Racha actual'), value: getStreakLabel(t, summary.streak) },
   ]
 
   return (

@@ -8,6 +8,8 @@ import {
   type EntryResult,
 } from '@fulbito/utils'
 import { Ionicons } from '@expo/vector-icons'
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import { useAppTheme } from '@/hooks/use-theme'
@@ -22,13 +24,17 @@ type Props = {
   onDelete: (entry: MyMatchEntry) => void
 }
 
-const RESULT_LABELS: Record<EntryResult, string> = { win: 'Ganado', loss: 'Perdido', draw: 'Empatado' }
+function getResultLabels(t: TFunction): Record<EntryResult, string> {
+  return { win: t('Ganado'), loss: t('Perdido'), draw: t('Empatado') }
+}
 
 export function PersonalMatchesList({ entries, personalTournamentId, tournamentNames, onOpen, onDelete }: Props) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
+  const resultLabels = getResultLabels(t)
 
   if (entries.length === 0) {
-    return <Text style={[styles.empty, { color: colors.muted }]}>No hay partidos para mostrar.</Text>
+    return <Text style={[styles.empty, { color: colors.muted }]}>{t('No hay partidos para mostrar.')}</Text>
   }
 
   return (
@@ -37,20 +43,32 @@ export function PersonalMatchesList({ entries, personalTournamentId, tournamentN
         const { match } = entry
         const played = getEntryPlayer(entry)
         const resultKind = getEntryResult(entry)
-        const result = RESULT_LABELS[resultKind]
+        const result = resultLabels[resultKind]
         const date = formatMatchDate(parseMatchDate(match).date)
         const label =
           match.tournamentId === personalTournamentId
             ? (getOpponentLabel(match) ?? match.type)
-            : `${tournamentNames.get(match.tournamentId) ?? 'Otro torneo'} · ${match.type}`
+            : `${tournamentNames.get(match.tournamentId) ?? t('Otro torneo')} · ${match.type}`
         const resultColor = resultKind === 'win' ? colors.success : resultKind === 'loss' ? colors.danger : colors.muted
         const deletable = match.tournamentId === personalTournamentId
+        const goals = played?.goals ?? 0
+        const performance = played?.performance ?? 0
+        const accessibilityLabel = [
+          t('Partido del {{date}}, {{scoreA}} a {{scoreB}}, {{result}}.', {
+            date,
+            scoreA: match.teamAScore,
+            scoreB: match.teamBScore,
+            result,
+          }),
+          t('{{count}} gol', { count: goals }) + ',',
+          t('rendimiento {{performance}}', { performance }),
+        ].join(' ')
         return (
           <View key={match.id} style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Pressable
               onPress={() => onOpen(entry)}
               accessibilityRole="button"
-              accessibilityLabel={`Partido del ${date}, ${match.teamAScore} a ${match.teamBScore}, ${result}. ${played?.goals ?? 0} goles, rendimiento ${played?.performance ?? 0}`}
+              accessibilityLabel={accessibilityLabel}
               style={styles.rowContent}
             >
               <View style={styles.top}>
@@ -67,7 +85,7 @@ export function PersonalMatchesList({ entries, personalTournamentId, tournamentN
                   {label}
                 </Text>
                 <Text style={[styles.stats, { color: colors.text }]}>
-                  {played?.goals ?? 0}⚽ {played?.performance ?? 0}★
+                  {goals}⚽ {performance}★
                 </Text>
               </View>
             </Pressable>
@@ -75,7 +93,7 @@ export function PersonalMatchesList({ entries, personalTournamentId, tournamentN
               <Pressable
                 onPress={() => onDelete(entry)}
                 accessibilityRole="button"
-                accessibilityLabel={`Eliminar partido del ${date}`}
+                accessibilityLabel={t('Eliminar partido del {{date}}', { date })}
                 style={styles.deleteButton}
               >
                 <Ionicons name="trash-outline" size={18} color={colors.danger} />

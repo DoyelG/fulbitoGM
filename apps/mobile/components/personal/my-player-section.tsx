@@ -1,6 +1,7 @@
 import { getGoalkeeping } from '@fulbito/utils'
 import { ActivityIndicator, Modal, View } from 'react-native'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { PlayerGoldCard } from '@/components/players/detail/player-gold-card'
@@ -14,6 +15,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 import { styles } from './my-player-section.styles'
 
 export function MyPlayerSection({ playerId }: { playerId: string }) {
+  const { t } = useTranslation()
   const { colors } = useAppTheme()
   const { activeTournament } = useTournaments()
   const { player, catSkills, overallAvg, reload, loading } = usePlayerDetail(playerId)
@@ -21,7 +23,9 @@ export function MyPlayerSection({ playerId }: { playerId: string }) {
   const [editing, setEditing] = useState(false)
 
   if (!player) {
-    return loading ? <ActivityIndicator color={colors.primaryText} accessibilityLabel="Cargando tu jugador" /> : null
+    return loading ? (
+      <ActivityIndicator color={colors.primaryText} accessibilityLabel={t('Cargando tu jugador')} />
+    ) : null
   }
 
   const handleSave = async () => {
@@ -39,7 +43,7 @@ export function MyPlayerSection({ playerId }: { playerId: string }) {
         photoUrl={player.photoUrl}
         tournamentPhotoUrl={activeTournament?.tournament.photoUrl}
       />
-      <ProfileButton label="Editar mi jugador" variant="secondary" onPress={() => setEditing(true)} />
+      <ProfileButton label={t('Editar mi jugador')} variant="secondary" onPress={() => setEditing(true)} />
       <Modal
         visible={editing}
         animationType="slide"

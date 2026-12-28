@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated'
 
@@ -10,6 +11,7 @@ type Props = {
 }
 
 export default function NotificationBadge({ count, pulse = false }: Props) {
+  const { t } = useTranslation()
   const progress = useSharedValue(0)
 
   useEffect(() => {
@@ -25,7 +27,7 @@ export default function NotificationBadge({ count, pulse = false }: Props) {
   if (count <= 0) return null
 
   return (
-    <View style={styles.wrap} accessible accessibilityLabel={`${count} notificaciones pendientes`}>
+    <View style={styles.wrap} accessible accessibilityLabel={t('{{count}} notificación pendiente', { count })}>
       {pulse && <Animated.View style={[styles.pulse, pulseStyle]} />}
       <View style={styles.badge}>
         <Text style={styles.text}>{count}</Text>
