@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useRouter } from 'next/navigation'
 import type { MatchInput, MatchLocation, MatchType, PitchPosition } from '@fulbito/types'
 import { buildMatchSchedule, onlyFinalMatches, withPitchPositions } from '@fulbito/utils'
@@ -58,6 +59,7 @@ export default function CreateDraftForm({
   draft,
   onDraftChange,
 }: Props) {
+  const { t } = useTranslation()
   const router = useRouter()
   const canManage = useCanManageTournament()
   const { matches, addMatch } = useMatchStore()
@@ -87,8 +89,11 @@ export default function CreateDraftForm({
 
   const getShirtsResponsibleLabel = () => {
     if (shirtsResponsibleId) return playerName(shirtsResponsibleId)
-    if (dutyPool.length === 0) return 'Seleccione jugadores y genere equipos'
-    return `${playerName(dutyPool[0].id)} (entre ${dutyPool.length} con menos asignaciones)`
+    if (dutyPool.length === 0) return t('Seleccione jugadores y genere equipos')
+    return t('{{name}} (entre {{count}} con menos asignaciones)', {
+      name: playerName(dutyPool[0].id),
+      count: dutyPool.length,
+    })
   }
 
   const toMatchPlayer = (player: PlayerInfo) => ({ id: player.id, name: player.name, goals: 0, performance: 0 })
@@ -116,7 +121,7 @@ export default function CreateDraftForm({
       router.push(`/history/${matchId}`)
     } catch (error) {
       console.error(error)
-      alert('Error al crear el partido')
+      alert(t('Error al crear el partido'))
     } finally {
       setIsCreatingDraft(false)
     }
@@ -127,23 +132,23 @@ export default function CreateDraftForm({
       <div className="pt-4">
         <div className="flex flex-col md:flex-row gap-3 md:items-center">
           <div className="text-sm">
-            <div className="font-semibold">Encargado de camisetas</div>
+            <div className="font-semibold">{t('Encargado de camisetas')}</div>
             <div className="text-black">{getShirtsResponsibleLabel()}</div>
           </div>
           <div className="flex-1">
             <div className="relative">
               <select
-                aria-label="Encargado de camisetas"
+                aria-label={t('Encargado de camisetas')}
                 className={selectClassName}
                 value={shirtsResponsibleId ?? ''}
                 onChange={(event) => setShirtsResponsibleId(event.target.value || null)}
               >
-                <option value="">(aleatorio entre elegibles con menos asignaciones)</option>
+                <option value="">{t('(aleatorio entre elegibles con menos asignaciones)')}</option>
                 {teamPlayers.map((player) => {
                   const isNew = eligibleExists && !playedBefore.has(player.id)
                   return (
                     <option key={player.id} value={player.id} disabled={isNew}>
-                      {player.name} (#{dutiesById.get(player.id) ?? 0}){isNew ? ' — nuevo' : ''}
+                      {player.name} (#{dutiesById.get(player.id) ?? 0}){isNew ? ` ${t('— nuevo')}` : ''}
                     </option>
                   )
                 })}
@@ -158,19 +163,19 @@ export default function CreateDraftForm({
               onClick={() => setShirtsResponsibleId((currentId) => pickRandomId(dutyPool) ?? currentId)}
             >
               <FaDice size={18} aria-hidden="true" />
-              Elegir aleatorio
+              {t('Elegir aleatorio')}
             </Button>
           </div>
         </div>
         <div className="py-2">
           <label htmlFor="match-description" className="block text-sm font-semibold mb-1">
-            Crónica
+            {t('Crónica')}
           </label>
           <textarea
             id="match-description"
             value={draft.description}
             onChange={(event) => onDraftChange({ description: event.target.value })}
-            placeholder="Escribí la crónica del partido"
+            placeholder={t('Escribí la crónica del partido')}
             className={textareaClassName}
           />
         </div>
@@ -178,11 +183,11 @@ export default function CreateDraftForm({
 
       {canManage && (
         <div className="mt-6 border-t border-gray-200 pt-4">
-          <h4 className="font-semibold mb-3">Crear partido</h4>
+          <h4 className="font-semibold mb-3">{t('Crear partido')}</h4>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:items-end lg:grid-cols-[auto_auto_minmax(0,2fr)_minmax(0,1.5fr)_auto_auto]">
             <div>
               <label htmlFor="draft-date" className="block text-sm mb-1">
-                Fecha
+                {t('Fecha')}
               </label>
               <input
                 id="draft-date"
@@ -200,7 +205,7 @@ export default function CreateDraftForm({
             />
             <div>
               <label htmlFor="draft-location" className="block text-sm mb-1">
-                Cancha
+                {t('Cancha')}
               </label>
               <AddressPicker
                 id="draft-location"
@@ -210,14 +215,14 @@ export default function CreateDraftForm({
             </div>
             <div>
               <label htmlFor="draft-name" className="block text-sm mb-1">
-                Nombre (opcional)
+                {t('Nombre (opcional)')}
               </label>
               <input
                 id="draft-name"
                 type="text"
                 value={draft.name}
                 onChange={(event) => onDraftChange({ name: event.target.value })}
-                placeholder="Ej: Partido del miércoles"
+                placeholder={t('Ej: Partido del miércoles')}
                 className={fieldClassName}
               />
             </div>
@@ -227,11 +232,11 @@ export default function CreateDraftForm({
               disabled={isCreatingDraft}
               className="h-10 w-full sm:col-span-2 lg:col-span-1 lg:w-auto whitespace-nowrap"
             >
-              {isCreatingDraft ? 'Creando...' : 'Crear partido'}
+              {isCreatingDraft ? t('Creando...') : t('Crear partido')}
             </Button>
           </div>
           <p className="mt-2 text-xs text-gray-500">
-            Se guarda como borrador en el historial. Más tarde podés completar el resultado.
+            {t('Se guarda como borrador en el historial. Más tarde podés completar el resultado.')}
           </p>
         </div>
       )}

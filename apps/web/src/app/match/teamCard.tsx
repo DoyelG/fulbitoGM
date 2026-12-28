@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import type { PlayerInfo, TeamResult } from '@/lib/teamUtils'
 
 const TEAM_COLOR_STYLES = {
@@ -15,6 +18,7 @@ type Props = {
 }
 
 export default function TeamCard({ title, team, color, winProbability, goalkeeperIds, manualIds }: Props) {
+  const { t } = useTranslation()
   const styles = TEAM_COLOR_STYLES[color]
 
   return (
@@ -25,22 +29,22 @@ export default function TeamCard({ title, team, color, winProbability, goalkeepe
           <div key={player.id} className="bg-gray-50 rounded px-3 py-2 text-center">
             <strong>{player.name}</strong>
             {goalkeeperIds.has(player.id) && (
-              <span className="ml-2" title="Arquero">
+              <span className="ml-2" title={t('Arquero')}>
                 🧤
               </span>
             )}
-            {!manualIds.has(player.id) && <span className="ml-2 text-xs font-medium text-primary">auto</span>}
+            {!manualIds.has(player.id) && <span className="ml-2 text-xs font-medium text-primary">{t('auto')}</span>}
           </div>
         ))}
       </div>
       <div className="bg-gray-100 rounded px-3 py-2 text-center font-semibold">
-        <span className="mr-2">Total habilidad:</span>
+        <span className="mr-2">{t('Total habilidad:')}</span>
         {team.totalSkill}
         <span className="mx-2">|</span>
-        <span className="mr-2">Total físico:</span>
+        <span className="mr-2">{t('Total físico:')}</span>
         {team.totalPhysical}
         <span className="mx-2">|</span>
-        <span className="mr-2">Probabilidad de victoria:</span>
+        <span className="mr-2">{t('Probabilidad de victoria:')}</span>
         {winProbability}%
       </div>
     </div>

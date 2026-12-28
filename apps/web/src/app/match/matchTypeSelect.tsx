@@ -1,6 +1,7 @@
 'use client'
 
 import type { MatchType } from '@fulbito/types'
+import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/Card'
 import Chevron from '../shared/Icons/Chevron'
 import { selectClassName } from '@/lib/field-styles'
@@ -12,10 +13,11 @@ type Props = {
 }
 
 export function MatchTypeSelect({ value, options, onChange }: Props) {
+  const { t } = useTranslation()
   return (
     <Card className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center z-3 relative">
       <label htmlFor="match-type" className="font-medium">
-        Modo de partido
+        {t('Modo de partido')}
       </label>
       <div className="relative w-full sm:w-auto">
         <select

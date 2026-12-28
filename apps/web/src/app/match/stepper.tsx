@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import { Card } from '@/components/Card'
 import { StepBadge } from '@/components/StepBadge'
 import type { Step } from './matchClient'
@@ -31,6 +34,7 @@ export function Stepper({
   unassignedManual = selectedCount,
   onStepClick,
 }: Props) {
+  const { t } = useTranslation()
   const playersProgress =
     requiredPlayers > 0 ? Math.max(1 - Math.abs(requiredPlayers - selectedCount) / requiredPlayers, 0) : 0
   const teamsProgress =
@@ -49,7 +53,7 @@ export function Stepper({
           <>
             <StepBadge step={step.id} active={isReached} />
             <span className={`${isReached ? 'font-semibold text-gray-900' : 'text-gray-400'} hidden sm:inline`}>
-              {step.title}
+              {t(step.title)}
             </span>
           </>
         )
@@ -64,7 +68,7 @@ export function Stepper({
               <button
                 type="button"
                 onClick={() => onStepClick(step.id)}
-                aria-label={`Volver al paso ${step.id}: ${step.title}`}
+                aria-label={t('Volver al paso {{step}}: {{title}}', { step: step.id, title: t(step.title) })}
                 className="flex items-center gap-3 rounded-md hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 {stepLabel}

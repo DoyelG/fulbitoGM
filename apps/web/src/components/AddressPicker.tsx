@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Address, MatchLocation } from '@fulbito/types'
 import { addressToMatchLocation } from '@fulbito/utils'
 import { useAddressStore, type AddressInput } from '@/store/useAddressStore'
@@ -17,6 +18,7 @@ type AddressPickerProps = {
 }
 
 export default function AddressPicker({ id, value, onChange }: AddressPickerProps) {
+  const { t } = useTranslation()
   const { addresses: allAddresses, initLoad, addAddress } = useAddressStore()
   const addresses = allAddresses.filter((address) => address.name?.trim())
   const [modal, setModal] = useState<'none' | 'create' | 'manage'>('none')
@@ -35,7 +37,7 @@ export default function AddressPicker({ id, value, onChange }: AddressPickerProp
       onChange(addressToMatchLocation(address))
       setModal('none')
     } catch {
-      setCreateError('No se pudo guardar la cancha.')
+      setCreateError(t('No se pudo guardar la cancha.'))
     }
   }
 
@@ -54,14 +56,14 @@ export default function AddressPicker({ id, value, onChange }: AddressPickerProp
           <select
             id={id}
             className="h-full w-full appearance-none border-none bg-transparent pl-3 pr-8 focus:outline-none"
-            aria-label="Cancha"
+            aria-label={t('Cancha')}
             value={selectedAddress?.id ?? ''}
             onChange={(event) => {
               const found = addresses.find((address) => address.id === event.target.value)
               onChange(found ? addressToMatchLocation(found) : null)
             }}
           >
-            <option value="">Seleccionar cancha...</option>
+            <option value="">{t('Seleccionar cancha...')}</option>
             {addresses.map((address) => (
               <option key={address.id} value={address.id}>
                 {address.name}
@@ -80,13 +82,13 @@ export default function AddressPicker({ id, value, onChange }: AddressPickerProp
         />
       </div>
 
-      <Modal open={modal === 'create'} onClose={() => setModal('none')} title="Agregar Cancha">
+      <Modal open={modal === 'create'} onClose={() => setModal('none')} title={t('Agregar cancha')}>
         {createError && (
           <p role="alert" className="mb-3 text-sm text-orange-700">
             {createError}
           </p>
         )}
-        <AddressForm submitLabel="Guardar cancha" onCancel={() => setModal('none')} onSubmit={handleCreate} />
+        <AddressForm submitLabel={t('Guardar cancha')} onCancel={() => setModal('none')} onSubmit={handleCreate} />
       </Modal>
 
       <AddressManagerModal

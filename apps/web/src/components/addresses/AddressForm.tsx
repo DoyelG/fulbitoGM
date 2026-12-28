@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { AddressInput } from '@/store/useAddressStore'
 import Button from '@/components/Button'
 
@@ -32,6 +33,7 @@ async function geocode(street: string): Promise<Coords | null> {
 }
 
 export default function AddressForm({ initial, submitLabel, onCancel, onSubmit }: Props) {
+  const { t } = useTranslation()
   const [name, setName] = useState(initial?.name ?? '')
   const [street, setStreet] = useState(initial?.street ?? '')
   const [coords, setCoords] = useState<Coords | null | undefined>(undefined)
@@ -45,11 +47,11 @@ export default function AddressForm({ initial, submitLabel, onCancel, onSubmit }
   return (
     <div>
       <label htmlFor="address-name" className="block text-sm font-medium mb-1">
-        Nombre
+        {t('Nombre')}
       </label>
       <input
         id="address-name"
-        placeholder="Ingresar el Nombre de la cancha"
+        placeholder={t('Ingresar el Nombre de la cancha')}
         value={name}
         onChange={(event) => {
           setName(event.target.value)
@@ -59,11 +61,11 @@ export default function AddressForm({ initial, submitLabel, onCancel, onSubmit }
       />
 
       <label htmlFor="address-street" className="block text-sm font-medium mb-1 mt-3">
-        Dirección
+        {t('Dirección')}
       </label>
       <input
         id="address-street"
-        placeholder="Ingresar la Dirección de la cancha"
+        placeholder={t('Ingresar la Dirección de la cancha')}
         value={street}
         onChange={(event) => {
           setStreet(event.target.value)
@@ -73,17 +75,17 @@ export default function AddressForm({ initial, submitLabel, onCancel, onSubmit }
       />
 
       {mapUrl && (
-        <iframe title="Vista previa de la ubicación" src={mapUrl} className="mt-3 h-60 w-full rounded border" />
+        <iframe title={t('Vista previa de la ubicación')} src={mapUrl} className="mt-3 h-60 w-full rounded border" />
       )}
-      {coords === null && <p className="mt-3 text-sm text-gray-500">No se encontró esa dirección.</p>}
+      {coords === null && <p className="mt-3 text-sm text-gray-500">{t('No se encontró esa dirección.')}</p>}
 
       <div className="flex gap-3 mt-6">
         <Button variant="secondary" block onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         {coords === undefined ? (
           <Button block onClick={async () => setCoords(await geocode(street))} disabled={!name || !street}>
-            Continuar
+            {t('Continuar')}
           </Button>
         ) : (
           <Button block onClick={() => onSubmit({ name, street })} disabled={!coords}>

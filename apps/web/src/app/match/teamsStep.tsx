@@ -1,6 +1,7 @@
 'use client'
 
 import type { DragEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SparklesIcon } from '@heroicons/react/24/outline'
 import type { PlayerInfo } from '@/lib/teamUtils'
 import { Card } from '@/components/Card'
@@ -28,12 +29,18 @@ export default function TeamsStep({
   onReset,
   onContinue,
 }: Props) {
+  const { t } = useTranslation()
   const allAssigned = unassigned.length === 0
 
   const columns: { target: DropTarget; title: string; subtitle?: string; players: PlayerInfo[] }[] = [
-    { target: 'unassigned', title: 'Sin asignar', subtitle: 'Se completan solos al generar', players: unassigned },
-    { target: 'a', title: `Equipo A`, players: teamA },
-    { target: 'b', title: `Equipo B`, players: teamB },
+    {
+      target: 'unassigned',
+      title: t('Sin asignar'),
+      subtitle: t('Se completan solos al generar'),
+      players: unassigned,
+    },
+    { target: 'a', title: t('Equipo A'), players: teamA },
+    { target: 'b', title: t('Equipo B'), players: teamB },
   ]
 
   const handleDrop = (event: DragEvent<HTMLDivElement>, target: DropTarget) => {
@@ -45,10 +52,12 @@ export default function TeamsStep({
 
   return (
     <Card className="mt-6">
-      <h3 className="text-xl font-semibold">Configuración manual</h3>
+      <h3 className="text-xl font-semibold">{t('Configuración manual')}</h3>
       <p className="mb-6 text-gray-500 text-sm">
-        <strong>Arrastre</strong> jugadores para asignarlos a equipos. Los jugadores no asignados se completarán
-        automáticamente al generar equipos.
+        <strong>{t('Arrastre')}</strong>{' '}
+        {t(
+          'jugadores para asignarlos a equipos. Los jugadores no asignados se completarán automáticamente al generar equipos.',
+        )}
       </p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {columns.map(({ target, title, subtitle, players }) => (
@@ -75,12 +84,12 @@ export default function TeamsStep({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-3">
           <Button variant="secondary" onClick={onReset}>
-            Reiniciar
+            {t('Reiniciar')}
           </Button>
         </div>
         <Button variant={allAssigned ? 'primary' : 'tertiary'} onClick={onContinue}>
           {!allAssigned && <SparklesIcon className="h-4 w-4" aria-hidden="true" />}
-          {allAssigned ? 'Confirmar equipos' : 'Completar el resto'}
+          {allAssigned ? t('Confirmar equipos') : t('Completar el resto')}
         </Button>
       </div>
     </Card>
