@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline'
 
 type Props = {
@@ -22,18 +25,19 @@ function visiblePages(current: number, total: number): (number | 'gap')[] {
 }
 
 export default function CommentsPagination({ page, pageCount, disabled = false, onPageChange }: Props) {
+  const { t } = useTranslation()
   if (pageCount <= 1) return null
 
   return (
     <nav
-      aria-label="Páginas de comentarios"
+      aria-label={t('Páginas de comentarios')}
       className="mt-5 flex items-center justify-center gap-1 border-t border-gray-100 pt-3"
     >
       <button
         type="button"
         onClick={() => onPageChange(page - 1)}
         disabled={disabled || page === 0}
-        aria-label="Página anterior"
+        aria-label={t('Página anterior')}
         className={`${buttonClassName} text-gray-700 hover:bg-gray-100 disabled:text-gray-300 disabled:hover:bg-transparent`}
       >
         <ChevronLeftIcon className="h-4 w-4" aria-hidden />
@@ -49,7 +53,7 @@ export default function CommentsPagination({ page, pageCount, disabled = false, 
             type="button"
             onClick={() => onPageChange(item)}
             disabled={disabled}
-            aria-label={`Página ${item + 1}`}
+            aria-label={t('Página {{page}}', { page: item + 1 })}
             aria-current={item === page ? 'page' : undefined}
             className={`${buttonClassName} ${
               item === page ? 'bg-primary text-white' : 'text-gray-800 hover:bg-gray-100'
@@ -63,7 +67,7 @@ export default function CommentsPagination({ page, pageCount, disabled = false, 
         type="button"
         onClick={() => onPageChange(page + 1)}
         disabled={disabled || page >= pageCount - 1}
-        aria-label="Página siguiente"
+        aria-label={t('Página siguiente')}
         className={`${buttonClassName} text-gray-700 hover:bg-gray-100 disabled:text-gray-300 disabled:hover:bg-transparent`}
       >
         <ChevronRightIcon className="h-4 w-4" aria-hidden />

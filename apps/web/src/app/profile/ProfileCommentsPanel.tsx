@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { MyTournament } from '@fulbito/types'
 import { buildMentionCandidates, isTournamentAdminRole } from '@fulbito/utils'
 import CommentsPanel from '@/components/tournaments/detail/CommentsPanel'
@@ -15,6 +16,7 @@ type Props = {
 }
 
 export default function ProfileCommentsPanel({ item, user }: Props) {
+  const { t } = useTranslation()
   const tournamentId = item.tournament.id
   const load = useTournamentDetailStore((state) => state.load)
   const detailTournamentId = useTournamentDetailStore((state) => state.tournamentId)
@@ -50,7 +52,7 @@ export default function ProfileCommentsPanel({ item, user }: Props) {
   if (detailTournamentId === tournamentId && status === 'error') {
     return (
       <p role="alert" className="rounded-xl border border-gray-200 bg-white p-5 text-sm text-orange-700 shadow-sm">
-        No se pudieron cargar los comentarios de {item.tournament.name}.
+        {t('No se pudieron cargar los comentarios de {{name}}.', { name: item.tournament.name })}
       </p>
     )
   }

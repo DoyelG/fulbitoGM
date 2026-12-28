@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import Button from '@/components/Button'
 import type { TournamentInput } from '@/store/useTournamentStore'
 import TournamentPhotoField from './TournamentPhotoField'
@@ -27,6 +28,7 @@ export default function TournamentForm({
   onCancel,
   onSubmit,
 }: Props) {
+  const { t } = useTranslation()
   const [name, setName] = useState(initial?.name ?? '')
   const [description, setDescription] = useState(initial?.description ?? '')
   const [photoFile, setPhotoFile] = useState<File | null | undefined>(undefined)
@@ -36,7 +38,7 @@ export default function TournamentForm({
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!name.trim()) {
-      setError('El nombre del torneo es obligatorio')
+      setError(t('El nombre del torneo es obligatorio'))
       return
     }
     setSubmitting(true)
@@ -52,14 +54,14 @@ export default function TournamentForm({
   return (
     <form onSubmit={handleSubmit} noValidate aria-busy={submitting}>
       <label htmlFor="tournament-name" className="block text-sm font-medium mb-1">
-        Nombre
+        {t('Nombre')}
       </label>
       <input
         id="tournament-name"
         value={name}
         onChange={(event) => setName(event.target.value)}
         maxLength={MAX_NAME_LENGTH}
-        placeholder="Ej: Fulbito de los jueves"
+        placeholder={t('Ej: Fulbito de los jueves')}
         aria-invalid={Boolean(error) && !name.trim()}
         aria-describedby={error ? 'tournament-form-error' : undefined}
         className="h-10 border rounded px-3 w-full focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -67,7 +69,7 @@ export default function TournamentForm({
       />
 
       <label htmlFor="tournament-description" className="block text-sm font-medium mb-1 mt-3">
-        Descripción <span className="font-normal text-gray-700">(opcional)</span>
+        {t('Descripción')} <span className="font-normal text-gray-700">{t('(opcional)')}</span>
       </label>
       <textarea
         id="tournament-description"
@@ -75,7 +77,7 @@ export default function TournamentForm({
         onChange={(event) => setDescription(event.target.value)}
         maxLength={MAX_DESCRIPTION_LENGTH}
         rows={3}
-        placeholder="Dónde y cuándo juegan, reglas, etc."
+        placeholder={t('Dónde y cuándo juegan, reglas, etc.')}
         className="border rounded px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-primary/50"
       />
 
@@ -91,7 +93,7 @@ export default function TournamentForm({
 
       <div className="mt-5 flex justify-end gap-3">
         <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="submit" disabled={submitting}>
           {submitting ? submittingLabel : submitLabel}

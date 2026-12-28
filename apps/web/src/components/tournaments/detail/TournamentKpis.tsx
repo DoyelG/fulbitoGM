@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import type { ComponentType, ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -38,14 +41,15 @@ function KpiLink({ href, className = '', children }: { href: string; className?:
 }
 
 export default function TournamentKpis({ champion, members, matchesPlayed, goals }: Props) {
+  const { t } = useTranslation()
   const numbers: { label: string; value: number; icon: IconType; href: string }[] = [
-    { label: 'Miembros', value: members, icon: UsersIcon, href: '/players' },
-    { label: 'Partidos', value: matchesPlayed, icon: CalendarDaysIcon, href: '/history' },
-    { label: 'Goles', value: goals, icon: FireIcon, href: '/statistics' },
+    { label: t('Miembros'), value: members, icon: UsersIcon, href: '/players' },
+    { label: t('Partidos'), value: matchesPlayed, icon: CalendarDaysIcon, href: '/history' },
+    { label: t('Goles'), value: goals, icon: FireIcon, href: '/statistics' },
   ]
 
   return (
-    <ul className="grid grid-cols-3 gap-3 lg:grid-cols-5" aria-label="Resumen del torneo">
+    <ul className="grid grid-cols-3 gap-3 lg:grid-cols-5" aria-label={t('Resumen del torneo')}>
       <KpiLink href="/awards" className="col-span-3 lg:col-span-2">
         {champion?.playerPhotoUrl ? (
           <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-amber-100">
@@ -55,16 +59,16 @@ export default function TournamentKpis({ champion, members, matchesPlayed, goals
           <KpiIcon icon={TrophyIcon} tone="gold" />
         )}
         <span className="min-w-0">
-          <span className="block truncate text-xs font-medium text-gray-700">Campeón vigente</span>
+          <span className="block truncate text-xs font-medium text-gray-700">{t('Campeón vigente')}</span>
           {champion ? (
             <>
               <span className="block truncate text-xl font-bold text-gray-900">{champion.playerName}</span>
               <span className="block text-xs text-gray-700">
-                Campeón desde el {formatMatchDate(champion.wonAt.slice(0, 10))}
+                {t('Campeón desde el {{date}}', { date: formatMatchDate(champion.wonAt.slice(0, 10)) })}
               </span>
             </>
           ) : (
-            <span className="block text-base italic text-gray-700">Todavía no hay campeón</span>
+            <span className="block text-base italic text-gray-700">{t('Todavía no hay campeón')}</span>
           )}
         </span>
       </KpiLink>

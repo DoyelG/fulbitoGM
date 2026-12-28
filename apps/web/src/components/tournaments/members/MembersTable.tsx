@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { FiLink, FiShield, FiTrash2 } from 'react-icons/fi'
@@ -58,6 +59,7 @@ export default function MembersTable({
   onChangeRole,
   onRemove,
 }: Props) {
+  const { t } = useTranslation()
   const canManage = isTournamentAdminRole(currentRole)
 
   return (
@@ -67,17 +69,17 @@ export default function MembersTable({
           <thead className="bg-gray-50">
             <tr>
               <th scope="col" className={headerClassName}>
-                Mail
+                {t('Mail')}
               </th>
               <th scope="col" className={headerClassName}>
-                Rol
+                {t('Rol')}
               </th>
               <th scope="col" className={headerClassName}>
-                Jugador
+                {t('Jugador')}
               </th>
               {canManage && (
                 <th scope="col" className={`${headerClassName} text-right`}>
-                  Acciones
+                  {t('Acciones')}
                 </th>
               )}
             </tr>
@@ -90,13 +92,13 @@ export default function MembersTable({
                 <tr key={member.uid} className="hover:bg-gray-50">
                   <td className="px-4 py-3 text-sm text-gray-900">
                     {member.email}
-                    {isMe && <span className="text-gray-700"> (vos)</span>}
+                    {isMe && <span className="text-gray-700"> {t('(vos)')}</span>}
                   </td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_STYLES[member.role]}`}
                     >
-                      {ROLE_LABELS[member.role]}
+                      {t(ROLE_LABELS[member.role])}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-sm">
@@ -109,14 +111,14 @@ export default function MembersTable({
                         {playerName}
                       </Link>
                     ) : (
-                      <span className="text-gray-700">Sin jugador</span>
+                      <span className="text-gray-700">{t('Sin jugador')}</span>
                     )}
                   </td>
                   {canManage && (
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1">
                         <IconButton
-                          label={`Cambiar el jugador de ${member.email}`}
+                          label={t('Cambiar el jugador de {{email}}', { email: member.email })}
                           variant="primary"
                           onClick={() => onAssignPlayer(member)}
                         >
@@ -124,7 +126,7 @@ export default function MembersTable({
                         </IconButton>
                         {canChangeMemberRole(currentRole, member.role) && (
                           <IconButton
-                            label={`Cambiar el rol de ${member.email}`}
+                            label={t('Cambiar el rol de {{email}}', { email: member.email })}
                             variant="primary"
                             onClick={() => onChangeRole(member)}
                           >
@@ -133,7 +135,7 @@ export default function MembersTable({
                         )}
                         {!isMe && canRemoveMember(currentRole, member.role) && (
                           <IconButton
-                            label={`Eliminar a ${member.email}`}
+                            label={t('Eliminar a {{email}}', { email: member.email })}
                             variant="danger"
                             onClick={() => onRemove(member)}
                           >

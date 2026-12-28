@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EnvelopeIcon, PlusIcon } from '@heroicons/react/24/outline'
 import type { Invitation, InvitationInput, Player } from '@fulbito/types'
 import Button from '@/components/Button'
@@ -29,6 +30,7 @@ export default function InvitationsPanel({
   onInvite,
   onRevoke,
 }: Props) {
+  const { t } = useTranslation()
   const [inviting, setInviting] = useState(false)
   const [revokingId, setRevokingId] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -44,18 +46,18 @@ export default function InvitationsPanel({
     try {
       await onRevoke(invitationId)
     } catch {
-      setErrorMessage('No se pudo revocar la invitación. Intentá de nuevo.')
+      setErrorMessage(t('No se pudo revocar la invitación. Intentá de nuevo.'))
     } finally {
       setRevokingId(null)
     }
   }
 
   return (
-    <DetailSection id="invitations-title" title="Invitaciones" icon={EnvelopeIcon}>
+    <DetailSection id="invitations-title" title={t('Invitaciones')} icon={EnvelopeIcon}>
       {loadFailed ? (
-        <WidgetError message="No se pudieron cargar las invitaciones." onRetry={() => void onRetry()} />
+        <WidgetError message={t('No se pudieron cargar las invitaciones.')} onRetry={() => void onRetry()} />
       ) : invitations.length === 0 ? (
-        <p className="text-sm text-gray-700">No hay invitaciones pendientes.</p>
+        <p className="text-sm text-gray-700">{t('No hay invitaciones pendientes.')}</p>
       ) : (
         <ul className="space-y-3">
           {invitations.map((invitation) => {
@@ -65,7 +67,7 @@ export default function InvitationsPanel({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-gray-900">{invitation.email}</p>
                   <p className="truncate text-xs text-gray-700">
-                    {ROLE_LABELS[invitation.role]}
+                    {t(ROLE_LABELS[invitation.role])}
                     {playerName && ` · ${playerName}`}
                   </p>
                 </div>
@@ -74,10 +76,10 @@ export default function InvitationsPanel({
                   variant="dangerousSecondary"
                   disabled={revokingId !== null}
                   aria-busy={revokingId === invitation.id}
-                  aria-label={`Revocar la invitación de ${invitation.email}`}
+                  aria-label={t('Revocar la invitación de {{email}}', { email: invitation.email })}
                   onClick={() => handleRevoke(invitation.id)}
                 >
-                  Revocar
+                  {t('Revocar')}
                 </Button>
               </li>
             )
@@ -96,10 +98,10 @@ export default function InvitationsPanel({
         onClick={() => setInviting(true)}
       >
         <PlusIcon className="h-5 w-5" aria-hidden />
-        Invitar
+        {t('Invitar')}
       </Button>
 
-      <Modal open={inviting} onClose={() => setInviting(false)} title="Invitar al torneo">
+      <Modal open={inviting} onClose={() => setInviting(false)} title={t('Invitar al torneo')}>
         {inviting && (
           <InviteMemberForm
             availablePlayers={availablePlayers}

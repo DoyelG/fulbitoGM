@@ -1,5 +1,6 @@
 'use client'
 
+import { Trans, useTranslation } from 'react-i18next'
 import { useState, type FormEvent } from 'react'
 import { TournamentMemberError } from '@fulbito/firebase'
 import type { InvitationRole, TournamentMember } from '@fulbito/types'
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export default function ChangeRoleForm({ member, onSubmit, onCancel }: Props) {
+  const { t } = useTranslation()
   const [role, setRole] = useState<InvitationRole>(member.role === 'ADMIN' ? 'ADMIN' : 'MEMBER')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -27,8 +29,8 @@ export default function ChangeRoleForm({ member, onSubmit, onCancel }: Props) {
     } catch (submitError) {
       setError(
         submitError instanceof TournamentMemberError
-          ? submitError.message
-          : 'No se pudo cambiar el rol. Intentá de nuevo.',
+          ? t(submitError.message)
+          : t('No se pudo cambiar el rol. Intentá de nuevo.'),
       )
       setSubmitting(false)
     }
@@ -37,10 +39,14 @@ export default function ChangeRoleForm({ member, onSubmit, onCancel }: Props) {
   return (
     <form onSubmit={handleSubmit} aria-busy={submitting}>
       <p className="mb-3 text-sm text-gray-800">
-        Elegí el rol de <span className="font-medium">{member.email}</span> en este torneo.
+        <Trans
+          i18nKey="Elegí el rol de <strong>{{email}}</strong> en este torneo."
+          values={{ email: member.email }}
+          components={{ strong: <span className="font-medium" /> }}
+        />
       </p>
       <label htmlFor="change-role" className="mb-1 block text-sm font-medium">
-        Rol
+        {t('Rol')}
       </label>
       <select
         id="change-role"
@@ -51,12 +57,12 @@ export default function ChangeRoleForm({ member, onSubmit, onCancel }: Props) {
       >
         {ASSIGNABLE_ROLES.map((option) => (
           <option key={option} value={option}>
-            {ROLE_LABELS[option]}
+            {t(ROLE_LABELS[option])}
           </option>
         ))}
       </select>
       <p id="change-role-hint" className="mt-2 text-sm text-gray-700">
-        {TOURNAMENT_ROLE_HINTS[role]}
+        {t(TOURNAMENT_ROLE_HINTS[role])}
       </p>
 
       {error && (
@@ -67,10 +73,10 @@ export default function ChangeRoleForm({ member, onSubmit, onCancel }: Props) {
 
       <div className="mt-5 flex justify-end gap-3">
         <Button type="button" variant="secondary" onClick={onCancel}>
-          Cancelar
+          {t('Cancelar')}
         </Button>
         <Button type="submit" disabled={submitting || role === member.role}>
-          {submitting ? 'Guardando...' : 'Guardar'}
+          {submitting ? t('Guardando...') : t('Guardar')}
         </Button>
       </div>
     </form>

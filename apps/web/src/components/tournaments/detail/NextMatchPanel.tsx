@@ -1,3 +1,7 @@
+'use client'
+
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import type { Match, MatchPlayer, Player } from '@fulbito/types'
 import Link from 'next/link'
 import { formatMatchHour, oneDecimal, parseMatchDate, teamTotals, winProbabilityA } from '@fulbito/utils'
@@ -25,10 +29,10 @@ function daysUntil(day: string, today: string): number {
   return Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_IN_MS)
 }
 
-function countdownLabel(days: number): string {
-  if (days <= 0) return 'Hoy'
-  if (days === 1) return 'Mañana'
-  return `En ${days} días`
+function countdownLabel(days: number, t: TFunction): string {
+  if (days <= 0) return t('Hoy')
+  if (days === 1) return t('Mañana')
+  return t('En {{count}} día', { count: days })
 }
 
 function TeamStat({ icon, label, value }: { icon: string; label: string; value: string }) {
@@ -54,13 +58,14 @@ type TeamPreviewProps = {
 }
 
 function TeamPreview({ title, players, skill, physical, winProbability, goalkeeperIds, color }: TeamPreviewProps) {
+  const { t } = useTranslation()
   return (
     <div className="min-w-0 flex-1 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
       <h3 className={`mb-3 text-center font-semibold ${color === 'primary' ? 'text-primary' : 'text-orange-700'}`}>
         {title}
       </h3>
       {players.length === 0 ? (
-        <p className="mb-3 text-center text-sm italic text-gray-700">Sin jugadores</p>
+        <p className="mb-3 text-center text-sm italic text-gray-700">{t('Sin jugadores')}</p>
       ) : (
         <ul className="mb-3 grid gap-2">
           {players.map((player) => (
@@ -71,7 +76,7 @@ function TeamPreview({ title, players, skill, physical, winProbability, goalkeep
               >
                 <strong>{player.name}</strong>
                 {goalkeeperIds.has(player.id) && (
-                  <span className="ml-1.5" title="Arquero" role="img" aria-label="Arquero">
+                  <span className="ml-1.5" title={t('Arquero')} role="img" aria-label={t('Arquero')}>
                     🧤
                   </span>
                 )}
@@ -81,19 +86,20 @@ function TeamPreview({ title, players, skill, physical, winProbability, goalkeep
         </ul>
       )}
       <dl className="flex flex-wrap justify-center gap-x-5 gap-y-1 rounded bg-gray-100 px-3 py-2 text-sm font-semibold">
-        <TeamStat icon="🧠" label="Total habilidad" value={String(oneDecimal(skill))} />
-        <TeamStat icon="💪" label="Total físico" value={String(oneDecimal(physical))} />
-        <TeamStat icon="🏆" label="Probabilidad de victoria" value={`${winProbability}%`} />
+        <TeamStat icon="🧠" label={t('Total habilidad')} value={String(oneDecimal(skill))} />
+        <TeamStat icon="💪" label={t('Total físico')} value={String(oneDecimal(physical))} />
+        <TeamStat icon="🏆" label={t('Probabilidad de victoria')} value={`${winProbability}%`} />
       </dl>
     </div>
   )
 }
 
 export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playerById, onOpenMatch }: Props) {
+  const { t } = useTranslation()
   if (!match) {
     return (
-      <DetailSection id="next-match-title" title="Próximo partido" icon={CalendarIcon}>
-        <p className="text-sm italic text-gray-700">Todavía no hay un próximo partido definido.</p>
+      <DetailSection id="next-match-title" title={t('Próximo partido')} icon={CalendarIcon}>
+        <p className="text-sm italic text-gray-700">{t('Todavía no hay un próximo partido definido.')}</p>
       </DetailSection>
     )
   }
@@ -111,7 +117,7 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
   return (
     <DetailSection
       id="next-match-title"
-      title="Próximo partido"
+      title={t('Próximo partido')}
       icon={CalendarIcon}
       action={
         <div className="flex items-center gap-4">
@@ -121,15 +127,17 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
             onClick={onOpenMatch}
             className="rounded text-sm font-medium text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            Ver partido
+            {t('Ver partido')}
           </Link>
         </div>
       }
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
         <p className="rounded-xl border border-primary/30 px-3 py-2 text-center text-base font-semibold text-gray-900 sm:hidden">
-          <span className="capitalize">{weekdayFormatter.format(matchDay)}</span> {matchDay.getUTCDate()} de{' '}
-          {longMonthFormatter.format(matchDay)}
+          {t('{{day}} de {{month}}', {
+            day: `${weekdayFormatter.format(matchDay)} ${matchDay.getUTCDate()}`,
+            month: longMonthFormatter.format(matchDay),
+          })}
         </p>
         <div
           className="hidden w-16 shrink-0 flex-col items-center justify-center rounded-xl border border-primary/30 px-2 py-1 text-primary sm:flex"
@@ -145,9 +153,9 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg font-semibold text-gray-900">{match.name || 'Partido'}</p>
+            <p className="text-lg font-semibold text-gray-900">{match.name || t('Partido')}</p>
             <span className="rounded-full bg-secondary/15 px-2 py-0.5 text-xs font-semibold text-orange-800">
-              {countdownLabel(daysUntil(date, today))}
+              {countdownLabel(daysUntil(date, today), t)}
             </span>
           </div>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-gray-800">
@@ -165,17 +173,14 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
             )}
             <li className="flex items-center gap-1.5">
               <UserGroupIcon className="h-4 w-4 text-gray-500" aria-hidden />
-              {match.type} · {playersCount} {playersCount === 1 ? 'confirmado' : 'confirmados'}
+              {match.type} · {t('{{count}} confirmado', { count: playersCount })}
             </li>
             <li className="flex items-center gap-1.5">
               <FaTshirt className="h-4 w-4 text-gray-500" aria-hidden />
               <span>
-                Lava las remeras:{' '}
-                {shirtsName ? (
-                  <span className="font-semibold text-gray-900">{shirtsName}</span>
-                ) : (
-                  <span className="italic text-gray-700">sin asignar</span>
-                )}
+                {t('Lava las remeras: {{responsible}}', {
+                  responsible: shirtsName || t('sin asignar'),
+                })}
               </span>
             </li>
           </ul>
@@ -183,7 +188,7 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
       </div>
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <TeamPreview
-          title="Team A"
+          title={t('Equipo A')}
           players={match.teamA}
           skill={totalsA.skill}
           physical={totalsA.physical}
@@ -192,7 +197,7 @@ export default function NextMatchPanel({ match, tournamentPhotoUrl, today, playe
           color="primary"
         />
         <TeamPreview
-          title="Team B"
+          title={t('Equipo B')}
           players={match.teamB}
           skill={totalsB.skill}
           physical={totalsB.physical}

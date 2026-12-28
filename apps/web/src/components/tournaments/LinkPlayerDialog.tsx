@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getMyTournamentPlayerRequest, type AppUser } from '@fulbito/firebase'
 import LinkPlayerFlow, { linkPlayerStepTitles, type LinkPlayerStep } from '@/components/LinkPlayerFlow'
 import Modal from '@/components/Modal'
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export default function LinkPlayerDialog({ user, tournamentId, onClose }: Props) {
+  const { t } = useTranslation()
   const actions = useTournamentLinkPlayerActions(user, tournamentId)
   const [step, setStep] = useState<LinkPlayerStep | null>(null)
 
@@ -35,7 +37,7 @@ export default function LinkPlayerDialog({ user, tournamentId, onClose }: Props)
     <Modal
       open
       onClose={onClose}
-      title={linkPlayerStepTitles[step ?? 'select']}
+      title={t(linkPlayerStepTitles[step ?? 'select'])}
       hideHeader={step === 'sent' || step === 'linked' || step === 'revert'}
     >
       {step ? (
@@ -50,7 +52,7 @@ export default function LinkPlayerDialog({ user, tournamentId, onClose }: Props)
         />
       ) : (
         <p className="text-sm text-gray-700" role="status">
-          Cargando...
+          {t('Cargando...')}
         </p>
       )}
     </Modal>

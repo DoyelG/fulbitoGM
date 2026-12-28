@@ -1,3 +1,6 @@
+'use client'
+
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import type { TournamentMember } from '@fulbito/types'
 import { ShieldCheckIcon } from '@heroicons/react/24/outline'
@@ -22,14 +25,15 @@ function initials(label: string): string {
 }
 
 export default function OrganizersPanel({ members, currentUid, playerNameById, photoByUid, membersHref }: Props) {
+  const { t } = useTranslation()
   const organizers = members.filter((member) => member.role !== 'MEMBER')
 
   return (
     <DetailSection
       id="organizers-title"
-      title="Organizadores"
+      title={t('Organizadores')}
       icon={ShieldCheckIcon}
-      action={{ label: 'Ver miembros', href: membersHref }}
+      action={{ label: t('Ver miembros'), href: membersHref }}
     >
       <ul className="space-y-3">
         {organizers.map((member) => {
@@ -53,14 +57,14 @@ export default function OrganizersPanel({ members, currentUid, playerNameById, p
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-gray-900">
                   {label}
-                  {member.uid === currentUid && <span className="font-normal text-gray-700"> (vos)</span>}
+                  {member.uid === currentUid && <span className="font-normal text-gray-700"> {t('(vos)')}</span>}
                 </p>
                 {playerName && <p className="truncate text-xs text-gray-700">{member.email}</p>}
               </div>
               <span
                 className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${ROLE_STYLES[member.role]}`}
               >
-                {ROLE_LABELS[member.role]}
+                {t(ROLE_LABELS[member.role])}
               </span>
             </li>
           )

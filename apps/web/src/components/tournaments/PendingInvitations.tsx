@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EnvelopeIcon } from '@heroicons/react/24/outline'
 import { acceptInvitation, getMyInvitations, InvitationError, rejectInvitation, type AppUser } from '@fulbito/firebase'
 import type { Invitation } from '@fulbito/types'
@@ -9,6 +10,7 @@ import { useTournamentStore } from '@/store/useTournamentStore'
 import { ROLE_LABELS } from './tournament-roles'
 
 export default function PendingInvitations({ user }: { user: AppUser }) {
+  const { t } = useTranslation()
   const loadMyTournaments = useTournamentStore((state) => state.loadMyTournaments)
   const setActiveTournament = useTournamentStore((state) => state.setActiveTournament)
   const [invitations, setInvitations] = useState<Invitation[]>([])
@@ -19,9 +21,9 @@ export default function PendingInvitations({ user }: { user: AppUser }) {
     try {
       setInvitations(await getMyInvitations(user.email))
     } catch {
-      setErrorMessage('No se pudieron cargar tus invitaciones.')
+      setErrorMessage(t('No se pudieron cargar tus invitaciones.'))
     }
-  }, [user.email])
+  }, [t, user.email])
 
   useEffect(() => {
     void loadInvitations()
@@ -41,7 +43,9 @@ export default function PendingInvitations({ user }: { user: AppUser }) {
       await loadInvitations()
     } catch (error) {
       setErrorMessage(
-        error instanceof InvitationError ? error.message : 'No se pudo responder la invitación. Intentá de nuevo.',
+        error instanceof InvitationError
+          ? t(error.message)
+          : t('No se pudo responder la invitación. Intentá de nuevo.'),
       )
     } finally {
       setRespondingId(null)
@@ -54,7 +58,7 @@ export default function PendingInvitations({ user }: { user: AppUser }) {
     <section aria-labelledby="pending-invitations-title" className="mb-8">
       <h2 id="pending-invitations-title" className="mb-3 flex items-center gap-2 text-lg font-semibold text-gray-900">
         <EnvelopeIcon className="h-5 w-5 text-primary" aria-hidden />
-        Invitaciones pendientes
+        {t('Invitaciones pendientes')}
       </h2>
       <ul className="flex flex-col gap-3">
         {invitations.map((invitation) => (
@@ -64,26 +68,32 @@ export default function PendingInvitations({ user }: { user: AppUser }) {
           >
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold text-gray-900">{invitation.tournamentName}</p>
-              <p className="text-sm text-gray-700">Te invitaron como {ROLE_LABELS[invitation.role].toLowerCase()}</p>
+              <p className="text-sm text-gray-700">
+                {t('Te invitaron como {{roleLabel}}', { roleLabel: t(ROLE_LABELS[invitation.role]).toLowerCase() })}
+              </p>
             </div>
             <div className="flex gap-2">
               <Button
                 type="button"
                 variant="secondary"
                 disabled={respondingId !== null}
-                aria-label={`Rechazar la invitación a ${invitation.tournamentName}`}
+                aria-label={t('Rechazar la invitación a {{tournamentName}}', {
+                  tournamentName: invitation.tournamentName,
+                })}
                 onClick={() => respond(invitation, 'reject')}
               >
-                Rechazar
+                {t('Rechazar')}
               </Button>
               <Button
                 type="button"
                 disabled={respondingId !== null}
                 aria-busy={respondingId === invitation.id}
-                aria-label={`Aceptar la invitación a ${invitation.tournamentName}`}
+                aria-label={t('Aceptar la invitación a {{tournamentName}}', {
+                  tournamentName: invitation.tournamentName,
+                })}
                 onClick={() => respond(invitation, 'accept')}
               >
-                Aceptar
+                {t('Aceptar')}
               </Button>
             </div>
           </li>

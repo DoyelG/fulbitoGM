@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PlusIcon, TrophyIcon, UserCircleIcon, UserIcon } from '@heroicons/react/24/outline'
 import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import type { Match, MyTournament } from '@fulbito/types'
@@ -33,6 +34,7 @@ function TournamentsSkeleton() {
 }
 
 export default function TournamentsClient() {
+  const { t } = useTranslation()
   const unreadByTournament = useUnreadCommentsStore((state) => state.unreadByTournament)
   const { user, loading: authLoading } = useFirebaseAuth()
   const {
@@ -131,7 +133,7 @@ export default function TournamentsClient() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
-        <h1 className="text-3xl font-bold">Mis torneos</h1>
+        <h1 className="text-3xl font-bold">{t('Mis torneos')}</h1>
         {user?.emailVerified && (
           <div className="flex flex-wrap gap-3">
             {!hasPersonalTournament && myTournamentsInit === 'loaded' && (
@@ -142,12 +144,12 @@ export default function TournamentsClient() {
                 className="items-center gap-2"
               >
                 <UserIcon className="h-5 w-5" aria-hidden />
-                Crear mi historia personal
+                {t('Crear mi historia personal')}
               </Button>
             )}
             <Button type="button" onClick={() => setCreateOpen(true)} className="items-center gap-2">
               <PlusIcon className="h-5 w-5" aria-hidden />
-              Crear torneo
+              {t('Crear torneo')}
             </Button>
           </div>
         )}
@@ -155,7 +157,7 @@ export default function TournamentsClient() {
 
       {photoFailed && (
         <p role="status" className="mb-4 rounded-lg border border-orange-200 bg-orange-50 p-3 text-sm text-orange-800">
-          Creamos el torneo, pero no se pudo subir la imagen. Podés agregarla editándolo.
+          {t('Creamos el torneo, pero no se pudo subir la imagen. Podés agregarla editándolo.')}
         </p>
       )}
 
@@ -167,23 +169,23 @@ export default function TournamentsClient() {
         ))}
 
       {(!user || user.emailVerified) && (
-        <section aria-label="Lista de torneos" aria-busy={isLoading} aria-live="polite">
+        <section aria-label={t('Lista de torneos')} aria-busy={isLoading} aria-live="polite">
           {isLoading && <TournamentsSkeleton />}
 
           {!isLoading && !user && (
             <EmptyState
               icon={UserCircleIcon}
-              title="Iniciá sesión para ver tus torneos"
-              description="Tus torneos y las invitaciones que recibas aparecen acá."
-              action={{ label: 'Entrar', href: '/login' }}
+              title={t('Iniciá sesión para ver tus torneos')}
+              description={t('Tus torneos y las invitaciones que recibas aparecen acá.')}
+              action={{ label: t('Entrar'), href: '/login' }}
             />
           )}
 
           {!isLoading && user && myTournamentsInit === 'error' && (
             <div role="alert" className="rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">
-              <p>No se pudieron cargar tus torneos.</p>
+              <p>{t('No se pudieron cargar tus torneos.')}</p>
               <Button type="button" variant="secondary" className="mt-3" onClick={() => loadMyTournaments(user.uid)}>
-                Reintentar
+                {t('Reintentar')}
               </Button>
             </div>
           )}
@@ -191,9 +193,11 @@ export default function TournamentsClient() {
           {!isLoading && user && myTournamentsInit === 'loaded' && myTournaments.length === 0 && (
             <EmptyState
               icon={TrophyIcon}
-              title="Todavía no tenés torneos"
-              description="Creá un torneo para organizar a tus jugadores, partidos y estadísticas, o esperá a que te inviten a uno."
-              action={{ label: 'Crear torneo', onClick: () => setCreateOpen(true) }}
+              title={t('Todavía no tenés torneos')}
+              description={t(
+                'Creá un torneo para organizar a tus jugadores, partidos y estadísticas, o esperá a que te inviten a uno.',
+              )}
+              action={{ label: t('Crear torneo'), onClick: () => setCreateOpen(true) }}
             />
           )}
 
@@ -221,29 +225,29 @@ export default function TournamentsClient() {
         </section>
       )}
 
-      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title="Crear torneo">
+      <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={t('Crear torneo')}>
         <TournamentForm
-          submitLabel="Crear torneo"
-          submittingLabel="Creando..."
-          errorMessage="No se pudo crear el torneo. Intentá de nuevo."
+          submitLabel={t('Crear torneo')}
+          submittingLabel={t('Creando...')}
+          errorMessage={t('No se pudo crear el torneo. Intentá de nuevo.')}
           onCancel={() => setCreateOpen(false)}
           onSubmit={handleCreate}
         />
       </Modal>
 
-      <Modal open={personalOpen} onClose={() => setPersonalOpen(false)} title="Crear mi historia personal">
+      <Modal open={personalOpen} onClose={() => setPersonalOpen(false)} title={t('Crear mi historia personal')}>
         <PersonalTournamentForm onCancel={() => setPersonalOpen(false)} onSubmit={handleCreatePersonal} />
       </Modal>
 
-      <Modal open={editing !== null} onClose={() => setEditing(null)} title="Editar torneo">
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title={t('Editar torneo')}>
         {editing && (
           <TournamentForm
             key={editing.tournament.id}
             initial={{ name: editing.tournament.name, description: editing.tournament.description }}
             initialPhotoUrl={editing.tournament.photoUrl}
-            submitLabel="Guardar cambios"
-            submittingLabel="Guardando..."
-            errorMessage="No se pudo guardar el torneo. Intentá de nuevo."
+            submitLabel={t('Guardar cambios')}
+            submittingLabel={t('Guardando...')}
+            errorMessage={t('No se pudo guardar el torneo. Intentá de nuevo.')}
             onCancel={() => setEditing(null)}
             onSubmit={handleEdit}
           />
@@ -252,32 +256,32 @@ export default function TournamentsClient() {
 
       <TournamentConfirmDialog
         open={deleting !== null}
-        title="Eliminar torneo"
-        message={
-          <>
-            ¿Seguro que querés eliminar <span className="font-semibold">{deleting?.tournament.name}</span>? Nadie va a
-            poder verlo ni editarlo, incluido vos.
-          </>
-        }
-        confirmLabel="Eliminar"
-        confirmingLabel="Eliminando..."
-        errorMessage="No se pudo eliminar el torneo. Intentá de nuevo."
+        title={t('Eliminar torneo')}
+        message={t(
+          '¿Seguro que querés eliminar {{itemTournamentName}}? Nadie va a poder verlo ni editarlo, incluido vos.',
+          {
+            itemTournamentName: deleting?.tournament.name,
+          },
+        )}
+        confirmLabel={t('Eliminar')}
+        confirmingLabel={t('Eliminando...')}
+        errorMessage={t('No se pudo eliminar el torneo. Intentá de nuevo.')}
         onCancel={() => setDeleting(null)}
         onConfirm={handleDelete}
       />
 
       <TournamentConfirmDialog
         open={leaving !== null}
-        title="Abandonar torneo"
-        message={
-          <>
-            ¿Seguro que querés abandonar <span className="font-semibold">{leaving?.tournament.name}</span>? Vas a dejar
-            de verlo y para volver te tienen que invitar de nuevo.
-          </>
-        }
-        confirmLabel="Abandonar"
-        confirmingLabel="Abandonando..."
-        errorMessage="No se pudo abandonar el torneo. Intentá de nuevo."
+        title={t('Abandonar torneo')}
+        message={t(
+          '¿Seguro que querés abandonar {{itemTournamentName}}? Vas a dejar de verlo y para volver te tienen que invitar de nuevo.',
+          {
+            itemTournamentName: leaving?.tournament.name,
+          },
+        )}
+        confirmLabel={t('Abandonar')}
+        confirmingLabel={t('Abandonando...')}
+        errorMessage={t('No se pudo abandonar el torneo. Intentá de nuevo.')}
         onCancel={() => setLeaving(null)}
         onConfirm={handleLeave}
       />
