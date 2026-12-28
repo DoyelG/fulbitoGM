@@ -42,6 +42,7 @@ Abajo, **cómo llega cada parte a producción**: qué es, cómo se publica y dó
 | Una herramienta para Claude                 | `apps/mcp/src/tools`                           |
 | Una notificación push del servidor          | `apps/functions/src`                           |
 | El login o los correos de la cuenta         | [docs/auth](./auth/README.md)                  |
+| Un texto visible o su traducción            | [Idiomas](#idiomas)                            |
 | El CI o el despliegue                       | `.github/workflows/main.yml`                   |
 
 ### Paquetes compartidos
@@ -73,6 +74,30 @@ Colecciones que protegen las reglas de `firestore.rules`. Los datos del juego ll
 **Historia personal.** Cada usuario puede tener un torneo individual (`kind: 'individual'`) con id fijo `personal_{uid}`, así que solo existe uno. Tiene un único jugador (el del dueño), no admite invitaciones ni solicitudes de vínculo y se borra solo desde la base. Sus partidos se guardan como marcador contra un rival: `teamA` con el jugador, `teamB` vacío y `opponentName` opcional. La experiencia es una versión simplificada: sin miembros, invitaciones, comentarios, rankings ni secciones de jugadores, estadísticas o premios (las rutas se redirigen a `/my-history` en web y a `/home` en mobile), y una sola vista que cubre los partidos de todos tus torneos (filtrable por año) con objetivo de Mundial, tu jugador (carta, habilidades y edición de nombre, posición, foto y habilidades), estadísticas personales (`computePersonalSummary`), últimos partidos (de a 10, con "ver más") y clips. El objetivo de Mundial (`worldCupGoal`) lo edita solo el dueño, y la racha se calcula con `calculateUnbeatenRun` (`@fulbito/utils`) sobre los partidos finales de todos los torneos donde el usuario tiene jugador vinculado: los empates no cortan la racha y los amistosos no cuentan.
 
 Storage guarda, por torneo, fotos de jugadores (`players/{torneo}/`), clips de video (`videoClips/{torneo}/`, hasta 200 MB) y el logo del torneo (`tournaments/{torneo}/`).
+
+## Idiomas
+
+La web y mobile están en español e inglés con `i18next` y `react-i18next`. **El texto en español es la clave**: `t('Guardar')` busca `"Guardar"` en el catálogo del idioma activo y, si falta, muestra el español. Mobile está traducida; en la web, por ahora, la navegación, el login, `/auth/action` y el inicio.
+
+|                      | Web                                                         | Mobile                                         |
+| -------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| Catálogos            | `apps/web/src/locales/{es,en}/translation.json`             | `apps/mobile/locales/{es,en}/translation.json` |
+| Dónde se guarda      | Cookie                                                      | AsyncStorage                                   |
+| Si no se eligió nada | El idioma del navegador                                     | El idioma del dispositivo                      |
+| Cómo se usa          | `useTranslation()`; en server components, `getServerI18n()` | `useTranslation()`                             |
+| Fechas               | `useDateLocale()`                                           | `useDateLocale()`                              |
+
+Para agregar un texto: usarlo con `t('...')`, sumarlo a los dos catálogos y correr el chequeo.
+
+```bash
+pnpm i18n:check   # falla si falta una clave o si hay un texto nuevo sin t()
+```
+
+- Los plurales llevan dos claves, `_one` y `_other`: `t('{{count}} gol', { count })`.
+- Cambiar un texto en español cambia la clave: hay que actualizarla en los dos catálogos.
+- `@fulbito/utils` y `@fulbito/firebase` no traducen. Devuelven el texto en español (premios, roles, posiciones, errores) y la app lo pasa por `t()`. Esas claves no aparecen literales en el código y el chequeo no las detecta: se agregan a mano.
+- `apps/web/i18next-lint-baseline.json` lista los textos de la web que todavía no se tradujeron. Al traducirlos se regenera con `pnpm --filter @fulbito/web exec i18next-cli lint --update-baseline`.
+- `expo-localization` es un módulo nativo: después de instalarlo hay que recompilar mobile con `ios` o `android`.
 
 ## Levantar el proyecto
 
