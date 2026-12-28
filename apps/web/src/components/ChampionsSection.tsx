@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import Image from 'next/image'
 import { animate, motion, useReducedMotion } from 'framer-motion'
 import { CHAMPIONSHIP_THRESHOLD, type ChampionshipProgress, type SeasonChampion } from '@fulbito/utils'
@@ -30,22 +31,25 @@ function useCountUp(target: number, shouldAnimate: boolean): number {
 }
 
 export function ChampionsSection({ championship, champions, seasonYear }: Props) {
+  const { t } = useTranslation()
   const reducedMotion = useReducedMotion()
   const streak = championship?.streak ?? 0
   const displayedStreak = useCountUp(streak, !reducedMotion && championship !== null)
 
   return (
     <section
-      aria-label="Campeones"
+      aria-label={t('Campeones')}
       className="w-full border-t border-white/10 bg-gradient-to-br from-violet-950 via-primary-dark to-violet-950 text-white"
     >
       <div className="mx-auto max-w-4xl px-6 py-14">
         {seasonYear !== null && (
           <>
-            <h2 className="mb-5 text-xs font-bold tracking-[0.2em] text-amber-300">CAMPEONES {seasonYear}</h2>
+            <h2 className="mb-5 text-xs font-bold tracking-[0.2em] text-amber-300">
+              {t('CAMPEONES {{season}}', { season: seasonYear })}
+            </h2>
 
             {champions.length === 0 ? (
-              <p className="text-lg text-white/80">Nadie pudo coronarse y alcanzar la gloria esta temporada.</p>
+              <p className="text-lg text-white/80">{t('Nadie pudo coronarse y alcanzar la gloria esta temporada.')}</p>
             ) : (
               <ul className="flex flex-wrap gap-6">
                 {champions.map((champion) => (
@@ -62,7 +66,7 @@ export function ChampionsSection({ championship, champions, seasonYear }: Props)
                     <div>
                       <p className="text-3xl font-black italic leading-none">{champion.playerName}</p>
                       <p className="mt-2 text-sm font-semibold text-amber-300">
-                        🏆 {champion.streak} VICTORIAS SEGUIDAS
+                        🏆 {t('{{count}} VICTORIA SEGUIDA', { count: champion.streak })}
                       </p>
                     </div>
                   </li>
@@ -74,10 +78,10 @@ export function ChampionsSection({ championship, champions, seasonYear }: Props)
           </>
         )}
 
-        <h2 className="mb-4 text-xs font-bold tracking-[0.2em] text-white/70">CAMINO AL CAMPEONATO</h2>
+        <h2 className="mb-4 text-xs font-bold tracking-[0.2em] text-white/70">{t('CAMINO AL CAMPEONATO')}</h2>
 
         {championship === null ? (
-          <p className="text-white/80">Todavía nadie está en racha ganadora.</p>
+          <p className="text-white/80">{t('Todavía nadie está en racha ganadora.')}</p>
         ) : (
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full shadow-lg ring-2 ring-white/30">
@@ -103,8 +107,11 @@ export function ChampionsSection({ championship, champions, seasonYear }: Props)
               </div>
               <p className="mt-2 text-sm font-semibold text-white/90">
                 {championship.isChampion
-                  ? '🏆 CAMPEÓN'
-                  : `${displayedStreak} de ${CHAMPIONSHIP_THRESHOLD} VICTORIAS AL DÍA DE LA FECHA`}
+                  ? t('🏆 CAMPEÓN')
+                  : t('{{shown}} de {{total}} VICTORIAS AL DÍA DE LA FECHA', {
+                      shown: displayedStreak,
+                      total: CHAMPIONSHIP_THRESHOLD,
+                    })}
               </p>
             </div>
           </div>
