@@ -55,7 +55,7 @@ export function InviteMemberSheet({ availablePlayers, onSubmit, onClose }: Props
         keyboardShouldPersistTaps="handled"
       >
         <View>
-          <Text style={[formStyles.label, { color: colors.muted }]}>Email</Text>
+          <Text style={[formStyles.label, { color: colors.muted }]}>{t('Email')}</Text>
           <TextInput
             value={email}
             onChangeText={setEmail}

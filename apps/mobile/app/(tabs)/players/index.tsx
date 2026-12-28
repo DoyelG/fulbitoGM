@@ -152,7 +152,9 @@ export default function PlayersScreen() {
                   onPress={() => setShowInactive((isOpen) => !isOpen)}
                   activeOpacity={0.8}
                 >
-                  <ThemedText type="defaultSemiBold">Inactivos ({sortedInactivePlayers.length})</ThemedText>
+                  <ThemedText type="defaultSemiBold">
+                    {t('Inactivos ({{total}})', { total: sortedInactivePlayers.length })}
+                  </ThemedText>
                   <Feather name={showInactive ? 'chevron-up' : 'chevron-down'} size={20} color={colors.muted} />
                 </TouchableOpacity>
                 {showInactive && (

@@ -19,7 +19,7 @@ import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext'
 import { useTournaments } from '@/contexts/TournamentContext'
 import { useTournamentMembersData } from '@/hooks/use-tournament-members-data'
 import { useAppTheme } from '@/hooks/use-theme'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 export default function MembersScreen() {
   const { t } = useTranslation()
@@ -140,8 +140,11 @@ function MembersContent({ tournamentId }: { tournamentId: string }) {
           {invitedEmail && (
             <View style={[styles.notice, { backgroundColor: colors.primarySoft }]} accessibilityLiveRegion="polite">
               <Text style={[styles.noticeText, { color: colors.text }]}>
-                Invitamos a <Text style={styles.noticeStrong}>{invitedEmail}</Text>. Va a aparecer en la lista cuando
-                acepte la invitación.
+                <Trans
+                  i18nKey="Invitamos a <strong>{{email}}</strong>. Va a aparecer en la lista cuando acepte la invitación."
+                  values={{ email: invitedEmail }}
+                  components={{ strong: <Text style={styles.noticeStrong} /> }}
+                />
               </Text>
             </View>
           )}

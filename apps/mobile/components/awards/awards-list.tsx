@@ -123,7 +123,9 @@ export function AwardsList({
                 accessibilityLabel={t('Temporada {{season}}', { season: y })}
                 accessibilityState={{ selected }}
               >
-                <ThemedText style={[sheetStyles.optionText, { color: colors.text }]}>TEMPORADA {y}</ThemedText>
+                <ThemedText style={[sheetStyles.optionText, { color: colors.text }]}>
+                  {t('Temporada {{season}}', { season: y }).toUpperCase()}
+                </ThemedText>
                 {selected && <ThemedText style={[sheetStyles.checkMark, { color: colors.primaryText }]}>✓</ThemedText>}
               </Pressable>
             )

@@ -204,7 +204,7 @@ export default function LinkPlayerFlow({
           maxHeight={240}
         />
         <Text style={[styles.text, { color: colors.muted }]}>
-          ¿No encontrás tu nombre?{' '}
+          {t('¿No encontrás tu nombre?')}{' '}
           <Text
             onPress={() => goToStep('newPlayer')}
             accessibilityRole="link"

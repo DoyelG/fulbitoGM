@@ -59,7 +59,7 @@ export function HallOfFame({ entries, onPressPlayer }: Props) {
                   {champion.playerName}
                 </ThemedText>
                 <ThemedText style={[styles.meta, { color: CardColors.gold.dark }]}>
-                  🏆 {champion.streak} victorias seguidas
+                  🏆 {t('{{count}} victoria seguida', { count: champion.streak })}
                 </ThemedText>
               </Pressable>
             ))}

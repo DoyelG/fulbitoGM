@@ -63,7 +63,10 @@ export function MatchHighlightsCard({ match }: Props) {
             })}
           >
             <Text style={[styles.scorerName, { color: colors.text }]} numberOfLines={1}>
-              {player.name} <Text style={[styles.scorerTeam, { color: colors.muted }]}>Equipo {player.team}</Text>
+              {player.name}{' '}
+              <Text style={[styles.scorerTeam, { color: colors.muted }]}>
+                {t('Equipo {{team}}', { team: player.team })}
+              </Text>
             </Text>
             <Text style={[styles.scorerGoals, { color: colors.text }]}>{player.goals} ⚽</Text>
           </Pressable>

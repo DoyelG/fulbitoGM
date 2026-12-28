@@ -174,7 +174,7 @@ export function TournamentCard({
                 onPress={() => onActivate(item)}
                 hitSlop={styles.activateHitSlop}
                 accessibilityRole="button"
-                accessibilityLabel={`Activar ${tournament.name}`}
+                accessibilityLabel={t('Activar {{tournamentName}}', { tournamentName: tournament.name })}
                 style={({ pressed }) => [
                   styles.activateBadge,
                   { borderColor: colors.primaryText, backgroundColor: pressed ? colors.primarySoft : colors.surface },

@@ -11,7 +11,7 @@ import { useAppTheme } from '@/hooks/use-theme'
 import { OptionList } from './option-list'
 import { getRoleOptions } from './role-options'
 import { sheetFormStyles } from './sheet-form.styles'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 type Props = {
   member: TournamentMember
@@ -45,7 +45,11 @@ export function ChangeRoleSheet({ member, onSubmit, onClose }: Props) {
     <BottomSheet visible title={t('Cambiar rol')} closeLabel={t('Cerrar')} onConfirm={onClose}>
       <ScrollView style={sheetFormStyles.scroll} contentContainerStyle={sheetFormStyles.content}>
         <Text style={[sheetFormStyles.text, { color: colors.text }]}>
-          Elegí el rol de <Text style={sheetFormStyles.strong}>{member.email}</Text> en este torneo.
+          <Trans
+            i18nKey="Elegí el rol de <strong>{{email}}</strong> en este torneo."
+            values={{ email: member.email }}
+            components={{ strong: <Text style={sheetFormStyles.strong} /> }}
+          />
         </Text>
         <OptionList options={getRoleOptions(t)} value={role} onChange={setRole} label={t('Rol')} />
         {error && (

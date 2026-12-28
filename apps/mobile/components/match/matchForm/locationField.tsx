@@ -202,8 +202,9 @@ export function LocationField({ value, onChange }: Props) {
       >
         <View style={locationStyles.deleteBody}>
           <Text style={[locationStyles.deleteText, { color: colors.text }]}>
-            ¿Estás seguro de que querés eliminar &quot;{selected?.name}&quot;? Los partidos ya guardados no se
-            modifican.
+            {t('¿Estás seguro de que querés eliminar "{{name}}"? Los partidos ya guardados no se modifican.', {
+              name: selected?.name,
+            })}
           </Text>
           <TouchableOpacity
             onPress={handleConfirmDelete}

@@ -80,7 +80,7 @@ export function TeamScoreSection({
       ))}
       <View style={[styles.totalPill, { backgroundColor: matches ? totalBg : colors.dangerBg }]}>
         <Text style={[styles.totalText, { color: matches ? totalText : colors.danger }]}>
-          Total: {total} goles {matches ? '✓' : '✗'}
+          {t('Total: {{count}} gol', { count: total })} {matches ? '✓' : '✗'}
         </Text>
       </View>
     </View>

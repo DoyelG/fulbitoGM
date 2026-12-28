@@ -183,7 +183,8 @@ export function MatchCard({ match, players, canManage, clipCount, onOpen, onEdit
             style={styles.location}
           >
             <Text style={[styles.shirts, { color: colors.muted }]}>
-              Ubicación: <Text style={[styles.locationName, { color: colors.primaryText }]}>{match.location.name}</Text>
+              {t('Ubicación:')}{' '}
+              <Text style={[styles.locationName, { color: colors.primaryText }]}>{match.location.name}</Text>
             </Text>
           </TouchableOpacity>
         ) : null}

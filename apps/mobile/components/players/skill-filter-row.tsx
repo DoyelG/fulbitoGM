@@ -21,7 +21,9 @@ export function SkillFilterRow({ mode, dir, onSelect, playersCount, action }: Pr
 
   return (
     <View style={styles.container}>
-      <ThemedText style={[styles.count, { color: colors.muted }]}>{playersCount} jugadores</ThemedText>
+      <ThemedText style={[styles.count, { color: colors.muted }]}>
+        {t('{{count}} jugador', { count: playersCount })}
+      </ThemedText>
       <View style={styles.sortChipRow}>
         {action}
         <SortChip

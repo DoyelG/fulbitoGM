@@ -173,7 +173,7 @@ export function PlayerGoldCard({ name, position, overall, skills, goalkeeping, p
       style={styles.card}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={[name, `general ${rating}`, positionLabel].filter(Boolean).join(', ')}
+      accessibilityLabel={[name, t('general {{rating}}', { rating }), positionLabel].filter(Boolean).join(', ')}
     >
       <CardShape />
       <View style={styles.content}>

@@ -55,7 +55,8 @@ export function MatchClipsModal({ visible, match, clips, canManage, onDelete, on
           <View style={[styles.card, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
               <ThemedText style={[styles.title, { color: colors.text }]} numberOfLines={1}>
-                Clips{match?.name ? `: ${match.name}` : ''}
+                {t('Clips')}
+                {match?.name ? `: ${match.name}` : ''}
               </ThemedText>
               <Pressable
                 onPress={onClose}

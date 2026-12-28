@@ -26,7 +26,9 @@ export function ChampionsSection({ championship, champions, seasonYear, onPressP
     >
       {seasonYear !== null && (
         <>
-          <ThemedText style={[styles.label, { color: CardColors.gold.light }]}>CAMPEONES {seasonYear}</ThemedText>
+          <ThemedText style={[styles.label, { color: CardColors.gold.light }]}>
+            {t('CAMPEONES {{year}}', { year: seasonYear })}
+          </ThemedText>
 
           {champions.length === 0 ? (
             <ThemedText style={[styles.emptyText, { color: ChampionColors.onHeroMuted }]}>
@@ -53,7 +55,7 @@ export function ChampionsSection({ championship, champions, seasonYear, onPressP
                     {champion.playerName}
                   </ThemedText>
                   <ThemedText style={[styles.meta, { color: CardColors.gold.light }]}>
-                    🏆 {champion.streak} VICTORIAS SEGUIDAS
+                    🏆 {t('{{count}} VICTORIA SEGUIDA', { count: champion.streak })}
                   </ThemedText>
                 </View>
               </Pressable>

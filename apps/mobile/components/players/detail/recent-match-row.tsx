@@ -1,3 +1,5 @@
+import type { TFunction } from 'i18next'
+import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
 import { ThemedText } from '@/components/themed-text'
@@ -11,10 +13,10 @@ type Props = {
   showBorder?: boolean
 }
 
-function resultLabel(result: 'W' | 'L' | 'D'): string {
-  if (result === 'W') return 'V'
-  if (result === 'L') return 'D'
-  return 'E'
+function resultLabel(t: TFunction, result: 'W' | 'L' | 'D'): string {
+  if (result === 'W') return t('V')
+  if (result === 'L') return t('D')
+  return t('E')
 }
 
 function formatDate(dateStr: string, dateLocale: string): string {
@@ -27,6 +29,7 @@ function formatDate(dateStr: string, dateLocale: string): string {
 }
 
 export function RecentMatchRow({ match, showBorder = true }: Props) {
+  const { t } = useTranslation()
   const dateLocale = useDateLocale()
   const { colors } = useAppTheme()
   const resultColors = {
@@ -34,7 +37,7 @@ export function RecentMatchRow({ match, showBorder = true }: Props) {
     L: { background: colors.secondarySoft, text: colors.secondaryText },
     D: { background: colors.chipBg, text: colors.muted },
   }[match.result]
-  const label = resultLabel(match.result)
+  const label = resultLabel(t, match.result)
 
   return (
     <View style={[styles.row, showBorder && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
@@ -45,7 +48,7 @@ export function RecentMatchRow({ match, showBorder = true }: Props) {
       <View style={styles.meta}>
         <ThemedText style={[styles.date, { color: colors.text }]}>{formatDate(match.date, dateLocale)}</ThemedText>
         <ThemedText style={[styles.type, { color: colors.muted }]}>
-          {match.type} · Equipo {match.team}
+          {match.type} · {t('Equipo {{team}}', { team: match.team })}
         </ThemedText>
       </View>
 
