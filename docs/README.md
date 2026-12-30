@@ -66,6 +66,7 @@ Colecciones que protegen las reglas de `firestore.rules`. Los datos del juego ll
 | `tournaments`                                     | Sus miembros                | Lo crea su owner; lo editan owner y admins                    |
 | `tournaments/{id}/members`                        | Miembros del torneo         | Se crean al aceptar una invitación; el owner cambia roles     |
 | `tournaments/{id}/playerRequests`                 | Quien la pidió y los admins | Un miembro pide vincularse a un jugador; resuelven los admins |
+| `tournaments/{id}/playerLinks`                    | Miembros del torneo         | Se escribe junto con el vínculo; ver "Vinculación de cuentas" |
 | `tournaments/{id}/comments`                       | Miembros del torneo         | Cualquier miembro; borran los admins                          |
 | `invitations`                                     | El invitado y los admins    | Owner y admins del torneo; el invitado acepta o rechaza       |
 | `users`                                           | Cada usuario su documento   | Cada usuario, salvo `role` y `linkedPlayerId`                 |
@@ -73,6 +74,30 @@ Colecciones que protegen las reglas de `firestore.rules`. Los datos del juego ll
 **Historia personal.** Cada usuario puede tener un torneo individual (`kind: 'individual'`) con id fijo `personal_{uid}`, así que solo existe uno. Tiene un único jugador (el del dueño), no admite invitaciones ni solicitudes de vínculo y se borra solo desde la base. Sus partidos se guardan como marcador contra un rival: `teamA` con el jugador, `teamB` vacío y `opponentName` opcional. La experiencia es una versión simplificada: sin miembros, invitaciones, comentarios, rankings ni secciones de jugadores, estadísticas o premios (las rutas se redirigen a `/my-history` en web y a `/home` en mobile), y una sola vista que cubre los partidos de todos tus torneos (filtrable por año) con objetivo de Mundial, tu jugador (carta, habilidades y edición de nombre, posición, foto y habilidades), estadísticas personales (`computePersonalSummary`), últimos partidos (de a 10, con "ver más") y clips. El objetivo de Mundial (`worldCupGoal`) lo edita solo el dueño, y la racha se calcula con `calculateUnbeatenRun` (`@fulbito/utils`) sobre los partidos finales de todos los torneos donde el usuario tiene jugador vinculado: los empates no cortan la racha y los amistosos no cuentan.
 
 Storage guarda, por torneo, fotos de jugadores (`players/{torneo}/`), clips de video (`videoClips/{torneo}/`, hasta 200 MB) y el logo del torneo (`tournaments/{torneo}/`).
+
+### Vinculación de cuentas
+
+Un miembro está vinculado a un jugador cuando su documento `tournaments/{id}/members/{uid}` tiene `playerId`. Es uno a uno dentro de cada torneo.
+
+| Paso                    | Qué pasa                                                                                                                                                                               | Dónde está                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Pedir el vínculo        | Un miembro común elige un jugador existente, o escribe un nombre para crear uno nuevo (hasta 50 caracteres), desde el perfil. Queda una solicitud pendiente en `playerRequests/{uid}`. | `createTournamentPlayerRequest`  |
+| Vincular directo        | Si quien pide es `OWNER` o `ADMIN`, el vínculo se crea sin pasar por la solicitud.                                                                                                     | `linkOrRequestTournamentPlayer`  |
+| Resolver la solicitud   | Un admin la acepta o la rechaza. Al aceptar se vincula al miembro (y se crea el jugador si era nuevo). Al rechazar queda registrada como rechazada.                                    | `resolveTournamentPlayerRequest` |
+| Asignar o quitar a mano | Un admin puede cambiar el jugador de un miembro o dejarlo sin jugador.                                                                                                                 | `setMemberPlayer`                |
+| Deshacerlo              | Borrar el jugador deja al miembro sin jugador y rechaza las solicitudes pendientes para ese jugador. Sacar al miembro del torneo libera su jugador.                                    | `deletePlayer`, `removeMember`   |
+
+Todas estas funciones viven en `packages/firebase/src/`. Cada vínculo escribe dos cosas en la misma transacción: `members/{uid}.playerId` y un documento `playerLinks/{playerId}` con `{ uid }`. Ese segundo documento es un candado: las reglas de `firestore.rules` no dejan crearlo si ya existe, así que dos miembros no pueden quedarse con el mismo jugador. `playerLinks` también sirve para pasar de jugador a usuario, por ejemplo en los recordatorios de partido.
+
+**Qué se ve en las pantallas.** En el detalle de un jugador (web `/players/[id]`, mobile `players/[id]`):
+
+- Tu propio jugador lleva una fila con "Tu jugador" y tu mail, y una pestaña "Editar" en la carta. La pestaña abre un formulario con foto, nombre y posición. La foto elegida se ve enseguida en la vista previa y se sube recién al guardar; mientras guarda, los campos se bloquean y se puede cancelar la subida (solo web). Un miembro que no es admin solo puede cambiar `name`, `position` y `photoUrl` de su jugador; las reglas rechazan cualquier otro campo.
+- Un jugador vinculado a otra persona muestra la misma fila con "Cuenta vinculada" y su mail. Un jugador sin vincular no muestra nada. En web la fila está en el encabezado, a la derecha del nombre; en mobile, debajo de la carta.
+- En mobile, el perfil también marca tu jugador con "Tu jugador".
+
+El mail sale de `members` (hook `useTournamentMembers`, buscando el miembro cuyo `playerId` es el del jugador), no de `users`: el documento `users/{uid}` solo lo lee su dueño o un admin, mientras que `members` lo leen todos los miembros del torneo. Eso significa que cualquier miembro ve el mail de los jugadores vinculados.
+
+**Campos anteriores a los torneos.** `Player.linkedUserId` y `users.linkedPlayerId` vienen del modelo anterior y los usa la [migración a torneos](migrations/migrate-to-tournament.md). En el código actual solo se leen (`docToPlayer` y `getUserProfile`); para saber a quién está vinculado un jugador hoy hay que mirar `members` o `playerLinks`.
 
 ## Levantar el proyecto
 
@@ -235,12 +260,13 @@ Las reglas están en `CLAUDE.md`: TypeScript estricto, sin `any`, sin comentario
 
 ## Glosario
 
-| Término          | Significado                                                                    |
-| ---------------- | ------------------------------------------------------------------------------ |
-| Amistoso         | Partido que no cuenta para rachas ni campeonatos                               |
-| Borrador / final | Partido sin resultado / partido jugado                                         |
-| Camisetas        | Quien se las lleva a lavar; se reparte parejo                                  |
-| Campeón          | Quien llega a 7 victorias seguidas                                             |
-| Modo de partido  | Tamaño del partido, de `5v5` a `11v11`                                         |
-| Torneo           | Espacio de una organización: sus jugadores, partidos y miembros                |
-| Torneo activo    | El torneo que el usuario tiene elegido; todas las pantallas muestran sus datos |
+| Término          | Significado                                                                       |
+| ---------------- | --------------------------------------------------------------------------------- |
+| Amistoso         | Partido que no cuenta para rachas ni campeonatos                                  |
+| Borrador / final | Partido sin resultado / partido jugado                                            |
+| Camisetas        | Quien se las lleva a lavar; se reparte parejo                                     |
+| Campeón          | Quien llega a 7 victorias seguidas                                                |
+| Modo de partido  | Tamaño del partido, de `5v5` a `11v11`                                            |
+| Torneo           | Espacio de una organización: sus jugadores, partidos y miembros                   |
+| Vínculo          | Relación entre un miembro y su jugador en un torneo; ver "Vinculación de cuentas" |
+| Torneo activo    | El torneo que el usuario tiene elegido; todas las pantallas muestran sus datos    |

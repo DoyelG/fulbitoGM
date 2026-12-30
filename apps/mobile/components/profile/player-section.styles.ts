@@ -96,4 +96,8 @@ export const styles = StyleSheet.create({
     fontSize: 17,
     fontVariant: ['tabular-nums'],
   },
+  linkedBadge: {
+    alignSelf: 'flex-start',
+    marginTop: Spacing.xs,
+  },
 })

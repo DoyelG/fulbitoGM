@@ -5,12 +5,15 @@ import Image from 'next/image'
 import GoldSpinner from '@/components/GoldSpinner'
 import Modal from '@/components/Modal'
 
+export type PhotoFooterApi = { setPreviewUrl: (url: string | null) => void; close: () => void }
+export type PhotoFooter = ReactNode | ((api: PhotoFooterApi) => ReactNode)
+
 type Props = {
   open: boolean
   onClose: () => void
   name: string
   photoUrl?: string | null
-  footer?: ReactNode
+  footer?: PhotoFooter
 }
 
 function ExpandedPhoto({ src, name }: { src: string; name: string }) {
@@ -39,10 +42,16 @@ function ExpandedPhoto({ src, name }: { src: string; name: string }) {
 }
 
 export default function PlayerPhotoModal({ open, onClose, name, photoUrl, footer }: Props) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const shownUrl = previewUrl ?? photoUrl
+  const footerContent = typeof footer === 'function' ? footer({ setPreviewUrl, close: onClose }) : footer
+
   return (
     <Modal open={open} onClose={onClose} title={name}>
-      {photoUrl && <ExpandedPhoto key={photoUrl} src={photoUrl} name={name} />}
-      {footer && <div className={photoUrl ? 'mt-4 border-t border-gray-200 pt-4' : undefined}>{footer}</div>}
+      {shownUrl && <ExpandedPhoto key={shownUrl} src={shownUrl} name={name} />}
+      {footerContent && (
+        <div className={shownUrl ? 'mt-4 border-t border-gray-200 pt-4' : undefined}>{footerContent}</div>
+      )}
     </Modal>
   )
 }

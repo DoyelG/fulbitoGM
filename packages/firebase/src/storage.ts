@@ -1,9 +1,52 @@
-import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'firebase/storage'
+import {
+  getStorage,
+  ref,
+  uploadBytes,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject,
+  type StorageReference,
+  type UploadMetadata,
+} from 'firebase/storage'
 
-export async function uploadPlayerPhoto(file: File | Blob, tournamentId: string, playerId: string): Promise<string> {
+export const PLAYER_PHOTO_MAX_BYTES = 5 * 1024 * 1024
+
+function uploadCancelable(
+  storageRef: StorageReference,
+  file: File | Blob,
+  metadata: UploadMetadata,
+  signal: AbortSignal,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const task = uploadBytesResumable(storageRef, file, metadata)
+    const cancel = () => task.cancel()
+    signal.addEventListener('abort', cancel, { once: true })
+    task.on(
+      'state_changed',
+      undefined,
+      (error) => {
+        signal.removeEventListener('abort', cancel)
+        reject(error)
+      },
+      () => {
+        signal.removeEventListener('abort', cancel)
+        resolve()
+      },
+    )
+  })
+}
+
+export async function uploadPlayerPhoto(
+  file: File | Blob,
+  tournamentId: string,
+  playerId: string,
+  signal?: AbortSignal,
+): Promise<string> {
   const storage = getStorage()
   const storageRef = ref(storage, `players/${tournamentId}/${playerId}.jpg`)
-  await uploadBytes(storageRef, file)
+  const metadata = { contentType: file.type.startsWith('image/') ? file.type : 'image/jpeg' }
+  if (signal) await uploadCancelable(storageRef, file, metadata, signal)
+  else await uploadBytes(storageRef, file, metadata)
   return getDownloadURL(storageRef)
 }
 
