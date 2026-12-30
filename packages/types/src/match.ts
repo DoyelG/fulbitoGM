@@ -22,6 +22,7 @@ export type Match = {
   tournamentId: string
   date: string
   hasTime?: boolean
+  utcOffsetMinutes?: number | null
   type: string
   status?: MatchStatus
   teamAScore: number
